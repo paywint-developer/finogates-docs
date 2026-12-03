@@ -1,59 +1,61 @@
 ---
 title: "Webhook Setup"
-description: "Set up webhook URLs in the Sandbox and Production environments."
+description: "Finogates keeps separate API credentials and webhook URLs for Sandbox and Production, set in the dashboard."
 icon: "cog"
 ---
 
-Before you can receive webhooks, you must register your endpoint URL in your Finogates dashboard.
+The webhook URL is set in the Finogates dashboard, once per environment. [Create Webhook](/api-reference/webhooks/create-webhook) sets the same webhook through the API.
 
 ---
 
 ## Sandbox Environment
 
-Use the **Sandbox environment** to test webhook delivery before you go live.
+Sandbox is for testing webhook delivery before going live.
 
 1. **Create a Sandbox Account**  
    Sign up at **app.finogates.com**.
 
-2. **Get Your API Credentials**  
-   Go to **Settings → API Credentials** to get your Sandbox `client_id` and `client_secret`.  
-   [Open Sandbox Settings → API Credentials](https://app.finogates.com/developer-panel)
+2. **Get API Credentials**  
+   The Sandbox `client_id` and `client_secret` are in **Settings → API Credentials**.  
+   [Developer Panel](https://app.finogates.com/developer-panel)
 
-3. **Add Your Webhook URL**  
-   Go to **Settings → Redirect/Webhook** and add your webhook endpoint.  
+3. **Add the Webhook URL**  
+   Add the webhook endpoint in **Settings → Redirect/Webhook**.  
    Example:
    ```text
    https://example.com/webhook
    ```
 
 4. **Test Webhook Delivery**  
-   Use test events to check that your endpoint receives them correctly.
+   Check that the endpoint receives test events.
+
+{/* TODO(docs): describe how to trigger test events in Sandbox; the platform dashboard has no send-test-event action. */}
 
 ---
 
 ## Production Environment
 
-Once your tests pass in Sandbox, repeat these steps in the **Production environment**.
+After testing in Sandbox, repeat these steps in Production.
 
 1. **Create a Production Account**  
    Go to **app.finogates.com**.
 
 2. **Request Production Access**  
-   Complete onboarding in the [Dashboard](https://app.finogates.com/dashboard). Then wait for our team to review and approve your production access.
+   Complete onboarding in the [Dashboard](https://app.finogates.com/dashboard). Finogates then reviews and approves production access.
 
-3. **Get Your Production API Credentials**  
-   In **Settings → API Credentials**, copy your production `client_id` and `client_secret`.  
-   [Open Production Settings → API Credentials](https://app.finogates.com/developer-panel)
+3. **Get Production API Credentials**  
+   The production `client_id` and `client_secret` are in **Settings → API Credentials**.  
+   [Developer Panel](https://app.finogates.com/developer-panel)
 
-4. **Add Your Webhook URL**  
-   Add your production webhook endpoint in **Settings → Redirect/Webhook**.  
+4. **Add the Webhook URL**  
+   Add the production webhook endpoint in **Settings → Redirect/Webhook**.  
    Example:
 
    ```text
    https://yourapp.com/webhook
    ```
 
-5. **Support Contacts**
+5. **Support**
 
    * **Email:** [support@finogates.com](mailto:support@finogates.com)
 
@@ -61,7 +63,7 @@ Once your tests pass in Sandbox, repeat these steps in the **Production environm
 
 ## Best Practices
 
-* Use **HTTPS** for all webhook endpoints.
-* Return **`200 OK` quickly**. Do any heavy work after you respond.
-* Log event **IDs** and timestamps. They help you spot repeated events and keep an audit trail.
-* You must store your **webhook signing secret** securely.
+* Use HTTPS; the API rejects other URL schemes.
+* Respond with a `2xx` status within 10 seconds and do slow work afterwards; see [Retry Behavior](/webhooks/retry-behavior).
+* Log event IDs and timestamps, to detect duplicates and keep an audit trail.
+* Store the webhook signing secret securely; it is shown only once, when the webhook is created.
