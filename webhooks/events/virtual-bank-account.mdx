@@ -1,6 +1,6 @@
 ---
 title: "Virtual Bank Account Events"
-description: "Webhooks for a user's virtual bank account, from application to deposits."
+description: "Lists the virtual_bank_account events, from application to deposits, and their data fields."
 icon: "vault"
 ---
 
@@ -14,18 +14,18 @@ icon: "vault"
 | `virtual_bank_account.approved`               | The account is open.                                                          | Account and routing numbers, holder, bank  |
 | `virtual_bank_account.rejected`               | The application was declined.                                                 | `failure_reason`                           |
 | `virtual_bank_account.deposit_received`       | Money arrived in the account.                                                 | `deposit`                                  |
-| `virtual_bank_account.verification_required`  | The user must complete an identity check on a hosted page.                    | `action`                                   |
-| `virtual_bank_account.verification_approved`  | The user's identity check passed.                                             |                                            |
-| `virtual_bank_account.verification_failed`    | The user's identity check failed.                                             | `failure_reason`                           |
+| `virtual_bank_account.verification_required`  | The user must complete KYC on a hosted page.                                  | `action`                                   |
+| `virtual_bank_account.verification_approved`  | The user's KYC passed.                                                        |                                            |
+| `virtual_bank_account.verification_failed`    | The user's KYC failed.                                                        | `failure_reason`                           |
 | `virtual_bank_account.agreement_required`     | The user must accept the bank's account agreement on a hosted page.           | `action`                                   |
 
 An application made with [Create an Application](/api-reference/products/create-application) sends `created`, then `verification_in_review`, then `approved`.
 
-If the bank asks for more, `information_required` comes in between. Answer it as described in the [Products Overview](/api-reference/products/overview). The account then returns to `verification_in_review`.
+If the bank needs more information, `information_required` comes in between; answer it as described in [Products Overview](/api-reference/products/overview), and the account returns to `verification_in_review`.
 
-We send the `verification_*` and `agreement_required` events only for accounts the user finishes on a hosted page. Follow `action.url`.
+The `verification_*` and `agreement_required` events are sent only for accounts the user completes on a hosted page; send the user to `action.url`.
 
-`approved` includes the ACH routing and account numbers. For the wire and SWIFT instructions, read `deposit_routes[]` with [Get Virtual Bank Account](/api-reference/bank-accounts/get-virtual-bank-account).
+`approved` includes the ACH routing and account numbers. Wire and SWIFT instructions are in `deposit_routes[]`, from [Get Virtual Bank Account](/api-reference/bank-accounts/get-virtual-bank-account).
 
 ## Example
 
@@ -63,7 +63,7 @@ We send the `verification_*` and `agreement_required` events only for accounts t
 }
 ```
 
-`information_required` tells you what to send:
+`information_required` lists what the bank needs:
 
 ```json
 "missing": [
@@ -89,31 +89,31 @@ We send the `verification_*` and `agreement_required` events only for accounts t
 ## Data Fields
 
 <ResponseField name="id" type="string">
-  The virtual bank account's ID.
+  Virtual bank account ID.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  The user the account belongs to.
+  ID of the user the account belongs to.
 </ResponseField>
 
 <ResponseField name="application_id" type="string">
-  The application, for accounts applied for through the Products API. Use it to answer `information_required`.
+  Application ID, for accounts applied for through the Products API; needed to answer `information_required`.
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  The account's status: `initiated`, `verification_in_review`, `information_required`, `approved`, `rejected`, and so on.
+  Account status, e.g. `initiated`, `verification_in_review`, `information_required`, `approved` or `rejected`.
 </ResponseField>
 
 <ResponseField name="account_type" type="string">
-  `BUSINESS`, `CHECKING` or `SAVINGS`. An individual's account opened through the Products API is `CHECKING`.
+  `BUSINESS`, `CHECKING` or `SAVINGS`. `CHECKING` for an individual's account opened through the Products API.
 </ResponseField>
 
 <ResponseField name="account_number" type="string">
-  On `approved` and `deposit_received` only. The full account number, for ACH and wire.
+  Full account number, for ACH and wire. On `approved` and `deposit_received` only.
 </ResponseField>
 
 <ResponseField name="routing_number" type="string">
-  On `approved` and `deposit_received` only. The ACH routing number. The wire routing number can differ. See `deposit_routes[]` on the account.
+  ACH routing number; the wire routing number can differ (see `deposit_routes[]` on the account). On `approved` and `deposit_received` only.
 </ResponseField>
 
 <ResponseField name="missing" type="array">
@@ -125,7 +125,7 @@ We send the `verification_*` and `agreement_required` events only for accounts t
 </ResponseField>
 
 <ResponseField name="failure_reason" type="string">
-  On `rejected` and `verification_failed`.
+  Failure reason. On `rejected` and `verification_failed`.
 </ResponseField>
 
 <ResponseField name="action" type="object">
