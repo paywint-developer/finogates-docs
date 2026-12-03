@@ -1,14 +1,14 @@
 ---
 title: 'List Redirect URLs'
-description: "See every redirect purpose we define, and the URL you registered for each one."
+description: "Lists every redirect purpose Finogates defines, with the URL registered for each."
 openapi: 'GET /v1/platform/redirect-urls'
 ---
 
-Each purpose shows the URL you registered for it, or `null` if you have not registered one.
+The purposes are a fixed set. A URL sent for any other purpose is rejected (`redirect_url_purpose_invalid`) and not stored.
 
-`url` is the purpose's primary URL. A purpose with `multiple_urls: true` (`card_transfer`) also lists `additional_urls`.
+**Note:** [Create an Accounting Connect Link](/api-reference/accounting/create-connect-session) fails with `accounting_return_url_required` until an `accounting_return` URL is registered.
 
-## Good to know
+## Response
 
-- Read this list before you set a URL. The purposes are a fixed set. If you send a purpose you made up, we refuse it and don't save it.
-- `accounting_return` is required before `POST /v1/platform/accounting/connect-sessions` will create a link. Without it, that call fails with `accounting_return_url_required`.
+- One entry per purpose. `url` is the purpose's primary URL, or `null` when none is registered.
+- A purpose with `multiple_urls: true` (`card_transfer`) also lists `additional_urls`.
