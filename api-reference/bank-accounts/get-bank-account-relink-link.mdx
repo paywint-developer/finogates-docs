@@ -1,36 +1,36 @@
 ---
 title: 'Get a Bank Account Relink Link'
-description: "Get a ready-made web page link where your user can reconnect a bank account."
+description: "Returns a single-use hosted page URL where a user reconnects an instantly connected bank account."
 openapi: 'GET /v1/platform/bank/relink/{bank_account_id}'
 ---
 
-Use this to refresh the instant connection behind a bank account the user already added. The bank has asked them to sign in again. Until they do, payments from that account fail with `bank_relink_required`.
+The page refreshes the instant connection behind a bank account the user already added, when the bank requires the user to sign in again. Until the user does, payments from that bank account fail with `bank_relink_required`.
 
-You learn that a bank needs this from any of these:
+A relink is needed when any of these occurs:
 
-- The `payment_method.bank.relink_required` webhook
-- `relink_required: true` on `GET /v1/platform/bank-accounts/{user_id}`
-- A payment that failed with that reason
+- A `payment_method.bank.relink_required` webhook.
+- `relink_required: true` on [List Bank Accounts](/api-reference/bank-accounts/list-bank-accounts).
+- A payment that failed with `bank_relink_required`.
 
-Show the page inside your own website in an iframe, or open it in its own window. The user signs in to their bank on it. The account they already have keeps working, and no new bank account is created.
+Load `relink_bank_url` in an iframe or in its own window; the user signs in to their bank there. The existing bank account keeps working and no new bank account is created.
 
-## What you get back
+`relink_bank_url` does not identify the provider that connects the bank. Treat it as an opaque string.
 
-| Field | What it means |
-| --- | --- |
-| `bank_account_id` / `user_id` | The account this link is for. |
-| `relink_bank_url` | The link to load. It can be used once. |
-| `expires_at` | When the link stops working, about 10 minutes from now. |
+## Async result
 
-The link contains no details about which company connects the bank behind the scenes. Treat it as a plain string with no meaning of its own.
+- Success: once the connection works again, a `payment_method.bank.relinked` webhook with `payment_method_id` and `user_id`; `relink_required` returns to `false`.
+- User does not finish: nothing changes and no webhook is sent. Links cannot be renewed; request a new one.
 
-## How you find out the result
+## Response
 
-- **It worked:** when the connection is working again, we send your server a `payment_method.bank.relinked` webhook with the `payment_method_id` and `user_id`. `relink_required` goes back to false.
-- **The user did not finish:** nothing changes and we send no webhook. Call this endpoint again for a fresh link. Links can't be renewed.
+Also returns `user_id`, the bank account's owner.
+
+{/* TODO(docs): the page says the response includes `user_id`; the spec's response schema lists only `bank_account_id`, `relink_bank_url` and `expires_at`. Confirm. */}
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `bank_not_relinkable` | This bank account was added manually with its routing and account number, so it has no instant connection to refresh. To connect it instantly, send the user through `add-account-instantly`. We upgrade the same bank account in place. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 422 | `bank_not_relinkable` | The bank account was added manually with its routing and account number, so it has no instant connection to refresh. |
+
+To connect a manually added bank account instantly, send the user through [Add account Instantly](/api-reference/bank-accounts/add-account-instantly); the same bank account is upgraded in place.
