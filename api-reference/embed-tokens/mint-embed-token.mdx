@@ -1,15 +1,17 @@
 ---
 title: 'Mint Embed Token'
-description: "Create a short-lived pass that lets one user do one job on a page we host."
+description: "Creates a short-lived embed token that authorizes one user to do one task on a Finogates-hosted page."
 openapi: 'POST /v1/platform/embed-tokens'
 ---
 
-This pass is called an embed token. It lets one of your users do one specific job inside a Finogates-hosted page shown on your website. Right now, that job is adding a card (`add_card`).
+`scope` sets the task: `add_card` (add a card) or `add_bank` (add a bank account). The token is valid for about **10 minutes**, only for the user in `user_id` and only for that task.
 
-The pass lasts about **10 minutes**. Take the `token` we return and load the page inside an iframe on your site, like this:
+{/* TODO(docs): the spec's `scope` enum also lists `relink_bank`, `card_payment`, `card_transfer`, `verify_card` and `charge_3ds`. Document them or confirm they are not for platforms to mint. */}
+
+{/* TODO(docs): document the response fields, and where the `embed_url` and `mode` values in the iframe URL come from. */}
+
+Load the hosted page in an iframe on the platform's site, with the returned `token`:
 
 ```
 <iframe src="{embed_url}#token={token}&mode={mode}"></iframe>
 ```
-
-The pass works only for the one user it was created for, and only for that one job. It can't be used for anything else.
