@@ -1,15 +1,14 @@
 ---
 title: 'Get One Fee by Code'
-description: "Get one fee line's effective value for your platform, using its fee code."
+description: "Returns one fee line's effective value for the platform, by fee code."
 openapi: 'GET /v1/platform/fees/catalog/{fee_code}'
 ---
 
-Look it up by its `fee_code`, such as `ach.push`, `wallet.send` or `card.acquiring`.
-
-This works the same as [List Your Fee Schedule](/api-reference/fees/list-fee-catalog). You get your override if one is set, otherwise the universal default. The `source` field tells you which one you got.
+Resolves the same way as [List the Fee Schedule](/api-reference/fees/list-fee-catalog): the platform's override when one is set, otherwise the universal default. `source` reports which.
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `404` | The `fee_code` is not a known catalog line. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | — | `fee_code` is not a known catalog line. |
+| 422 | — | Path parameter fails schema validation. |
