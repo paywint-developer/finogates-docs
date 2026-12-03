@@ -1,21 +1,18 @@
 ---
 title: "Cloud Storage Guidelines"
-description: "How to create direct-access URLs from popular cloud storage services."
+description: "Describes how to build direct download URLs from common cloud storage services."
 icon: "cloud"
 ---
 
-## Overview
+A document hosted on a cloud storage service, e.g. Google Drive, Dropbox or AWS S3, must be sent as a **direct download link**. Preview links and share pages fail validation. A URL can redirect up to 3 times if every step uses HTTPS and a public host.
 
-When you submit documents from a cloud storage service such as Google Drive, Dropbox or AWS S3, you **must provide a direct download link**.  
-Preview links and share pages fail validation. A URL can redirect up to 3 times, if every step uses HTTPS and a public host.
-
-This guide shows how to create valid, secure and properly formatted direct URLs for each supported provider.
+The sections below show how to build a valid direct URL for each supported provider.
 
 ---
 
 ## General Rules for Cloud Storage
 
-For every provider, all URLs must:
+For every provider, the URL must:
 
 - Use **HTTPS**
 - Be **publicly accessible**
@@ -26,10 +23,9 @@ For every provider, all URLs must:
 
 ## Google Drive
 
-Google Drive shares files with a *viewer URL*, which is **not** accepted.  
-You must change it to a **direct download URL**.
+Google Drive shares files with a *viewer URL*, which is **not** accepted. Convert it to a **direct download URL**.
 
-### Step-by-Step
+### Steps
 
 1. Right-click the file and choose **Get link**.
 2. Change permissions to **“Anyone with the link”**.
@@ -40,7 +36,7 @@ You must change it to a **direct download URL**.
 [https://drive.google.com/file/d/1ABC123def456/view](https://drive.google.com/file/d/1ABC123def456/view)
 
 
-4. Change it to a **direct download URL**:
+4. Convert it to a **direct download URL**:
 
 
 [https://drive.google.com/uc?export=download&id=1ABC123def456](https://drive.google.com/uc?export=download&id=1ABC123def456)
@@ -55,9 +51,9 @@ You must change it to a **direct download URL**.
 
 ## Dropbox
 
-Dropbox share links are preview links, so you must change them.
+Dropbox share links are preview links; convert them to direct download links.
 
-### Step-by-Step
+### Steps
 
 1. Create a shared link.
 2. Replace `dl=0` with `dl=1`.
@@ -78,12 +74,12 @@ Direct download link (valid):
 
 ## AWS S3
 
-AWS S3 supports direct file URLs when the object is public.
+AWS S3 serves direct file URLs for public objects.
 
-### Step-by-Step
+### Steps
 
-1. Upload the file to your S3 bucket.
-2. Make sure the object is set to **public read**.
+1. Upload the file to an S3 bucket.
+2. Set the object to **public read**.
 3. Use the S3 file link:
 
 
@@ -95,18 +91,16 @@ AWS S3 supports direct file URLs when the object is public.
 [https://my-docs.s3.us-east-1.amazonaws.com/licensing/certificate.pdf](https://my-docs.s3.us-east-1.amazonaws.com/licensing/certificate.pdf)
 
 
-**Note:**  
-If you use **pre-signed URLs**, make sure they stay valid until we process the file.  
-URLs that expire immediately may fail.
+**Note:** a **pre-signed URL** must stay valid until the API processes the file; URLs that expire immediately can fail.
 
 ---
 
 ## Google Cloud Storage (GCS)
 
-### Step-by-Step
+### Steps
 
 1. Upload the file to a bucket.
-2. Make sure the object has public access.
+2. Give the object public access.
 3. Use the public URL format:
 
 
@@ -122,11 +116,10 @@ URLs that expire immediately may fail.
 
 ## OneDrive / SharePoint
 
-These services often create **preview links**, which fail validation.  
-To use them:
+These services often generate **preview links**, which fail validation. Requirements:
 
-- You must create a **direct download link**
-- Make sure anonymous access is allowed
+- A **direct download link**
+- Anonymous access allowed
 
 ### Example Conversion
 
@@ -144,10 +137,10 @@ Direct download format:
 
 iCloud links often:
 
-- Expire quickly  
-- Need extra authentication  
+- Expire quickly
+- Require extra authentication
 
-Because of these limits, avoid using iCloud to submit documents.
+Because of these limits, avoid iCloud for document URLs.
 
 ---
 
@@ -166,7 +159,7 @@ Because of these limits, avoid using iCloud to submit documents.
 
 ## Best Practices
 
-- Always test the URL in an incognito browser session  
-- Avoid URLs that expire in less than **10 minutes**
-- Prefer reliable cloud providers such as AWS S3 or Google Cloud Storage  
-- Keep file names clean and simple: `certificate.pdf`, `id-front.jpg`, and so on
+- Test the URL in an incognito browser session.
+- Avoid URLs that expire in less than **10 minutes**.
+- Prefer reliable providers, e.g. AWS S3 or Google Cloud Storage.
+- Use simple file names, e.g. `certificate.pdf`, `id-front.jpg`.
