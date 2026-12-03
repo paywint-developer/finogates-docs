@@ -1,18 +1,18 @@
 ---
 title: 'Replay Failed Webhook Deliveries'
-description: "Try sending your failed webhook notifications again."
+description: "Resends failed webhook deliveries, optionally filtered by delivery, event or webhook."
 openapi: 'POST /v1/platform/webhooks/deliveries/replay-failed'
 ---
 
-Sometimes a notification can't reach your server, for example when your server was briefly down. This call takes those failed notifications and tries to send them again right away.
+A delivery is failed once every attempt in [Retry Behavior](/webhooks/retry-behavior) has failed, or when its webhook was inactive at send time. This call queues the matching failed deliveries to send right away. Each gets one more attempt, with the same event `id` and `X-Finogate-Delivery-Id`; if that attempt fails, the delivery returns to failed and is not retried.
 
-## Choosing what to resend
+**Note:** a delivery stays bound to the webhook it was created for, so replaying a deleted webhook's deliveries fails them again without sending.
 
-You can add one or more of these optional filters:
+## Body constraints
 
-- `delivery_id`: resend just one specific notification.
-- `event_id`: resend every failed notification for one specific event.
-- `endpoint_id`: resend every failed notification for one specific webhook.
-- `limit`: the most notifications to resend at once. The default is 100, and the most you can set is 500.
+- Filters combine with AND. With no filter, the most recently failed deliveries are replayed, up to `limit`.
+- `endpoint_id` is a webhook `id` from [List Webhooks](/api-reference/webhooks/list-webhooks).
 
-If you add no filters, we resend the most recent failed notifications, up to the `limit`.
+## Response
+
+The HTTP status is 200, but the body's `status_code` is 202. `data.replayed_count` is the number of deliveries queued.
