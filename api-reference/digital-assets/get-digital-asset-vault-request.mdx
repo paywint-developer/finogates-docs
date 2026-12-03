@@ -1,9 +1,14 @@
 ---
-title: 'Get Digital Asset Vault Request'
-description: "Check where a single digital asset wallet request stands."
-openapi: 'GET /v1/platform/digital-assets/vault-requests/{request_id}'
+title: 'Get a Wallet Request'
+description: "Returns one wallet request and its status."
+openapi: 'GET /v2/platform/wallet-requests/{request_id}'
 ---
 
-Use this to see if our team has approved or rejected a request that [Create Digital Asset Wallet](/api-reference/digital-assets/create-digital-asset-wallet) returned as still pending.
+[Create a Wallet](/api-reference/wallets/create-a-wallet) returns a wallet request, with `202`, when the wallet needs approval. The `wallet_request.approved` event also reports approval.
 
-Once the `status` shows `approved`, the deposit address is ready.
+A request that is not yet decided can be withdrawn with [Withdraw a Wallet Request](/api-reference/wallets/withdraw-wallet-request). It becomes `rejected`, and the `wallet_request.rejected` event is sent.
+
+## Response
+
+- `wallet_id`: the new wallet, once `status` is `approved`.
+- `rejection_reason`: why a `rejected` request was refused.
