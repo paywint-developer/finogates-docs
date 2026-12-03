@@ -1,25 +1,20 @@
 ---
 title: 'Verify a Saved Card'
-description: "Get a web page link where your user can verify a saved card."
+description: "Creates a token for the hosted page where a user verifies a saved card."
 openapi: 'POST /v1/platform/card/verify-token/{payment_method_id}'
 ---
 
-The user confirms the security code and billing address. When enabled, they also complete the card network's authentication step. Show the page inside your own website, in an iframe.
+Load `embed_url` in an iframe with `#token=<token>&mode=<mode>` appended. On the hosted page the user confirms the card's security code and billing address and, when enabled, completes the card network's authentication step. The token and URL carry no information about the card processor; treat them as opaque strings.
 
-Use this in two cases:
+Use it when a charge response requires verification before the charge can proceed, or at any time to confirm a card before charging it.
 
-- A charge could not go ahead until the card is verified, and the charge response asked for verification.
-- You want a card confirmed before you charge it. You can do this at any time.
+{/* TODO(docs): state how the platform learns the verification result (event or field). */}
 
-## What you get back
+## Response
 
-| Field | What it means |
+| Field | Description |
 | --- | --- |
-| `token` | Load it inside the verify iframe. |
-| `embed_url` | The base page URL. Add `#token=<token>&mode=<mode>` to the end. |
-| `mode` | The value for `<mode>`: the environment you called. `sandbox` runs the page in your test environment, and `production` runs it live. A token works only in its own environment. |
-| `expires_at` | When the link stops working, after about 10 minutes. |
-
-## Good to know
-
-The link shows nothing about which company processes the card behind the scenes. Treat it as a plain string with no meaning of its own.
+| `token` | Token for the verification iframe. |
+| `embed_url` | Base page URL. Append `#token=<token>&mode=<mode>`. |
+| `mode` | Value for `<mode>`: the environment called, `sandbox` or `production`. A token works only in its own environment. |
+| `expires_at` | Link expiry, about 10 minutes after creation. |
