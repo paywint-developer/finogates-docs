@@ -1,21 +1,19 @@
 ---
 title: "Basic URL Requirements"
-description: "Core rules every document URL must follow before you submit it to the Finogates APIs."
+description: "Lists the core rules every document URL must meet."
 icon: "check-circle"
 ---
 
-## Overview
-
-All document URLs you submit to Finogates, such as for KYC and KYB verification, must follow strict security and format rules. These rules let our systems safely download, scan and process the file.
+Document URLs, e.g. for KYC and KYB, must follow these security and format rules so that the API can download, scan and process the file.
 
 ---
 
-## Required Standards
+## Rules
 
 Every URL must meet **all** of these rules:
 
 ### **1. HTTPS Only**
-URLs must use the secure HTTPS protocol.
+The URL must use HTTPS.
 
 
 [https://example.com/file.pdf](https://example.com/file.pdf)   ✔ Allowed   
@@ -25,16 +23,16 @@ URLs must use the secure HTTPS protocol.
 ---
 
 ### **2. Publicly Accessible**
-The document must be accessible **without authentication**, cookies or login screens.
+The file must be accessible **without authentication**, cookies or login pages. Not accepted:
 
-- No temporary session URLs  
-- No dashboard pages  
-- No signed URLs that expire in seconds (unless they are still accessible during upload)
+- Temporary session URLs
+- Dashboard pages
+- Signed URLs that expire within seconds, unless they stay accessible until the API downloads the file
 
 ---
 
 ### **3. Direct File Link**
-The URL must point directly to the actual **file**, not to a webpage or preview viewer.
+The URL must point directly to the **file**, not to a web page or preview viewer.
 
 
 [https://storage.com/docs/id-proof.png](https://storage.com/docs/id-proof.png)       ✔ Direct file   
@@ -44,22 +42,20 @@ The URL must point directly to the actual **file**, not to a webpage or preview 
 ---
 
 ### **4. Valid URL Format**
-URLs must be properly formatted, parseable and under **2,048 characters**.
+The URL must be well-formed, parseable and under **2,048 characters**. Not accepted:
 
-Avoid:
-- Spaces in URLs  
-- Wrongly encoded characters  
-- Query parameters that don’t lead to a file  
+- Spaces
+- Incorrectly encoded characters
+- Query parameters that don't lead to a file
 
 ---
 
 ### **5. Stable Hosting**
-The URL should stay available long enough for processing.  
-We download the file once during validation, so the URL must not:
+The URL must stay available until processing completes. The API downloads the file once, during validation, so the URL must not:
 
-- Expire immediately  
-- Change its tokens unexpectedly  
-- Redirect more than 3 times  
+- Expire immediately
+- Change its tokens unexpectedly
+- Redirect more than 3 times
 
 ---
 
@@ -78,13 +74,13 @@ We download the file once during validation, so the URL must not:
 
 ---
 
-## Summary Checklist
+## Checklist
 
-Before you submit a URL, make sure it:
+A valid URL:
 
 - Uses **HTTPS**
 - Is **publicly reachable**
 - Links **directly to the file**
 - Points to a **supported file type**
-- Is **properly formatted**
+- Is **well-formed**
 - Is **stable and valid** at request time
