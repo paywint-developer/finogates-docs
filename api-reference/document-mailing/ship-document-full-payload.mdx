@@ -1,29 +1,20 @@
 ---
 title: 'Mail a Document (Full Payload)'
-description: "Mail a document you supply, with the recipient sent in the same call."
+description: "Mails a platform-supplied document to a recipient sent in the same call."
 openapi: 'POST /v1/platform/payments/document-mailing/global'
 ---
 
-**Older route.** Use `POST /v1/platform/check-payments` with a document mailing (`type` 11) instead. It is the same mailing, product and rail, in the check-payments request format. This route keeps working for existing integrations.
+**Deprecated.** Use `POST /v1/platform/check-payments` with a document mailing (`type` 11) instead: same mailing, product and rail, in the check-payments request format. This route keeps working for existing integrations.
 
-Everything goes in one call, and nothing needs to be saved first. Use this for a one-off recipient you don't want to keep. For a saved payee, use [`POST /v1/platform/payments/document-mailing`](/api-reference/document-mailing/ship-document).
+The recipient is sent inline and nothing is saved beforehand. For a saved payee, use [Mail a Document to a Saved Payee](/api-reference/document-mailing/ship-document).
 
-## Who the mailing is from
+## Body constraints
 
-This request has no `payee_id` to show who owns the mailing. `sender` is optional:
-
-- **Send `sender`** to type a one-off sender. That address prints on the label instead of the facility address.
-- **Leave out `sender`** to mail as your platform's own admin/master account. It becomes the owner, and its details go on the mailing label.
-
-Don't send `user_id`. We work it out for you either way.
-
-## How to send the request
-
-This is a `multipart/form-data` request:
-
-- `document` is a file part.
-- `attachments` are optional file parts.
-- `payload` is the JSON below, sent as a string alongside the files.
+- `sender` is optional. With no `payee_id` in this request, it decides who the mailing is from:
+  - Sent: a one-off sender whose address prints on the label instead of the facility address.
+  - Omitted: the mailing is sent as the platform's admin/master account, which becomes the owner and whose details print on the label.
+- Don't send `user_id`; the API resolves it in both cases.
+- `multipart/form-data`: `document` and optional `attachments` are file parts; `payload` is a JSON object sent as a string.
 
 Sample `payload`:
 
