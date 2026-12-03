@@ -1,65 +1,31 @@
 ---
 title: 'Create User KYB Record'
-description: "Send a user's business check (KYB) details, with supporting files if you have them."
+description: "Creates a KYB record for a user from business details and optional supporting files."
 openapi: 'POST /v1/platform/users/kyb/start/{user_id}'
 ---
 
-Send the details in the `payload` field. You can also attach supporting documents as files along with the details.
+`payload` carries the KYB details as JSON; supporting documents can be attached as file parts. The API validates the documented `payload` fields and stores any other field as sent.
 
-## What goes in `payload`
+Beneficial owners are stored apart from the KYB and verified one by one. To send them later, use [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners) (`PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`).
 
-`payload` is a JSON object with these fields:
+{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
 
-| Field | Required | What it is |
-| --- | --- | --- |
-| `business_legal_name` (string) | Yes | The official registered name of the business. |
-| `business_ein` (string) | Yes | The business's US federal tax ID (EIN). |
-| `business_data` (object) | Yes | Structured business details. |
+## Body constraints
 
-We check the fields listed on this page. We save any other field as it is.
+- `business_data.industry`, `sub_industry`, `source_of_funds` and `purpose_of_account` take codes from `GET /v1/platform/products/options?product=virtual_bank_account&account_kind=business`.
+- The KYB holds 2 to 5 documents in total; each `business_data.typed_documents` entry counts toward them. To send every document by type, use [Submit a KYB Record With Typed Documents](/api-reference/verification/submit-kyb-record-typed-documents).
+- `business_data.ownership` (`{ name, role, ownership_pct }` per owner) is kept for older integrations.
 
-### Fields in `business_data`
+### Beneficial owners
 
-**Required:** `business_type`, `formation_date` (YYYY-MM-DD), `mcc`, `business_phone` and `business_address`.
+- `has_beneficial_owners: false` skips them.
+- `has_beneficial_owners` omitted and no `beneficial_owners`: the KYB is `unanswered`, and a business virtual bank account waits for the answer.
+- Otherwise each beneficial owner needs `first_name`, `last_name`, `title`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`. `email` is not required on this endpoint.
+- `tax_id`: 9 digits; dashes allowed (`123-45-6789`).
+- `id_document`: `type` (`passport`, `drivers_license` or `national_id`), `front`, and `back` for a licence or ID card. `front` and `back` are each `{ "url": "https://…" }` or `{ "document_id": "…" }`.
+- Exactly one beneficial owner is the control person (`is_control_person: true`).
 
-`business_address` is an object with `line1`, `city`, `state`, `postal_code` and `country`.
-
-**Other fields:**
-
-| Field | What it is |
-| --- | --- |
-| `dba`, `website`, `registration_number`, `business_description`, `business_email`, `phone_country_code` | More details about the business. |
-| `contact_first_name`, `contact_last_name`, `contact_email` | The primary contact. |
-| `business_physical_address` | Optional. Same shape as `business_address`. |
-| `industry`, `sub_industry`, `source_of_funds`, `purpose_of_account` | Optional. Codes from `GET /v1/platform/products/options?product=virtual_bank_account&account_kind=business`. |
-| `monthly_expected_activity` | Optional. Expected monthly activity. |
-| `annual_revenue` | Optional. In USD. |
-| `sending_countries`, `receiving_countries` | Optional. ISO alpha-2 country codes. |
-| `has_beneficial_owners` (boolean), `beneficial_owners` (array) | The UBOs. See below. |
-| `ownership` (array) | A short list of owners, each `{ name, role, ownership_pct }`. We keep this for older integrations. |
-
-## UBOs
-
-UBOs are the business's beneficial owners.
-
-- **No UBOs:** `has_beneficial_owners: false` skips them.
-- **No answer:** if you leave this out and send no UBOs, the KYB is `unanswered`. A business virtual bank account then waits for the answer.
-- **UBOs to send:** otherwise, send each UBO with the fields below.
-
-Each UBO needs `first_name`, `last_name`, `title`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`. This endpoint does not need `email`.
-
-- `address`: `line1`, `city`, `state`, `postal_code`, `country`.
-- `tax_id`: 9 digits. Dashes are fine, as in `123-45-6789`.
-- `id_document`: `type` (`passport`, `drivers_license` or `national_id`), `front` and, for a licence or ID card, `back`.
-- `front` and `back`: each one is `{ "url": "https://…" }` or `{ "document_id": "…" }`.
-
-Exactly one UBO is the control person (`is_control_person: true`).
-
-We store UBOs apart from the KYB and verify them one by one. To send them later, use `PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`. See [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
-
-<Note>
-These UBO rules are for this endpoint only. The rules are different when you send UBOs with [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners) or [Replace Beneficial Owners](/api-reference/users/replace-beneficial-owners). Those endpoints allow at most one control person, and only that person needs a `title`. Each person needs an `email`.
-</Note>
+**Note:** these rules apply to this endpoint only; [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners) and [Replace Beneficial Owners](/api-reference/users/replace-beneficial-owners) allow at most one control person, require a `title` only on the control person, and require an `email` on every person.
 
 ## Example `payload`
 
