@@ -1,7 +1,9 @@
 ---
 title: 'List Cards'
-description: "Get the cards saved for one user, with masked details."
+description: "Lists the cards saved for one user, with masked details."
 openapi: 'GET /v1/platform/card/cards/{user_id}'
 ---
 
-You get only **card** payment methods. For safety, the details are masked: you see only the last 4 digits, the card brand (such as Visa) and the expiry date.
+Returns card payment methods only. Details are masked: last 4 digits, brand (e.g. Visa) and expiry date.
+
+{/* TODO(docs): state the sort order of the list. */}
