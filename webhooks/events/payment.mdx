@@ -1,10 +1,10 @@
 ---
 title: "Payment Events"
-description: "Webhooks for each stage of a payment."
+description: "Lists the payment_intent events sent at each stage of a payment, and their data fields."
 icon: "money-bill-transfer"
 ---
 
-Every payment sends `payment_intent.*` events. This covers wallet funding, withdrawals, transfers and card charges.
+Every payment sends `payment_intent.*` events, including wallet funding, withdrawals, transfers and card charges.
 
 ## Events
 
@@ -22,6 +22,8 @@ Every payment sends `payment_intent.*` events. This covers wallet funding, withd
 | `payment_intent.refunded`          | The payment was refunded.                                        |
 | `payment_intent.charged_back`      | A chargeback reversed the payment.                               |
 | `payment_intent.document_scanned`  | A document attached to the payment was scanned.                  |
+
+{/* TODO(docs): the API's `payment` event group also has `payment_intent.reserved`, `payment_intent.refund_pending` and `payment_intent.partially_refunded`. Document them or confirm they are never sent. */}
 
 ## Example
 
@@ -52,38 +54,38 @@ Every payment sends `payment_intent.*` events. This covers wallet funding, withd
 
 ## Data Fields
 
-Fields that don't apply to a payment are `null` or left out.
+Fields that don't apply to a payment are `null` or omitted.
 
 <ResponseField name="intent_id" type="string">
-  The payment ID. Some rejection and cancellation events send it as `payment_id`.
+  Payment ID. Sent as `payment_id` on some rejection and cancellation events.
 </ResponseField>
 
 <ResponseField name="transaction_id" type="string">
-  The transaction that moved the money, once there is one.
+  ID of the transaction that moved the money, once one exists.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  The user the payment belongs to.
+  ID of the user the payment belongs to.
 </ResponseField>
 
 <ResponseField name="source_wallet_id" type="string">
-  The wallet debited. We also send `wallet_id` when it differs from `source_wallet_id`.
+  Debited wallet. `wallet_id` is also sent when it differs from `source_wallet_id`.
 </ResponseField>
 
 <ResponseField name="destination_wallet_id" type="string">
-  The wallet credited.
+  Credited wallet.
 </ResponseField>
 
 <ResponseField name="payer_user_id" type="string">
-  The user who pays.
+  Paying user.
 </ResponseField>
 
 <ResponseField name="payee_user_id" type="string">
-  The user who receives the money.
+  Receiving user.
 </ResponseField>
 
 <ResponseField name="amount" type="number">
-  The amount in major units. For example, `100.0` for $100.
+  Amount in major units, e.g. `100.0` for $100.
 </ResponseField>
 
 <ResponseField name="currency" type="string">
@@ -91,15 +93,15 @@ Fields that don't apply to a payment are `null` or left out.
 </ResponseField>
 
 <ResponseField name="status" type="integer | string">
-  The payment status. When it is a number, we add `status_code` and `status_name` (see below). Approval and review events send a string, such as `approved`.
+  Payment status. An integer, with `status_code` and `status_name` added (see Status Codes); a string, e.g. `approved`, on approval and review events.
 </ResponseField>
 
 <ResponseField name="failure_reason" type="string">
-  Why the payment failed, was rejected or was cancelled.
+  Reason the payment failed, was rejected or was cancelled.
 </ResponseField>
 
 <ResponseField name="reference" type="string">
-  For payments created through the unified payment API: the quote reference. We send it with `source_type`, `destination_type` and `destinations`.
+  Payment request `reference`, for payments created from a payment request. Sent with `source_type`, `destination_type` and `destinations`.
 </ResponseField>
 
 ## Status Codes
@@ -117,6 +119,4 @@ Fields that don't apply to a payment are `null` or left out.
 | 9             | `refund_pending` |
 | 10            | `refunded`       |
 
-<Note>
-When `status` is a number, the envelope's `type` is `payment_intent.<status_name>`. For example, `payment_intent.created` arrives with `type` set to `payment_intent.pending`. Use `event_type` to route events.
-</Note>
+**Note:** when `status` is an integer, the envelope's `type` is `payment_intent.<status_name>` (e.g. `payment_intent.created` arrives with `type` set to `payment_intent.pending`), so route on `event_type`.
