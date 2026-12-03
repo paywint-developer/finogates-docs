@@ -1,60 +1,64 @@
 ---
 title: 'Apply for Virtual Bank Account'
-description: "Apply for a virtual bank account for one of your users."
+description: "Submits a virtual bank account application for a user."
 openapi: 'POST /v1/platform/virtual-bank-accounts'
 ---
 
-A virtual bank account (a "Virtual Account") gives the user their own account number and routing number for receiving money.
+A virtual bank account gives the user their own account number and routing number for receiving money.
 
-## Before this works
+## Requirements
 
-We turn the request down unless all of these are true:
+The request is rejected unless all of these hold:
 
-- Your platform has the virtual bank account product (`virtual_account`) switched on. You ask for it during the normal sign-up process, and our team must approve that request first.
-- Your platform has finished its own identity check (KYC) and business check (KYB), and both are approved.
-- The user has passed the identity check (an approved KYC record).
-- The user has passed the business check (at least one approved KYB record).
-- For a `BUSINESS` account, that KYB's beneficial owners (UBOs) were skipped because the business has none, or they are on file.
+- The platform has the virtual bank account product (`virtual_account`) enabled. The platform requests it during onboarding, and Finogates must approve that request.
+- The platform's own KYC and KYB are approved.
+- The user has an approved KYC record.
+- The user has at least one approved KYB record.
+- For a `BUSINESS` account: that KYB's beneficial owners are on file, or were skipped because the business has none. A beneficial owner pending review does not block the request; Finogates approves the account once every beneficial owner is approved.
 
-A UBO waiting for review does not stop the request. We approve the account once every UBO is approved.
+{/* TODO(docs): give the status and code returned for each unmet requirement other than the beneficial-owner errors listed under Errors. */}
 
 ## Hosted verification
 
-When `GET /v1/platform/virtual-bank-accounts/options` returns `hosted_verification: true`:
+When [List Virtual Bank Account Options](/api-reference/bank-accounts/list-virtual-bank-account-options) returns `hosted_verification: true`:
 
-- A user with approved KYC is enough. Business accounts also need an approved KYB.
-- The request must include `industry_type` (from `GET /v1/platform/virtual-bank-accounts/options`) and a `return_url`, or you must have a registered `virtual_account` redirect URL.
+- An approved KYC is enough; a business account also needs an approved KYB.
+- `industry_type` (a value from the options list) is required, and `return_url` is required unless a `virtual_account` redirect URL is registered.
+- `industry_type: other` also requires `industry_description`.
 
-After we approve the request, the account moves through these steps:
+After Finogates approves the application, the account moves through these states:
 
-1. `awaiting_verification`: the user completes a hosted verification page. See `onboarding.action.url`.
-2. `verification_in_review`: the user finished the page, and their verification is being checked. You have nothing to do yet. If it fails, the account moves to `verification_failed`. [Get a New Verification Link](/api-reference/bank-accounts/get-virtual-bank-account-verification-link) sends it back to `awaiting_verification`.
-3. `awaiting_agreement`: this comes once you call `POST /v1/platform/virtual-bank-accounts/{account_id}/activate`, when `onboarding.stage` is `ready_to_activate`. The user accepts the bank agreement page.
+1. `awaiting_verification`: the user completes the hosted verification page at `onboarding.action.url`.
+2. `verification_in_review`: the user finished the page and the verification is being checked; no action needed. On failure, the account moves to `verification_failed`; [Get a New Verification Link](/api-reference/bank-accounts/get-virtual-bank-account-verification-link) returns it to `awaiting_verification`.
+3. `awaiting_agreement`: set by [Activate Virtual Bank Account](/api-reference/bank-accounts/activate-virtual-bank-account), called when `onboarding.stage` is `ready_to_activate`. The user accepts the bank agreement page.
 4. `approved`: the account numbers are in `deposit_routes`.
 
-## What happens next
+## Async result
 
-The account starts as `initiated`. Our team reviews every application by hand. We may mark it `applied` once checked, but this step is not always used.
+The account starts as `initiated`. Finogates reviews every application manually and may set it to `applied` once checked; this step is not always used. After approval, and the hosted verification steps where they apply, the bank partner issues the account and routing numbers and the account becomes `approved`.
 
-After we approve the request, the account moves through the steps above. Our bank partner then issues the real account and routing numbers, and the account becomes `approved`.
+{/* TODO(docs): the page says the `applied` state is not always used; the spec says every application is marked `applied` once checked. Confirm. */}
 
-We tell you the result with a webhook, which is an automatic notification to your server:
-
-| Webhook | What it means |
+| Event | Meaning |
 | --- | --- |
 | `virtual_bank_account.approved` | The application succeeded. |
 | `virtual_bank_account.rejected` | The application was declined. |
 
-This webhook is the only sign that the account is ready. **Until the account is `approved`, it must not be used for any payments, payouts or deposits, or linked to a wallet.**
+**Warning:** do not use the account for payments, payouts or deposits, or link it to a wallet, until it is `approved`; the `virtual_bank_account.approved` webhook is the only signal that it is ready.
 
-## Avoiding duplicates
+## Idempotency
 
-- You can include an `idempotency_key`, a unique value you choose. If the same request reaches us twice by mistake, we create the account only once. If you reuse a key with different details, we reject the request.
-- The same user can't hold two active accounts of the same type on your platform. We reject a repeat attempt.
+- `idempotency_key` deduplicates retries: a request received twice creates one account. Reusing a key with different details is rejected.
+- A user cannot hold two active accounts of the same type on the platform; a repeat application is rejected.
+
+{/* TODO(docs): give the status and code for a reused `idempotency_key` with different details and for a second active account of the same type. */}
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `ubo_not_answered` | The KYB doesn't say whether it has UBOs, they were requested, or none are on file. |
-| `ubo_not_approved` | A UBO was rejected. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+|  | `ubo_not_answered` | The KYB does not say whether the business has beneficial owners, they were requested, or none are on file. |
+|  | `ubo_not_approved` | A beneficial owner was rejected. |
+| 422 | — | Body fails schema validation. |
+
+{/* TODO(docs): give the status for `ubo_not_answered` and `ubo_not_approved`. The product application endpoint returns 422 for the same codes. */}
