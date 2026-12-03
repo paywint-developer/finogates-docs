@@ -2,21 +2,22 @@
 """Keep the Mintlify API reference in step with the Platform API.
 
 The docs site renders every ``api-reference/**/*.mdx`` page from the OpenAPI
-spec named in ``docs.json``. This script compares a spec (sandbox, local,
-production build, file or URL) against those pages and, on request, writes
-the missing stubs and sidebar entries.
+specs named in ``docs.json`` (v1 and v2). This script compares the specs
+(sandbox, local, production build, files or URLs) against those pages and, on
+request, writes the missing stubs and sidebar entries.
 
     python scripts/api_docs_audit.py audit    --source sandbox
     python scripts/api_docs_audit.py audit    --source local --brief
     python scripts/api_docs_audit.py audit    --source app@v1.42.0        # backend at a git ref
+    python scripts/api_docs_audit.py audit    --source v1.json,v2.json    # saved specs
     python scripts/api_docs_audit.py scaffold --source sandbox --tags payments
     python scripts/api_docs_audit.py scaffold --source sandbox --plan plan.json
     python scripts/api_docs_audit.py snapshot --source sandbox
     python scripts/api_docs_audit.py check    --source sandbox            # CI: exit 1 on gaps
 
-Sources
-    sandbox | local            aliases (see SOURCES)
-    http(s)://...              any URL serving the spec
+Sources (comma-separate several; their paths are compared as one API)
+    sandbox | local            aliases for the v1 and v2 specs (see SOURCES)
+    http(s)://...              any URL serving a spec
     path/to/spec.json          a saved spec
     app[:<backend-dir>][@<ref>] build from the backend code; defaults to the
                                sibling ``python-finogates.com`` checkout, ``@ref``
@@ -45,13 +46,22 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_JSON = ROOT / "docs.json"
 API_DIR = ROOT / "api-reference"
-SNAPSHOT = ROOT / "open-api-collection-test.json"
+SNAPSHOTS = {  # API version → committed copy of its spec
+    "v1": ROOT / "open-api-collection-test.json",
+    "v2": ROOT / "open-api-v2-collection-test.json",
+}
 IGNORE_FILE = ROOT / "scripts" / "api_docs_ignore.txt"
 DEFAULT_BACKEND = ROOT.parent / "python-finogates.com"
 
 SOURCES = {
-    "sandbox": "https://api-sandbox.fg.wintpay.com/openapi-v1-platform.json",
-    "local": "http://localhost:8008/openapi-v1-platform.json",
+    "sandbox": [
+        "https://api-sandbox.fg.wintpay.com/openapi-v1-platform.json",
+        "https://api-sandbox.fg.wintpay.com/openapi-v2-platform.json",
+    ],
+    "local": [
+        "http://localhost:8008/openapi-v1-platform.json",
+        "http://localhost:8008/openapi-v2-platform.json",
+    ],
 }
 METHODS = ("get", "post", "put", "patch", "delete")
 # Importing the backend validates Settings; these placeholders satisfy the
@@ -78,19 +88,41 @@ Op = tuple[str, str]  # ("POST", "/v1/platform/users")
 # ── spec loading ──────────────────────────────────────────────────────────
 
 
-def load_spec(source: str) -> dict:
-    source = SOURCES.get(source, source)
+def load_specs(source: str) -> list[dict]:
+    """Every spec named by ``source``: comma-separated, aliases expanded."""
+    specs: list[dict] = []
+    for part in (s.strip() for s in source.split(",")):
+        for item in SOURCES.get(part, [part]):
+            specs += load_spec(item)
+    return specs
+
+
+def load_spec(source: str) -> list[dict]:
     if source.startswith(("http://", "https://")):
         req = Request(source, headers={"Accept": "application/json"})
         with urlopen(req, timeout=30) as resp:
-            return json.load(resp)
+            return [json.load(resp)]
     if source == "app" or source.startswith(("app:", "app@")):
         return _spec_from_app(source)
-    return json.loads(Path(source).read_text(encoding="utf-8"))
+    return [json.loads(Path(source).read_text(encoding="utf-8"))]
 
 
-def _spec_from_app(source: str) -> dict:
-    """Import the backend and call its platform-spec builder."""
+def merged(specs: list[dict]) -> dict:
+    """One spec whose paths are every spec's paths (v1 and v2 never share one)."""
+    paths: dict = {}
+    for spec in specs:
+        paths.update(spec.get("paths", {}))
+    return {"paths": paths}
+
+
+def spec_version(spec: dict) -> str:
+    """``v1`` or ``v2``, from the spec's paths."""
+    first = next(iter(spec.get("paths", {})), "/v1/")
+    return first.strip("/").split("/")[0]
+
+
+def _spec_from_app(source: str) -> list[dict]:
+    """Import the backend and call its platform-spec builders."""
     rest = source[3:]
     ref = None
     if "@" in rest:
@@ -100,8 +132,9 @@ def _spec_from_app(source: str) -> dict:
         sys.exit(f"backend checkout not found: {backend}")
     python = _venv_python(backend)
     code = (
-        "import json,sys;from app.main import openapi_v1_platform;"
-        "json.dump(openapi_v1_platform(), sys.stdout)"
+        "import json,sys;import app.main as m;"
+        "v2=getattr(m,'openapi_v2_platform',None);"
+        "json.dump([m.openapi_v1_platform()]+([v2()] if v2 else []), sys.stdout)"
     )
     workdir = backend
     tmp = None
@@ -355,12 +388,17 @@ def scaffold(spec: dict, plan: list[dict], dry_run: bool) -> None:
             print(f"skip (already documented): {entry['op']} → {pages[op]}")
             continue
         tag = _tag(meta)
-        group = tag_group.get(tag)
+        # A plan's "group" names the sidebar group outright; otherwise the tag picks it.
+        if entry.get("group"):
+            group = next((g for g in groups if g.get("group") == entry["group"]), None)
+        else:
+            group = tag_group.get(tag)
         if group is None:
             name = tag if any(c.isupper() for c in tag) else tag.title()
             group = {"group": entry.get("group") or name, "expanded": False, "pages": []}
             groups.append(group)
-            tag_group[tag] = group
+            if not entry.get("group"):
+                tag_group[tag] = group
             print(f"new group: {group['group']}")
         folder = entry.get("folder") or _group_folder(group)
         title = entry.get("title") or (meta.get("summary") or path).strip()
@@ -399,9 +437,13 @@ def plan_from_tags(spec: dict, tags: set[str]) -> list[dict]:
 # ── snapshot ──────────────────────────────────────────────────────────────
 
 
-def snapshot(spec: dict) -> None:
-    SNAPSHOT.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {SNAPSHOT.relative_to(ROOT)} ({len(spec_ops(spec))} ops)")
+def snapshot(specs: list[dict]) -> None:
+    for spec in specs:
+        target = SNAPSHOTS.get(spec_version(spec))
+        if target is None:
+            sys.exit(f"no snapshot file for API version {spec_version(spec)!r}")
+        target.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {target.relative_to(ROOT)} ({len(spec_ops(spec))} ops)")
 
 
 # ── cli ───────────────────────────────────────────────────────────────────
@@ -413,7 +455,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def add_source(p):
         p.add_argument("--source", default="sandbox",
-                       help="sandbox | local | URL | file | app[:dir][@ref] (default: sandbox)")
+                       help="sandbox | local | URL | file | app[:dir][@ref], comma-separated "
+                            "for several (default: sandbox, which is v1 and v2)")
 
     p = sub.add_parser("audit", help="report gaps between the spec and the pages")
     add_source(p)
@@ -428,14 +471,16 @@ def main(argv: list[str] | None = None) -> int:
     add_source(p)
     p.add_argument("--tags", help="scaffold every missing op under these tags")
     p.add_argument("--ops", help="comma-separated 'METHOD /path' list")
-    p.add_argument("--plan", help="JSON file: [{op, title?, file?, before?, group?, folder?}]")
+    p.add_argument("--plan", help="JSON file: [{op, title?, file?, before?, group?, folder?}]; "
+                                  "group names an existing sidebar group, or a new one to create")
     p.add_argument("--dry-run", action="store_true")
 
-    p = sub.add_parser("snapshot", help="refresh open-api-collection-test.json")
+    p = sub.add_parser("snapshot", help="refresh the committed spec copies (one file per version)")
     add_source(p)
 
     a = ap.parse_args(argv)
-    spec = load_spec(a.source)
+    specs = load_specs(a.source)
+    spec = merged(specs)
 
     if a.cmd in ("audit", "check"):
         tags = {t.strip() for t in a.tags.split(",")} if getattr(a, "tags", None) else None
@@ -460,7 +505,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if a.cmd == "snapshot":
-        snapshot(spec)
+        snapshot(specs)
         return 0
     return 0
 
