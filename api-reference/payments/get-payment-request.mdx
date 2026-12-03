@@ -1,13 +1,15 @@
 ---
 title: "Get a Payment Request"
-description: "Look at a quote again, and see if it can still be used."
-openapi: "GET /v1/platform/payments/request-payload/{reference}"
+description: "Returns a payment request and whether it can still be used."
+openapi: "GET /v2/platform/payments/request-payload/{reference}"
 ---
 
-You get the same details as the original quote, plus what it was for: `source_type`, `destination_type`, `amount`, `currency` and `delivery_speed`.
+## Response
 
-| `status` | What it means |
+The same details as when the payment request was created, plus `source_type`, `destination_type`, `amount`, `currency`, `delivery_speed` and a live `status`:
+
+| `status` | Meaning |
 | --- | --- |
-| `open` | You can still use it. |
-| `consumed` | A payment was already made from it. |
-| `expired` | Its time ran out before a payment was made. |
+| `open` | Can still be used. |
+| `consumed` | A payment was already created from it. |
+| `expired` | Expired before a payment was created. |
