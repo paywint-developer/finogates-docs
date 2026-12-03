@@ -1,7 +1,9 @@
 ---
 title: 'Remove Card'
-description: "Switch off a saved card so it can no longer be used for payments."
+description: "Disables a saved card so it can no longer be used for payments."
 openapi: 'DELETE /v1/platform/card/delete/{card_id}'
 ---
 
-We keep the record for your history and mark it as switched off. Nothing is permanently erased.
+Soft delete: the card record is kept and marked disabled. Nothing is permanently erased.
+
+{/* TODO(docs): state whether a removed card still appears in List Cards and List All Cards, and with what status. */}
