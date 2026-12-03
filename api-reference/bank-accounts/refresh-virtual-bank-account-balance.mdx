@@ -1,9 +1,11 @@
 ---
 title: 'Refresh Virtual Bank Account Balance'
-description: "Get the latest balance of a virtual bank account from our bank partner."
+description: "Fetches a virtual bank account's latest balance from the bank partner."
 openapi: 'POST /v1/platform/virtual-bank-accounts/{account_id}/refresh-balance'
 ---
 
-We return the updated account. Our bank partner reports the balance, so a short delay on their side just returns the last known balance. It never returns an error.
+Returns the updated account. The bank partner reports the balance; when its report is delayed, the last known balance is returned and the call does not fail.
 
-This call only means something once the account is approved.
+Meaningful only once the account is `approved`.
+
+{/* TODO(docs): state what the call returns for an account that is not `approved`. */}
