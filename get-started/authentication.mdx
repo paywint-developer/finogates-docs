@@ -1,17 +1,14 @@
 ---
 title: "Authentication"
-description: "Use an access token to authenticate your requests to the Finogates API."
+description: "Describes how to obtain an access token and authenticate requests to the Finogates API."
 icon: "key"
 ---
 
-> We use access tokens to verify and authorize every request to the Finogates API.
-
-**Every API request to Finogates must use HTTPS and be authenticated with an access token.**
-Send your token in the `Authorization` request header, as `Authorization: Bearer <access_token>`.
+Every request to the Finogates API must use HTTPS and carry an access token in the `Authorization` header: `Authorization: Bearer <access_token>`.
 
 ## Get an access token
 
-Copy your `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel). Then swap them for a token with [Exchange Client Token](/api-reference/auth/exchange-client-token). This is the only endpoint that does not need a token.
+Copy the `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel) and exchange them for a token with [Exchange Client Token](/api-reference/auth/exchange-client-token), the only endpoint that takes no token.
 
 ```curl Get an Access Token theme={null}
 curl -X POST "https://<environment>/v1/platform/auth/token" \
@@ -23,7 +20,7 @@ curl -X POST "https://<environment>/v1/platform/auth/token" \
 
 ```
 
-The token is in `data.access_token` in the response.
+The token is returned in `data.access_token`. Token lifetime, secret rotation and IP allowlisting: see [Exchange Client Token](/api-reference/auth/exchange-client-token).
 
 ## Call the API
 
@@ -41,11 +38,11 @@ curl -X POST "https://<environment>/v1/platform/users" \
 
 ```
 
-This example creates a user with a phone number only. A user needs an `email`, a `phone` in E.164 format, or both. See [Create User](/api-reference/users/create-user).
+The example creates a user with only a phone number. A user needs `email`, `phone` (E.164), or both; see [Create User](/api-reference/users/create-user).
 
-Use the correct credentials for each [environment](/get-started/environments). The wrong credentials or URL can cause authentication failures.
+Credentials are per environment; the wrong credentials or base URL cause authentication failures. See [Environments](/get-started/environments).
 
-Keep your `client_secret` and access token secure. Never expose them on the client side.
+Keep `client_secret` and access tokens server-side; never expose them in client-side code.
 
 ***
 
