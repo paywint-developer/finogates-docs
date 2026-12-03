@@ -1,18 +1,12 @@
 ---
 title: "Valid & Invalid URL Examples"
-description: "Examples of URLs that pass and fail our URL validation checks."
+description: "Lists example document URLs that pass and fail URL validation."
 icon: "list"
----
-
-## Overview
-
-This page shows URLs that **meet** our requirements, and URLs we **reject** during validation. Use these examples as a reference when you create or check document URLs.
-
 ---
 
 ## Valid URL Examples
 
-These URLs use HTTPS and point directly to downloadable files. They meet all security and accessibility requirements:
+These URLs use HTTPS, point directly to downloadable files and meet all security and accessibility requirements:
 
 [https://cdn.example.com/docs/business-license.pdf](https://cdn.example.com/docs/business-license.pdf)  
 [https://secure-storage.mycompany.com/uploads/id-proof.png](https://secure-storage.mycompany.com/uploads/id-proof.png)  
@@ -25,7 +19,7 @@ These URLs use HTTPS and point directly to downloadable files. They meet all sec
 
 ## Invalid URL Examples
 
-These URLs fail validation because of security issues, unsupported formats, private networks or links that aren't direct:
+These URLs fail validation because of security issues, unsupported formats, private networks or links that are not direct:
 
 
 [http://example.com/document.pdf](http://example.com/document.pdf)                     (not HTTPS)  
@@ -39,9 +33,9 @@ These URLs fail validation because of security issues, unsupported formats, priv
 
 ---
 
-## Quick Tips
+## Tips
 
-- Always test URLs in an **incognito browser**. If a URL needs a login, it will fail validation.  
-- Avoid preview and share pages from cloud storage.  
-- A direct link doesn't need a file extension. The server must send a supported `Content-Type`, or the URL must end with a supported extension (such as `.pdf`, `.jpg`, `.png`).  
-- Make sure the file is publicly reachable over HTTPS.
+- Test URLs in an **incognito browser**; a URL that requires a login fails validation.
+- Do not use preview or share pages from cloud storage.
+- A direct link needs no file extension if the server sends a supported `Content-Type`; otherwise the URL must end with a supported extension (e.g. `.pdf`, `.jpg`, `.png`).
+- The file must be publicly reachable over HTTPS.
