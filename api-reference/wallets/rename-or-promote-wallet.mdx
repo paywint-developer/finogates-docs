@@ -1,11 +1,9 @@
 ---
 title: 'Rename or Promote a Wallet'
-description: "Rename a wallet, make it the user's primary wallet for its currency, or both."
-openapi: 'PATCH /v1/platform/wallets/{wallet_id}'
+description: "Renames a wallet, makes it the default wallet for its currency, or both."
+openapi: 'PATCH /v2/platform/wallets/{wallet_id}'
 ---
 
-To change the primary wallet, send `is_primary=true` to the wallet you want to make primary. The old primary wallet stops being primary automatically, in the same step.
+`is_currency_default` accepts only `true`. To change a currency's default wallet, send `true` on the wallet that becomes the new default.
 
-Sending `is_primary=false` is rejected. Each user must have exactly one primary wallet per currency.
-
-You can't rename a master wallet or change its primary setting.
+The vault's primary wallet is set separately, with [Set a Vault's Primary Wallet](/api-reference/wallets/set-primary-wallet). Any open wallet in the vault, in any currency, can be primary.
