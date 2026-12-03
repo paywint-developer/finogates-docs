@@ -1,49 +1,49 @@
 ---
 title: "Quickstart"
-description: "Start building with the Finogates API, from creating users to making payments."
+description: "Lists the first steps of a Finogates API integration: authentication, environments and webhooks."
 icon: "zap"
 ---
 
-Use the Finogates APIs to add full payment features to your app. These cover:
+The Finogates API covers:
 
-- Creating and verifying users
-- Adding money to wallets
+- Creating users and running KYC and KYB
+- Funding wallets
 - Transfers
 - Payouts
 
-Make your first API calls in the **Sandbox environment**.
+Make the first API calls in the **sandbox environment**.
 
 <CardGroup cols={2}>
   <Card title="Authentication" icon="key" href="/get-started/authentication">
-    Get an access token, and send it in the `Authorization` header to call Finogates endpoints securely.
+    Getting an access token and sending it in the `Authorization` header.
   </Card>
   <Card title="Environments" icon="split" href="/get-started/environments">
-    Run your requests in the Sandbox environment before you go live.
+    Sandbox and production base URLs and credentials.
   </Card>
 </CardGroup>
 
 ---
 
-## Follow Events in Real Time
+## Webhooks
 
-A webhook is a message we send to your server when something happens. We send webhooks for important events, such as:
+Finogates sends webhooks for key events, e.g.:
 
 * `user_kyc.approved`
 * `payment_method.bank.added`
 * `payment_intent.succeeded`
 * `payment_intent.failed`
 
-To learn how to verify webhook signatures and handle retries, see the [Webhooks Overview](/webhooks/overview).
+Signature verification and retries: [Webhooks Overview](/webhooks/overview).
 
 ---
 
-## Test and Go Live
+## Sandbox and production
 
 <CardGroup cols={2}>
   <Card title="Test in Sandbox" icon="flask-vial" href="/get-started/environments">
-    Test your integration safely with sandbox credentials.
+    Test the integration with sandbox credentials.
   </Card>
   <Card title="Go Live" icon="bullseye" href="/get-started/environments#production">
-    Switch to your production credentials to process real transactions.
+    Production credentials process real transactions.
   </Card>
 </CardGroup>
