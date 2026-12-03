@@ -1,14 +1,15 @@
 ---
 title: 'List SMS Conversations'
-description: "Get the conversation threads for one of your phone numbers."
+description: "Lists the conversations of one of the platform's phone numbers, one entry per counterpart."
 openapi: 'GET /v1/platform/phone-numbers/sms/messages/conversations'
 ---
 
-Name the phone number in one of these ways:
+## Query constraints
 
-- `phone_number_id` (preferred): a stable ID that keeps working after the number is deleted or given to someone else.
-- `number` (fallback): the raw phone number.
+Identify the phone number with `phone_number_id` (preferred) or `number`.
 
-You get one entry for each other party, with the most recent message. It works like an inbox with previews.
+## Response
 
-If the other party's number was given to a different owner, it appears as two separate chats.
+One entry per counterpart, with the most recent message. A counterpart whose number was reassigned to a different owner appears as two separate conversations.
+
+{/* TODO(docs): state the sort order of the conversations, and the status and error code returned when neither `phone_number_id` nor `number` is sent. */}
