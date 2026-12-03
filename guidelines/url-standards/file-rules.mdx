@@ -1,45 +1,43 @@
 ---
 title: "File Requirements"
-description: "File size, type and validation rules for uploaded documents."
+description: "Lists the size, download time, file type and validation rules for documents sent by URL."
 icon: "file-check"
 ---
 
-## Requirements
+## Limits
 
 ### File Size
 Maximum file size: **7 MB**. User documents added from a link can be up to **10 MB**.
 
 ### Download Timeout
-Every file must finish downloading within **20 seconds**.
+The file must finish downloading within **20 seconds**.
 
 ---
 
 ## Supported File Types
 
-Supported formats depend on the API. They include:
+Supported formats depend on the endpoint and include:
 
 ### Documents
-- PDF  
+- PDF
 
 ### Images
-- JPG / JPEG  
-- PNG  
+- JPG / JPEG
+- PNG
 
-<Note>
-Always check the documentation for the API to confirm which formats it supports.
-</Note>
+**Note:** check the endpoint's page for the formats it accepts.
 
 ---
 
-## Validation Process
+## Validation
 
-When you submit a URL, we run these checks:
+The API runs these checks on each URL:
 
-1. **Syntax and length check**  
-2. **Security rule checks**  
-3. **DNS resolution**  
-4. **Public IP check**  
-5. **File download test**  
+1. **Syntax and length check**
+2. **Security rule checks**
+3. **DNS resolution**
+4. **Public IP check**
+5. **File download test**
 6. **Content type and size check**
 
-We accept a URL only if all checks pass.
+A URL is accepted only if every check passes.
