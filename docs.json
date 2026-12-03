@@ -38,10 +38,13 @@
               "api-reference/users/create-user",
               "api-reference/users/list-users",
               "api-reference/users/get-user",
+              "api-reference/users/find-user",
               "api-reference/users/activate-or-deactivate-user",
               "api-reference/users/deactivate-user",
               "api-reference/users/update-user-details",
               "api-reference/users/set-user-mailing-address",
+              "api-reference/users/list-user-transactions",
+              "api-reference/users/get-user-statement",
               "api-reference/users/list-user-documents",
               "api-reference/users/upload-user-document",
               "api-reference/users/add-user-document-from-link",
@@ -64,10 +67,9 @@
               "api-reference/payees/create-destination",
               "api-reference/payees/list-destinations",
               "api-reference/payees/revoke-destination",
-              "api-reference/payees/get-ach-push-status",
-              "api-reference/payees/disable-ach-push",
               "api-reference/payees/update-payee-bank-account",
               "api-reference/payees/reveal-payee-bank-account",
+              "api-reference/payees/list-address-purposes",
               "api-reference/payees/create-payee-address",
               "api-reference/payees/list-payee-addresses",
               "api-reference/payees/get-payee-address",
@@ -89,9 +91,17 @@
               "api-reference/verification/start-user-kyc",
               "api-reference/verification/sync-user-kyc",
               "api-reference/verification/create-user-kyb-record",
+              "api-reference/verification/list-kyb-document-types",
+              "api-reference/verification/list-kyc-document-types",
+              "api-reference/verification/list-required-kyb-documents",
+              "api-reference/verification/submit-kyb-record-typed-documents",
+              "api-reference/verification/get-kyb-record-typed-documents",
               "api-reference/verification/update-user-kyb-record",
               "api-reference/verification/update-user-kyc-record",
               "api-reference/verification/replace-kyb-beneficial-owners",
+              "api-reference/verification/list-kyb-beneficial-owners",
+              "api-reference/verification/add-kyb-beneficial-owners",
+              "api-reference/verification/list-kyb-review-items",
               "api-reference/verification/list-document-requests",
               "api-reference/verification/get-check-document-requests",
               "api-reference/verification/submit-document-request-response",
@@ -113,12 +123,15 @@
             "pages": [
               "api-reference/bank-accounts/get-manual-bank-requirements",
               "api-reference/bank-accounts/lookup-bank-by-numbers",
+              "api-reference/bank-accounts/lookup-bank-by-routing-number",
               "api-reference/bank-accounts/add-bank-account",
               "api-reference/bank-accounts/list-bank-accounts",
               "api-reference/bank-accounts/add-account-instantly",
               "api-reference/bank-accounts/add-account-from-connection",
               "api-reference/bank-accounts/get-manual-bank-account-for-edit",
               "api-reference/bank-accounts/edit-manual-bank-account",
+              "api-reference/bank-accounts/set-bank-account-holder-address",
+              "api-reference/bank-accounts/set-default-bank-account",
               "api-reference/bank-accounts/remove-bank-account",
               "api-reference/bank-accounts/list-virtual-bank-account-options",
               "api-reference/bank-accounts/apply-for-virtual-bank-account",
@@ -170,7 +183,9 @@
             "expanded": false,
             "pages": [
               "api-reference/merchant-onboarding/onboard-merchant",
-              "api-reference/merchant-onboarding/update-merchant-onboarding"
+              "api-reference/merchant-onboarding/update-merchant-onboarding",
+              "api-reference/merchant-onboarding/onboard-merchant-typed-documents",
+              "api-reference/merchant-onboarding/update-merchant-onboarding-typed-documents"
             ]
           },
           {
@@ -192,15 +207,16 @@
             "group": "Digital Assets",
             "expanded": false,
             "pages": [
-              "api-reference/digital-assets/list-digital-asset-catalog",
-              "api-reference/digital-assets/list-digital-asset-wallets",
-              "api-reference/digital-assets/create-digital-asset-wallet",
-              "api-reference/digital-assets/list-digital-asset-balances",
-              "api-reference/digital-assets/get-digital-asset-wallet",
-              "api-reference/digital-assets/get-digital-asset-wallet-balance",
-              "api-reference/digital-assets/list-digital-asset-transactions",
-              "api-reference/digital-assets/list-digital-asset-vault-requests",
-              "api-reference/digital-assets/get-digital-asset-vault-request"
+              "api-reference/digital-assets/list-digital-asset-networks",
+              "api-reference/digital-assets/get-deposit-address",
+              "api-reference/digital-assets/list-deposit-addresses",
+              "api-reference/digital-assets/list-crypto-deposits",
+              "api-reference/digital-assets/get-crypto-deposit",
+              "api-reference/digital-assets/simulate-crypto-deposit",
+              "api-reference/digital-assets/save-withdrawal-address",
+              "api-reference/digital-assets/list-withdrawal-addresses",
+              "api-reference/digital-assets/get-withdrawal-address",
+              "api-reference/digital-assets/remove-withdrawal-address"
             ]
           },
           {
@@ -227,20 +243,28 @@
             ]
           },
           {
-            "group": "Wallets",
+            "group": "Vaults and Wallets",
             "expanded": false,
             "pages": [
-              "api-reference/wallets/list-all-wallets",
-              "api-reference/wallets/create-a-wallet",
               "api-reference/wallets/get-the-master-wallet",
+              "api-reference/wallets/get-platform-totals",
+              "api-reference/wallets/list-vaults",
+              "api-reference/wallets/get-vault",
               "api-reference/wallets/list-user-wallets",
+              "api-reference/wallets/set-primary-wallet",
+              "api-reference/wallets/get-vault-statement",
+              "api-reference/wallets/list-currencies",
+              "api-reference/wallets/create-a-wallet",
+              "api-reference/wallets/list-all-wallets",
               "api-reference/wallets/get-wallet-by-id",
               "api-reference/wallets/get-wallet-activity-by-id",
+              "api-reference/wallets/get-wallet-statement",
               "api-reference/wallets/list-wallet-pending-incoming-transfers",
               "api-reference/wallets/rename-or-promote-wallet",
               "api-reference/wallets/close-wallet",
-              "api-reference/wallets/get-wallet",
-              "api-reference/wallets/get-wallet-activity",
+              "api-reference/digital-assets/list-digital-asset-vault-requests",
+              "api-reference/digital-assets/get-digital-asset-vault-request",
+              "api-reference/wallets/withdraw-wallet-request",
               "api-reference/wallets/create-wallet-hold",
               "api-reference/wallets/list-wallet-holds",
               "api-reference/wallets/release-wallet-hold"
@@ -253,21 +277,16 @@
               "api-reference/payments/request-payment-payload",
               "api-reference/payments/get-payment-request",
               "api-reference/payments/create-payment-from-request",
+              "api-reference/payments/attach-payment-documents",
+              "api-reference/payments/list-payment-documents",
               "api-reference/payments/list-payments",
               "api-reference/payments/get-payment",
               "api-reference/payments/cancel-payment",
+              "api-reference/payments/list-delivery-speeds",
+              "api-reference/payments/check-rtp-eligibility",
               "api-reference/payments/get-payment-delivery-windows",
               "api-reference/payments/get-banking-calendar",
               "api-reference/payments/get-charge-attempt"
-            ]
-          },
-          {
-            "group": "Payments (Legacy)",
-            "expanded": false,
-            "pages": [
-              "api-reference/payments/submit-payment",
-              "api-reference/payments/wallet-to-wallet-internal-transfer",
-              "api-reference/payments/card-to-merchant-payment"
             ]
           },
           {
@@ -282,6 +301,39 @@
               "api-reference/document-mailing/track-shipped-document",
               "api-reference/document-mailing/refresh-shipped-document-tracking",
               "api-reference/document-mailing/void-shipped-document"
+            ]
+          },
+          {
+            "group": "Accounting and Integrations",
+            "expanded": false,
+            "pages": [
+              "api-reference/accounting/overview",
+              "api-reference/integrations/list-integration-apps",
+              "api-reference/integrations/get-integration-app",
+              "api-reference/integrations/list-app-types",
+              "api-reference/integrations/create-feature-request",
+              "api-reference/integrations/list-feature-requests",
+              "api-reference/integrations/get-feature-request",
+              "api-reference/accounting/get-oauth-app",
+              "api-reference/accounting/set-oauth-app",
+              "api-reference/accounting/remove-oauth-app",
+              "api-reference/accounting/create-connect-session",
+              "api-reference/accounting/create-connect-session-full-payload",
+              "api-reference/accounting/list-connections",
+              "api-reference/accounting/get-connection",
+              "api-reference/accounting/sync-connection",
+              "api-reference/accounting/disconnect-connection",
+              "api-reference/accounting/list-connection-accounts",
+              "api-reference/accounting/set-default-account",
+              "api-reference/accounting/list-vendors",
+              "api-reference/accounting/create-vendor-payee",
+              "api-reference/accounting/link-vendor-to-payee",
+              "api-reference/accounting/link-vendors-to-payees",
+              "api-reference/accounting/list-payee-accounting-links",
+              "api-reference/accounting/list-bills",
+              "api-reference/accounting/get-bill",
+              "api-reference/accounting/list-bill-payments",
+              "api-reference/accounting/pay-bill"
             ]
           },
           {
@@ -301,6 +353,17 @@
               "api-reference/catalog/get-product",
               "api-reference/catalog/list-product-catalog",
               "api-reference/catalog/list-payment-categories"
+            ]
+          },
+          {
+            "group": "Coverage",
+            "expanded": false,
+            "pages": [
+              "api-reference/coverage/overview",
+              "api-reference/coverage/get-coverage-summary",
+              "api-reference/coverage/list-covered-countries",
+              "api-reference/coverage/get-country-coverage",
+              "api-reference/coverage/get-transfer-methods"
             ]
           },
           {
@@ -353,6 +416,42 @@
             "expanded": false,
             "pages": [
               "api-reference/calls/list-phone-calls"
+            ]
+          },
+          {
+            "group": "Email",
+            "expanded": false,
+            "pages": [
+              "api-reference/emails/overview",
+              "api-reference/emails/activate-email",
+              "api-reference/emails/get-sending-domain",
+              "api-reference/emails/apply-for-sending-domain",
+              "api-reference/emails/list-sending-addresses",
+              "api-reference/emails/add-sending-address",
+              "api-reference/emails/remove-sending-address",
+              "api-reference/emails/send-email",
+              "api-reference/emails/get-email-status",
+              "api-reference/emails/list-email-templates",
+              "api-reference/emails/create-email-template",
+              "api-reference/emails/get-email-template",
+              "api-reference/emails/save-email-template-draft",
+              "api-reference/emails/preview-email-template",
+              "api-reference/emails/send-test-email",
+              "api-reference/emails/publish-email-template",
+              "api-reference/emails/list-email-template-versions",
+              "api-reference/emails/get-email-template-version",
+              "api-reference/emails/restore-email-template-version",
+              "api-reference/emails/archive-email-template",
+              "api-reference/emails/list-merge-fields",
+              "api-reference/emails/list-email-layouts",
+              "api-reference/emails/create-email-layout",
+              "api-reference/emails/get-email-layout",
+              "api-reference/emails/update-email-layout",
+              "api-reference/emails/delete-email-layout",
+              "api-reference/emails/upload-email-image",
+              "api-reference/emails/list-email-images",
+              "api-reference/emails/get-email-image",
+              "api-reference/emails/delete-email-image"
             ]
           },
           {
@@ -505,13 +604,61 @@
     {
       "source": "/webhooks/events/bank/:slug",
       "destination": "/webhooks/events/bank"
+    },
+    {
+      "source": "/api-reference/wallets/get-wallet",
+      "destination": "/api-reference/wallets/list-user-wallets"
+    },
+    {
+      "source": "/api-reference/wallets/get-wallet-activity",
+      "destination": "/api-reference/wallets/get-wallet-activity-by-id"
+    },
+    {
+      "source": "/api-reference/digital-assets/list-digital-asset-catalog",
+      "destination": "/api-reference/digital-assets/list-digital-asset-networks"
+    },
+    {
+      "source": "/api-reference/digital-assets/list-digital-asset-wallets",
+      "destination": "/api-reference/wallets/list-all-wallets"
+    },
+    {
+      "source": "/api-reference/digital-assets/create-digital-asset-wallet",
+      "destination": "/api-reference/wallets/create-a-wallet"
+    },
+    {
+      "source": "/api-reference/digital-assets/get-digital-asset-wallet",
+      "destination": "/api-reference/wallets/get-wallet-by-id"
+    },
+    {
+      "source": "/api-reference/digital-assets/get-digital-asset-wallet-balance",
+      "destination": "/api-reference/wallets/get-wallet-by-id"
+    },
+    {
+      "source": "/api-reference/digital-assets/list-digital-asset-balances",
+      "destination": "/api-reference/wallets/get-platform-totals"
+    },
+    {
+      "source": "/api-reference/digital-assets/list-digital-asset-transactions",
+      "destination": "/api-reference/digital-assets/list-crypto-deposits"
+    },
+    {
+      "source": "/api-reference/payments/submit-payment",
+      "destination": "/api-reference/payments/request-payment-payload"
+    },
+    {
+      "source": "/api-reference/payments/wallet-to-wallet-internal-transfer",
+      "destination": "/api-reference/payments/request-payment-payload"
+    },
+    {
+      "source": "/api-reference/payments/card-to-merchant-payment",
+      "destination": "/api-reference/payments/request-payment-payload"
     }
   ],
   "api": {
-    "openapi": {
-      "source": "https://api-sandbox.fg.wintpay.com/openapi-v1-platform.json",
-      "directory": "api-reference"
-    }
+    "openapi": [
+      "https://api-sandbox.fg.wintpay.com/openapi-v1-platform.json",
+      "https://api-sandbox.fg.wintpay.com/openapi-v2-platform.json"
+    ]
   },
   "seo": {
     "indexing": "all"
