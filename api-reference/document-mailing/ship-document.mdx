@@ -1,22 +1,18 @@
 ---
 title: 'Mail a Document to a Saved Payee'
-description: "Mail a document you supply to a payee you saved earlier."
+description: "Mails a platform-supplied document to a saved payee."
 openapi: 'POST /v1/platform/payments/document-mailing'
 ---
 
-**Older route.** Use `POST /v1/platform/check-payments` with a document mailing (`type` 11) instead. It is the same mailing, product and rail, in the check-payments request format. This route keeps working for existing integrations.
+**Deprecated.** Use `POST /v1/platform/check-payments` with a document mailing (`type` 11) instead: same mailing, product and rail, in the check-payments request format. This route keeps working for existing integrations.
 
-Name the recipient with `payee_id` and we look up the address, so you don't send it on every mailing. If the payee has several addresses, use `address_id` to pick one.
+The API looks up the recipient address from `payee_id`; `address_id` selects one when the payee has several.
 
-This is not a payment. No wallet is named or charged. If your document has a value, such as a check you supply, we move no money for it. We only record that value in `amount`. We bill only the mailing fee, on your monthly invoice.
+Not a payment: no wallet is named or debited. A document with a face value (e.g. a platform-supplied check) moves no money; the value is only recorded in `amount`. Only the mailing fee is billed, on the platform's monthly invoice.
 
-## How to send the request
+## Body constraints
 
-This is a `multipart/form-data` request:
-
-- `document` is a file part.
-- `attachments` are optional file parts.
-- `payload` is the JSON below, sent as a string alongside the files.
+`multipart/form-data`: `document` and optional `attachments` are file parts; `payload` is a JSON object sent as a string.
 
 Sample `payload`:
 
