@@ -1,12 +1,23 @@
 ---
 title: 'Create a Wallet'
-description: "Create a named wallet for one of your end users."
-openapi: 'POST /v1/platform/wallets'
+description: "Opens a fiat or digital-asset wallet in a vault, in any currency the platform offers."
+openapi: 'POST /v2/platform/wallets'
 ---
 
-Send a `name` and the currency. The `name` must be unique for that user.
+`currency` decides the kind of wallet. It must be a code from [List Currencies](/api-reference/wallets/list-currencies).
 
-- Send `make_primary=true` to make this the user's primary wallet in that currency. The old primary wallet stops being primary in the same step, so both changes happen together or not at all.
-- The user's first wallet in a currency is always primary, whatever this flag says.
+Send an `X-Idempotency-Key` header to make retries safe.
 
-You can't create master wallets here. We set them up automatically when your platform is set up.
+## Body constraints
+
+Send `user_id` or `vault_id`, not both:
+
+- `user_id`: the vault's owner. For the master vault, the `user_id` from [Get the Master Vault](/api-reference/wallets/get-the-master-wallet).
+- `vault_id`: the vault itself, from [List Vaults](/api-reference/wallets/list-vaults).
+
+## Response
+
+| Status | Meaning |
+| --- | --- |
+| `201` | The wallet is open. Wallets of this kind are approved automatically. |
+| `202` | The wallet needs approval first. The body is a wallet request. Read it with [Get a Wallet Request](/api-reference/digital-assets/get-digital-asset-vault-request), or wait for the `wallet_request.approved` event, which carries the new `wallet_id`. |
