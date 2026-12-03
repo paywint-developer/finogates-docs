@@ -1,7 +1,9 @@
 ---
 title: "List a Payee's Bank Accounts"
-description: "Get every active bank account saved for a payee."
+description: "Lists a payee's active bank accounts."
 openapi: 'GET /v1/platform/payees/bank-accounts/{payee_id}'
 ---
 
-Revoked (deleted) accounts are not included. Each entry shows only the last four digits of the account and routing numbers.
+Revoked (deleted) bank accounts are excluded. Each entry shows only the last four digits of the account and routing numbers.
+
+{/* TODO(docs): the response schema also has a `routing_number` field. Confirm whether it ever carries the full routing number. */}
