@@ -1,9 +1,11 @@
 ---
 title: 'List Products'
-description: "Get the products your platform can use, such as card payments, bank transfers or international payouts."
+description: "Lists the products the platform can use, e.g. card payments, bank transfers and international payouts."
 openapi: 'GET /v1/platform/catalog/products'
 ---
 
-Each product shows its payment network, any limits set for your platform, and whether it is switched on now.
+Each product includes its payment network (`rail`), the platform's limits and whether it is currently enabled.
 
-The list is sorted by product name (A to Z) and split into pages.
+## Response
+
+Sorted by product name, A to Z. Paginated with `limit` and `offset`.
