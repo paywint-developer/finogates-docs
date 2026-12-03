@@ -1,7 +1,12 @@
 ---
 title: 'Get a Card Processing Application'
-description: "Get one card-processing application by its ID."
+description: "Returns one card-processing application by its ID."
 openapi: 'GET /v1/platform/card-processing/{application_id}'
 ---
 
-You get a `404` if no application has this ID, or if it belongs to another platform.
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | — | No application has this ID, or it belongs to another platform. |
+| 422 | — | Path parameter fails schema validation. |
