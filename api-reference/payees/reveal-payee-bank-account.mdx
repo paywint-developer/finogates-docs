@@ -1,9 +1,11 @@
 ---
 title: "Reveal a Payee Bank Account's Full Numbers"
-description: "Get the full account number, routing number and IBAN of a saved payee bank account."
+description: "Returns the full account number, routing number and IBAN of a payee bank account."
 openapi: 'GET /v1/platform/payees/bank-accounts/{payee_id}/{bank_account_id}/reveal'
 ---
 
-We store these values encrypted and decrypt them only for this request. They are never included in the list or get responses.
+These values are stored encrypted and decrypted only for this request. List and get responses never include them.
 
-Use this call only when you really need it. Never log or cache the result.
+{/* TODO(docs): the list, create and update response schemas have a `routing_number` field. Confirm whether it ever carries the full routing number. */}
+
+**Warning:** call this only when the full numbers are needed, and never log or cache the response.
