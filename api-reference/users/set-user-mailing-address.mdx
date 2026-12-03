@@ -1,15 +1,12 @@
 ---
 title: "Set a User's Mailing Address"
-description: "Set or replace a user's mailing address."
+description: "Sets or replaces a user's mailing address."
 openapi: 'PATCH /v1/platform/users/{user_id}/mailing-address'
 ---
 
-This address goes in the sender (FROM) block of the shipping label on a mailed document.
+The address is printed in the sender (FROM) block of the shipping label of a mailed document. Once every field is set, including `mailing_phone`, documents mailed for this user show it as the sender instead of the platform's default collection address.
 
-Once every field is present, including `mailing_phone`, a document you mail for this user shows their address as the sender. It replaces your platform's default collection address. Our shipping provider requires `mailing_phone`.
+## Body constraints
 
-## Good to know
-
-This is a **full replace**, not a merge. Send every field you want to keep on each call. Any field you leave out is cleared.
-
-To remove the address, send a body with every field set to `null`, or send `{}`. The label then goes back to the default collection address.
+- Full replace, not a merge: send every field to keep on each call. Omitted fields are cleared.
+- To remove the address, send every field as `null`, or `{}`. The label then falls back to the default collection address.
