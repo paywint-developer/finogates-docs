@@ -1,9 +1,11 @@
 ---
 title: 'List Webhook Event Types'
-description: "Get the full list of events you can be notified about, grouped by topic."
+description: "Lists every event type a webhook can subscribe to, by event group."
 openapi: 'GET /v1/platform/webhooks/event-types'
 ---
 
-A webhook is an automatic message we send to your server the moment something happens, for example when a payment succeeds.
+## Response
 
-Use this list to choose which events you want to receive when you set up a webhook.
+`data` maps each event group name to its event types. Group names are the values `event_groups` accepts in [Create Webhook](/api-reference/webhooks/create-webhook); event types are the values `events` accepts. [Event Types](/webhooks/event-types) describes the events.
+
+{/* TODO(docs): the spec example lists `wallet.frozen`, which is not a valid event type. Replace it in the spec example. */}
