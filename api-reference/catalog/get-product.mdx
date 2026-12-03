@@ -1,7 +1,9 @@
 ---
 title: 'Get Product'
-description: "Get the full details of one product by its unique ID."
+description: "Returns one product by ID."
 openapi: 'GET /v1/platform/catalog/products/{product_id}'
 ---
 
-You see everything from the product list, plus some extra information. The product must belong to your platform.
+Returns every field from [List Products](/api-reference/catalog/list-products) plus additional detail. The product must belong to the platform.
+
+{/* TODO(docs): state the status and error code returned when the product does not exist or belongs to another platform. */}
