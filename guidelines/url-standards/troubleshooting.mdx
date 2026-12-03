@@ -1,35 +1,37 @@
 ---
 title: "Troubleshooting URL Issues"
-description: "Common URL validation errors and how to fix them."
+description: "Lists common URL validation errors, their causes and fixes."
 icon: "cog"
 ---
 
-## Common Issues & Fixes
+{/* TODO(docs): state the HTTP status and error code the API returns for each URL validation failure below. */}
+
+## Issues and Fixes
 
 <AccordionGroup>
 
 <Accordion title="URL uses blocked scheme">
-**Problem:** The URL doesn't use HTTPS.  
+**Problem:** The URL does not use HTTPS.  
 **Fix:** Change `http://` to `https://`.  
 </Accordion>
 
 <Accordion title="URL resolves to private IP">
 **Problem:** The URL points to an internal network.  
-**Fix:** Use a public hosting provider or cloud storage.  
+**Fix:** Host the file with a public hosting provider or cloud storage.  
 </Accordion>
 
 <Accordion title="File exceeds maximum size">
-**Problem:** The file is too large. The limit is 7 MB, or 10 MB for user documents.  
+**Problem:** The file is larger than 7 MB, or 10 MB for user documents.  
 **Fix:** Compress it, or export it again as an optimized PDF.  
 </Accordion>
 
 <Accordion title="Unsupported file type">
-**Problem:** The file extension isn't supported.  
-**Fix:** Convert it to PDF, JPG or PNG.  
+**Problem:** The file extension is not supported.  
+**Fix:** Convert the file to PDF, JPG or PNG.  
 </Accordion>
 
 <Accordion title="Network timeout">
-**Problem:** The server doesn't deliver the file within 20 seconds.  
+**Problem:** The server does not deliver the file within 20 seconds.  
 **Fix:** Use faster hosting or a CDN.  
 </Accordion>
 
