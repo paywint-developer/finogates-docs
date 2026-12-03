@@ -1,13 +1,11 @@
 ---
 title: 'List All Bank Accounts'
-description: "Get every bank account on file across all of your users in a single list."
+description: "Lists the bank accounts of all the platform's users in one list."
 openapi: 'GET /v1/platform/bank-accounts'
 ---
 
-This has the same shape as `GET /v1/platform/bank-accounts/{user_id}`, but it is not limited to one user. See [List Bank Accounts](/api-reference/bank-accounts/list-bank-accounts).
+Same item shape as [List Bank Accounts](/api-reference/bank-accounts/list-bank-accounts), across all users: linked bank accounts and virtual bank accounts issued by Finogates, distinguished by `type`, with full account and routing numbers. Each item's `user_id` identifies its owner.
 
-It combines linked bank accounts and virtual bank accounts issued by us. The `type` field tells you which kind each one is. Items include the full account and routing numbers. Each item has a `user_id` that tells you whose account it is.
+## Response
 
-Use this for an overview of all your accounts. Use the per-user call when you already know the user.
-
-The list is newest first. It is split into pages with `limit` and `offset`.
+Newest first. Paginated with `limit` and `offset`.
