@@ -1,15 +1,21 @@
 ---
 title: 'Replace Beneficial Owners'
-description: "Send the whole set of business owners to replace the previous set."
+description: "Replaces a business user's beneficial owners with the set sent."
 openapi: 'PUT /v1/platform/users/{user_id}/beneficial-owners'
 ---
 
-The new set must follow these rules:
+Send the whole set on every call; it replaces the previous one. An empty `owners` list clears it.
 
-- Ownership at the top level adds up to at most 100%. The same limit applies to the owners of each business owner.
-- Ownership goes at most 3 levels deep.
-- There is at most one control person, who is an individual with a `title`.
-- Each person has an `email`.
+## Body constraints
+
+- Ownership adds up to at most 100% at the top level, and among the owners of each business owner.
+- At most 3 ownership levels.
+- At most one control person: an individual with a `title`.
+- Every person has an `email`.
 - Only the control person can have 0% ownership.
-- The same tax ID can't appear twice.
+- No tax ID appears twice.
 - The owners of a business owner name it with `parent_ref`.
+
+{/* TODO(docs): the page allows at most one control person; the spec (operation description and `is_control_person`) says exactly one. Confirm which applies. */}
+
+{/* TODO(docs): confirm the status and code returned when the set breaks one of these rules. */}
