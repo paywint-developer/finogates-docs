@@ -1,12 +1,12 @@
 ---
 title: "Security Rules"
-description: "Security limits for document URLs."
+description: "Lists the URL schemes and network destinations that document URLs cannot use."
 icon: "shield-check"
 ---
 
 ## Allowed Protocols
 
-We only support secure **HTTPS** URLs.
+Only **HTTPS** URLs are accepted.
 
 Blocked schemes include:
 
@@ -20,23 +20,12 @@ Blocked schemes include:
 
 ## Network Restrictions
 
-URLs cannot resolve to:
+The URL must not resolve to:
 
-- Private IP ranges (such as `192.168.x.x`, `10.x.x.x`)
+- Private IP ranges (e.g. `192.168.x.x`, `10.x.x.x`)
 - `localhost` or `127.0.0.1`
 - Internal company servers
 - Non-public networks
 - Administrative service ports
 
-We must be able to access the file over the public internet.
-
----
-
-## Why These Restrictions Exist
-
-These rules prevent:
-
-- Exposure of internal systems  
-- Security weaknesses  
-- Attempts to get around public hosting  
-- API failures caused by resources we can't access  
+The file must be reachable over the public internet.
