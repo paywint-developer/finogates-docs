@@ -1,9 +1,9 @@
 ---
 title: 'Get a Screening Check'
-description: "Read a screening check again by its ID."
+description: "Returns one screening check by its ID."
 openapi: 'GET /v1/platform/screening/checks/{check_id}'
 ---
 
-A check never changes after it is created. You can call this as often as you like, and we don't bill for it.
+Checks are immutable: the result never changes after creation. Safe to poll; reads are not billed.
 
-To screen a subject again against updated lists, POST a new check with [Screen a Subject](/api-reference/screening/create-screening-check).
+To screen a subject again against refreshed lists, create a new check with [Screen a Subject](/api-reference/screening/create-screening-check).
