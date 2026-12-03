@@ -1,31 +1,32 @@
 ---
 title: 'Quote a Fee for an Amount'
-description: "Calculate the actual fee for a payment of a given amount on one fee line."
+description: "Calculates the fee for a payment amount on one fee line."
 openapi: 'POST /v1/platform/fees/quote'
 ---
 
-You get the same number we will charge at payment time.
+Returns the same fee that is charged at payment time. Runs the live fee engine, so the result applies:
 
-Send the `fee_code` (from [List Your Fee Schedule](/api-reference/fees/list-fee-catalog)) and the payment `amount`. The quote uses the live fee engine, so it follows:
+- The platform's active override when one is set, otherwise the global default. `scope_level` reports which.
+- The line's structure: `flat`, `percent`, `flat_plus_percent`, `per_unit`, `tiered` or `component` (card acquiring's processing and delivery parts).
+- The payer/payee bearer split and any min/max caps.
 
-- Your **active override** when one is set, otherwise the **global** default. `scope_level` tells you which.
-- The line's **structure**: `flat`, `percent`, `flat_plus_percent`, `per_unit`, `tiered` or `component`. `component` is card acquiring's processing and delivery parts.
-- The **payer/payee bearer** split, and any min/max **caps**.
+`fee_code` values come from [List the Fee Schedule](/api-reference/fees/list-fee-catalog).
 
-## What you get back
+## Response
 
-| Field | What it means |
+| Field | Description |
 | --- | --- |
-| `fee_amount` | The total fee. |
+| `fee_amount` | Total fee. |
 | `processing_fee_amount`, `delivery_fee_amount` | The two parts of the fee. Delivery is `0` for non-component lines. |
-| `payer_fee_amount`, `payee_fee_amount` | Who bears the fee. |
-| `payer_total_amount` | What the payer pays: the amount plus the payer's share of the fee. |
-| `payee_net_amount` | What the payee receives: the amount minus the payee's share of the fee. |
+| `payer_fee_amount`, `payee_fee_amount` | Fee share borne by the payer and by the payee. |
+| `payer_total_amount` | Amount plus the payer's fee share. |
+| `payee_net_amount` | Amount minus the payee's fee share. |
 
-Every amount comes back in both major units and `_minor` (cents).
+Each amount is returned in major units and again in a `_minor` field (cents).
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `404` | The `fee_code` is unknown. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | — | `fee_code` is unknown. |
+| 422 | — | Body fails schema validation. |
