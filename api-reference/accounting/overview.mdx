@@ -1,0 +1,19 @@
+---
+title: 'Accounting and Integrations Overview'
+description: "Describes how the platform connects a user's accounting system, imports the user's bills and vendors, and pays the bills."
+---
+
+Users connect accounting apps, e.g. QuickBooks Online. After a user connects, Finogates imports the user's bills and the vendors behind them. When the platform pays a bill, the API records the payment in the user's accounting system.
+
+## Flow
+
+1. **Find the app.** [List Integration Apps](/api-reference/integrations/list-integration-apps) returns the apps users can connect. Apps with `integration_ready: true` can be connected now. Pass `user_id` to get that user's `status` for each app.
+2. **Request an app that is not built yet.** [Request an App](/api-reference/integrations/create-feature-request) requests it on the user's behalf. The user's `status` changes to `requested`, then to `active` once the app is built. A webhook delivers an `integration_app.status_changed` event at each step.
+3. **Connect.** [Create an Accounting Connect Link](/api-reference/accounting/create-connect-session) returns a single-use URL valid for about 10 minutes. Open it in a popup or a full-page redirect; it cannot load in an iframe. On completion, the user is redirected to the platform's `accounting_return` redirect URL with `connection_id` and `status` appended. Register that URL first with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url).
+4. **Import.** The connection imports the company's bills, vendors and accounts. [Sync an Accounting Connection](/api-reference/accounting/sync-connection) imports again in the background; wait for the `accounting.connection.sync_completed` event.
+5. **Prepare to pay.** [Set the Default Account for Recorded Payments](/api-reference/accounting/set-default-account) sets the account that payments are recorded against. A bill cannot be paid until an account is chosen, as the default or as `account_id` on the payment. [Create a Payee From a Vendor](/api-reference/accounting/create-vendor-payee) creates the vendor's payee and starts sanctions screening; [Add a Bank Account to a Payee](/api-reference/payees/create-destination) adds the payee bank account.
+6. **Pay.** [Pay a Bill](/api-reference/accounting/pay-bill) creates a standard payout to the vendor's payee. Send the payee bank account's ID as `payee_destination_id`. Once the money moves, the API records the payment in the user's accounting system exactly once. The connection must be `active`.
+
+## Custom OAuth app
+
+By default, connections use the Finogates OAuth app. To show the platform's brand on the consent screen or use the platform's own quota, register an app with [Use a Custom OAuth App](/api-reference/accounting/set-oauth-app). The app must allow the `oauth_redirect_uri` returned by [Get the OAuth App](/api-reference/accounting/get-oauth-app).
