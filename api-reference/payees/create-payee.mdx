@@ -1,7 +1,13 @@
 ---
 title: 'Create Payee'
-description: "Add a payee, a person or business that one of your users wants to pay."
+description: "Creates a payee, a person or business that a user pays."
 openapi: 'POST /v1/platform/payees'
 ---
 
-Once the payee is added, you can give them one or more payout destinations. These are the actual accounts where the money is delivered.
+A payee can have one or more payee bank accounts, added with [Add a Bank Account to a Payee](/api-reference/payees/create-destination).
+
+{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
+
+## Body constraints
+
+- Business (`is_business: true`): `business_name` required; `first_name` and `last_name` optional. `is_business` cannot change after creation.
