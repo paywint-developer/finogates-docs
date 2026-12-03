@@ -1,7 +1,19 @@
 ---
 title: 'Retry a Failed Payout'
-description: "Try a failed international payout again."
+description: "Retries a failed international payout."
 openapi: 'POST /v1/platform/international/payouts/{intent_id}/retry'
 ---
 
-Send the ID of the failed payout as `intent_id` in the path. We keep and reuse the original payout record.
+`intent_id` is the ID of the failed payout. The original payout record is kept and reused.
+
+The amount is reserved from the funding wallet again for the new attempt, and returned to it if the attempt is refused.
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 |  | The payout is not `failed`, the payout network still holds or has paid it, or it has already been submitted five times. |
+| 409 |  | A retry for the same payout is already running. |
+| 422 | — | A parameter fails schema validation. |
+
+{/* TODO(docs): give the `data.code` for each 409. */}
