@@ -1,0 +1,13 @@
+---
+title: 'Coverage Overview'
+description: "Describes the public endpoints that report country coverage and the transfer methods between countries."
+---
+
+These endpoints are public and take no access token.
+
+| Endpoint | Returns |
+| --- | --- |
+| [Get a Coverage Summary](/api-reference/coverage/get-coverage-summary) | Number of countries with published coverage. |
+| [List Covered Countries](/api-reference/coverage/list-covered-countries) | Every country with published coverage: name, ISO codes, map position, availability and coverage flags (`has.send`, `has.receive`, `has.bank_accounts`, `has.wallet`, `has.stablecoin_wallet`, `has.card_payments`, `has.virtual_cards`). |
+| [Get a Country's Coverage](/api-reference/coverage/get-country-coverage) | One country's send and receive methods, bank accounts, wallet, stablecoin wallet, card payments and virtual cards. Sections the country lacks are `null`. 404 when the country has no published coverage. |
+| [Get Transfer Methods Between Two Countries](/api-reference/coverage/get-transfer-methods) | How a sender in `from` can pay and how a receiver in `to` can be paid, grouped by method: bank accounts, cards, cash pickup, mobile wallets. `receive_currencies` lists every currency the receiver can be paid in. |
