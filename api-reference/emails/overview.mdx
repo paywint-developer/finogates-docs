@@ -1,0 +1,28 @@
+---
+title: 'Email Overview'
+description: "Describes email activation, sending domains and addresses, templates and sending for the platform."
+---
+
+## Setup
+
+1. **Activate email.** [Activate Email Sending](/api-reference/emails/activate-email) turns on the email product. Send the platform's mail server details with it: host, port, connection security, login and sender address. In sandbox, email is enabled immediately; in production, Finogates reviews the request first.
+2. **Send from the platform's domain.** [Apply for a Sending Domain](/api-reference/emails/apply-for-sending-domain) takes only the domain. Finogates generates the DNS records that prove ownership and emails the platform a link to them. Once the records are published and confirmed, mail leaves from the platform's domain. [Get the Sending Domain](/api-reference/emails/get-sending-domain) returns the records and the domain's `status`.
+3. **Add sending addresses.** [Add a Sending Address](/api-reference/emails/add-sending-address) requests an address on the sending domain. Finogates reviews each address; an address can send only after approval.
+
+{/* TODO(docs): the activation step above and the spec description of Activate Email Sending say the request carries the SMTP host, port, connection security, login and sender address, but the spec request body (EmailActivateRequest) has only `domain`. Confirm the request body. */}
+
+## Templates
+
+- [Create an Email Template](/api-reference/emails/create-email-template) creates a template; [Save an Email Template Draft](/api-reference/emails/save-email-template-draft) updates its draft.
+- [Preview an Email Template](/api-reference/emails/preview-email-template) renders a draft; [Send a Test Email](/api-reference/emails/send-test-email) sends it to one address.
+- [Publish an Email Template](/api-reference/emails/publish-email-template) publishes the draft as a new version. [Restore an Email Template Version](/api-reference/emails/restore-email-template-version) copies an earlier version back into the draft.
+- Layouts hold a header and footer shared by templates: [List Email Layouts](/api-reference/emails/list-email-layouts).
+- [List Merge Fields](/api-reference/emails/list-merge-fields) returns the fields a template can use. The API fills in the automatic fields (`brand_name`, `logo_url`, `support_email`, `current_year`).
+
+## Sending
+
+[Send an Email](/api-reference/emails/send-email) queues an email. To send a saved template, pass `template_id` or `template` (the template key) with `variables` instead of `body_html`; the API renders the template's published version. A missing required merge field is rejected with `email_template_missing_fields`.
+
+{/* TODO(docs): state the HTTP status returned with `email_template_missing_fields`. */}
+
+Each email is billed at the platform's per-email rate on its monthly invoice. [Get an Email's Delivery Status](/api-reference/emails/get-email-status) returns the delivery status; `delivered_via` shows the delivery path used.
