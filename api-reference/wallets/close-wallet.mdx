@@ -1,13 +1,12 @@
 ---
 title: 'Close a Wallet'
-description: "Close a wallet, so that its status becomes closed."
-openapi: 'DELETE /v1/platform/wallets/{wallet_id}'
+description: "Closes a wallet that holds no money."
+openapi: 'DELETE /v2/platform/wallets/{wallet_id}'
 ---
 
-This sets the wallet's status to `closed`. You can close a user's last active wallet in a currency.
+Refused for:
 
-## Errors
+- **The vault's primary wallet.** Make another wallet primary first, with [Set a Vault's Primary Wallet](/api-reference/wallets/set-primary-wallet).
+- **A wallet that still holds money.** Move the money out first.
 
-| Code | What it means |
-| --- | --- |
-| `409` | The wallet is primary, and the user has other active wallets in the same currency. Make another wallet primary first with [Rename or Promote a Wallet](/api-reference/wallets/rename-or-promote-wallet). |
+{/* TODO(docs): the status and error code of each refusal. */}
