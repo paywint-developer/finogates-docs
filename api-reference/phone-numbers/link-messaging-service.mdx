@@ -1,9 +1,7 @@
 ---
 title: 'Link a Phone Number to a Messaging Service'
-description: "Ask to link one of your phone numbers to a business (A2P) messaging service."
+description: "Requests a link between a phone number and a business (A2P) messaging service."
 openapi: 'POST /v1/platform/phone-numbers/{phone_number_id}/messaging-services'
 ---
 
-The request goes to our team. We register the service with the messaging provider and approve it.
-
-Once it is approved, messages sent from this number go out through the registered service.
+Finogates registers the service with the messaging provider and approves the link. After approval, messages sent from the number go out through the registered service. [List a Phone Number's Messaging Services](/api-reference/phone-numbers/list-phone-number-messaging-services) returns the link and its status.
