@@ -1,11 +1,14 @@
 ---
 title: 'Upload a User''s Document'
-description: "Upload one typed document for a user."
+description: "Uploads one typed document for a user."
 openapi: 'POST /v1/platform/users/{user_id}/documents'
 ---
 
-Send the file as `multipart/form-data`. It must be a PNG, JPEG or PDF, and at most 10 MB.
+The file must be a PNG, JPEG or PDF, at most 10 MB. A newer document of the same type and side replaces the older one, which becomes `superseded`.
 
-- An ID card needs `side`, which is `front` or `back`.
+{/* TODO(docs): the page allows PNG, JPEG or PDF; the spec allows PNG, JPEG, WebP, HEIC, AVIF or PDF (WebP stored as PNG, HEIC and AVIF as JPEG). Confirm the accepted formats. */}
+
+## Body constraints
+
+- An ID card (`photo_id`) needs `side`.
 - A passport is an `identity_document`.
-- A newer document of the same type and side replaces the older one.
