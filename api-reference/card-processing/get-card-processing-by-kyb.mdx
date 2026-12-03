@@ -1,7 +1,12 @@
 ---
 title: 'Get Card Processing by KYB'
-description: "Get the card-processing application for one business (KYB)."
+description: "Returns the card-processing application tied to one KYB record."
 openapi: 'GET /v1/platform/card-processing/kybs/{kyb_id}'
 ---
 
-You get the single application tied to `kyb_id`. You get a `404` if no application exists for that business.
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | — | No application exists for `kyb_id`. |
+| 422 | — | Path parameter fails schema validation. |
