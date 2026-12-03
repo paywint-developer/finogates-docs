@@ -1,11 +1,15 @@
 ---
 title: "Get Banking Calendar"
-description: "See the days banks are closed."
+description: "Returns the bank holidays in a date range and the weekdays that are never banking days."
 openapi: "GET /v1/platform/payments/banking-calendar"
 ---
 
-You get the bank holidays between `from_date` and `to_date`, and the weekdays that are never banking days. Both dates are included. By default, the list runs from today for one year. You can ask for up to 400 days at a time.
+Delivery estimates use this calendar: a payment timed on a `business` basis goes out and arrives on banking days only.
 
-Our delivery estimates use this calendar. A payment timed on a `business` basis only goes out and arrives on banking days.
+Dates are US Eastern. A holiday on a Sunday is listed on the Monday after. A holiday on a Saturday closes nothing and is not listed.
 
-Dates are US Eastern. A holiday on a Sunday is shown on the Monday after. A holiday on a Saturday closes nothing, so it isn't listed.
+## Query constraints
+
+- `from_date` to `to_date` is inclusive and covers at most 400 days per call.
+
+{/* TODO(docs): the status and error code returned when the range is longer than 400 days. */}
