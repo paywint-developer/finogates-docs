@@ -1,28 +1,34 @@
 ---
 title: 'Exchange Client Token'
-description: "Swap your client credentials for the access token that every other call needs."
+description: "Returns the Bearer token required by every other Platform API call."
 openapi: 'POST /v1/platform/auth/token'
 ---
 
-Send your `client_id` and `client_secret` to get a Bearer access token. This is the OAuth2 **client-credentials** grant.
+Exchange `client_id` + `client_secret` for an access token (OAuth2 client-credentials grant). Every other endpoint requires `Authorization: Bearer <access_token>`.
 
-Every other Platform API endpoint needs this token. Send it as an `Authorization: Bearer <access_token>` header. This is the only endpoint that does not need a token.
+## Auth
 
-We give you your `client_id` at onboarding. We show the matching `client_secret` only once, when it is created or rotated. Store it safely, and never put it in client-side code.
+- `client_secret` is shown once at creation or rotation. Keep it server-side only.
+- Rotating the secret invalidates all previously issued tokens immediately. A request with an invalidated token gets `401` `token_revoked`.
+- Sandbox and production are separate. Credentials work only on their own host.
+- Requests from non-allowlisted IPs are rejected.
+- Repeated failures are rate-limited and may lock the client. Back off, don't loop.
 
-## What you get back
+{/* TODO(docs): the page says rotation invalidates earlier tokens immediately; the spec says each token stops working on its next request (within about a minute), and that tokens issued before tokens were tied to their client keep working after a rotation. Confirm. */}
 
-On success, `data.access_token` is a signed JWT. What `expires_in` shows depends on the setup:
+{/* TODO(docs): give the status and code for invalid credentials, a non-allowlisted IP and a rate-limited or locked client, plus the failure threshold and lock duration. The spec says repeated failures may block the calling address rather than lock the client; confirm which. */}
 
-| `expires_in` | What it means |
+## Response
+
+| Field | Description |
 | --- | --- |
-| `null` | This is the default. The token does not expire, and stays valid until you rotate the `client_secret` that issued it. |
-| A number | If a fixed token lifetime is set, this is the lifetime in seconds. Refresh the token before it ends. |
+| `data.access_token` | Signed JWT |
+| `data.expires_in` | `null` = never expires (until secret rotation); number = lifetime in seconds, refresh before expiry |
 
-Rotating the secret cancels every token issued earlier for that client. Each old token stops working at once, on its next request.
+## Errors
 
-## Good to know
-
-- **Sandbox and production are fully separate.** The host you call decides the environment. Your credentials must belong to that environment. A sandbox `client_id` can't get a production token, and a production one can't get a sandbox token.
-- **IP allowlist:** if your client has an IP allowlist, we reject requests from any other IP address.
-- **Failed attempts:** we rate-limit repeated failures, and we may lock the client for a while. Wait before you retry, and don't keep calling the endpoint.
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 403 | `platform_suspended` | The platform is suspended. |
+| 403 | `platform_closed` | The platform is closed. |
+| 422 | — | Body fails schema validation. |
