@@ -1,61 +1,51 @@
 ---
 title: "Open a Card Session"
-description: "Get a one-time link where your user can add a card."
+description: "Creates a card session with a single-use link where a user adds a card."
 openapi: "POST /v1/platform/card-transfers/cards/sessions"
 ---
 
-Show the user the `url` you get back. They type their card details on that page, so you never see the card number. The link works until `expires_at`.
+The user enters the card details on the card page at `url`, so the platform never sees the card number. The link works until `expires_at`.
 
-Each user has one open session. If you call this again, you get the same session with a new link. Sending a different `account_kind` or `kyb_id` replaces it.
+One session is open per user. A repeat call returns the same session with a new `url`; a call with a different `account_kind` or `kyb_id` replaces it.
 
-A user can hold up to 5 cards, unless your platform has a different limit. Debit and credit cards can both be added, but only a debit card can receive money.
+A user can hold up to 5 cards, unless the platform has a different limit. Debit and credit cards are accepted; only a debit card can receive money.
 
-## Ways to show the page
+## Body constraints
 
-| `channel` | What happens |
-| --- | --- |
-| `embedded` | The page appears inside your site. Send `parent_origin`. |
-| `hosted` | The user leaves your site for the page, then comes back to `return_url`. |
+- `channel: embedded`: send `parent_origin`.
+- `parent_origin` and `return_url` must be on the website saved as the platform's `card_transfer` redirect URL with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url).
+- `account_kind: individual`: the user's KYC must be approved.
+- `account_kind: business` or `sole_proprietor`: the user's KYC must be approved, and `kyb_id` must name an approved KYB of the user whose entity type matches `account_kind`.
 
-Both addresses must be on the website you saved as your `card_transfer` [redirect URL](/api-reference/redirect-urls/set-redirect-url).
+## Async result
 
-## Who the card is for
+- Embedded: the page sends the platform's site a `card_transfer_card_added` message with `session_id`, `card_id` and `status`, or `card_transfer_failed` with `session_id` and `code`.
+- Hosted: the user returns to `return_url` with the same values in the query string.
+- Any time: [Get a Card Session](/api-reference/card-transfers/get-card-session).
 
-| `account_kind` | What you need |
-| --- | --- |
-| `individual` | The user's approved KYC. |
-| `business` or `sole_proprietor` | The user's approved KYC, and an approved KYB sent as `kyb_id`. The KYB's entity type must match. |
-
-If you leave this out, we use the user's existing card account. If they have none, we use their newest approved KYB, or `individual` if they have no KYB.
-
-## When the user finishes
-
-- **Embedded:** the page sends your site a `card_transfer_card_added` message with `session_id`, `card_id` and `status`. If it fails, the message is `card_transfer_failed` with `session_id` and `code`.
-- **Hosted:** the user returns to `return_url` with the same values in the address.
-- **Any time:** call [Get a Card Session](/api-reference/card-transfers/get-card-session).
-
-The webhooks are `payment_method.card.added`, then `.review_approved` or `.review_rejected`. A card waits for Finogates to approve it, unless your platform has automatic card approval.
+Events: `payment_method.card.added`, then `payment_method.card.review_approved` or `payment_method.card.review_rejected`. A card waits for Finogates approval unless the platform has automatic card approval.
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `user_not_found` (404) | We can't find this user. |
-| `user_inactive` (409) | The user isn't active. |
-| `product_not_enabled` (403) | Card transfers aren't turned on for your platform. |
-| `kyc_required` (409) | The user hasn't passed KYC. |
-| `verification_record_not_found` (404) | `kyb_id` doesn't belong to this user. |
-| `kyb_required` (409) | The KYB isn't approved. |
-| `account_kind_mismatch` (422) | The KYB's entity type doesn't match `account_kind`. |
-| `entity_type_not_supported` (422) | We don't recognise the KYB's entity type. `location.entity_type` names it. |
-| `customer_email_in_use` (409) | The email is already used by another user's card account. |
-| `account_kind_unavailable` (409) | The email already has an account of another kind, or for another business. It can't be changed. |
-| `card_limit_reached` (409) | The user already has the most cards allowed. |
-| `card_in_use` (409) | The card belongs to another user. This comes from the card page. |
-| `origin_not_allowed` / `redirect_url_not_allowed` (422) | `parent_origin` or `return_url` isn't on your saved website. |
-| `customer_data_incomplete` / `customer_data_invalid` (422) | Some user details are missing or wrong. `location.fields` and `location.reasons` tell you which. |
-| `customer_rejected` (422) | The user's details were refused. |
-| `provider_unavailable` (503) | Try again shortly. |
-| `provider_configuration_error` (502) | Something is wrong on our side. Contact Finogates. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 403 | `product_not_enabled` | Card transfers are not enabled for the platform. |
+| 404 | `user_not_found` | No user matches `user_id`. |
+| 404 | `verification_record_not_found` | `kyb_id` does not belong to the user. |
+| 409 | `user_inactive` | The user is not active. |
+| 409 | `kyc_required` | The user's KYC is not approved. |
+| 409 | `kyb_required` | The KYB is not approved. |
+| 409 | `customer_email_in_use` | The email belongs to another user's card account. |
+| 409 | `account_kind_unavailable` | The email already has an account of another kind, or for another business. It cannot be changed. |
+| 409 | `card_limit_reached` | The user already holds the maximum number of cards. |
+| 409 | `card_in_use` | The card belongs to another user. Reported by the card page. |
+| 422 | `account_kind_mismatch` | The KYB's entity type does not match `account_kind`. |
+| 422 | `entity_type_not_supported` | The KYB's entity type is not recognized; `location.entity_type` names it. |
+| 422 | `origin_not_allowed` / `redirect_url_not_allowed` | `parent_origin` or `return_url` is not on the saved `card_transfer` website. |
+| 422 | `customer_data_incomplete` / `customer_data_invalid` | User details are missing or invalid; `location.fields` and `location.reasons` name them. |
+| 422 | `customer_rejected` | The user's details were refused. |
+| 422 | — | Body fails schema validation. |
+| 502 | `provider_configuration_error` | Configuration error on the Finogates side. Contact Finogates. |
+| 503 | `provider_unavailable` | The card provider is unavailable. Retry shortly. |
 
-To fix missing details, add a phone number with `PATCH /v1/platform/users/{user_id}/details`, or update a business with [Update User KYB Record](/api-reference/verification/update-user-kyb-record). Changes to an approved KYB are reviewed first.
+To fix missing details, add a phone number with [Update a User's Details](/api-reference/users/update-user-details), or update a business with [Update User KYB Record](/api-reference/verification/update-user-kyb-record). Changes to an approved KYB are reviewed before they apply.
