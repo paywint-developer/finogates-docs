@@ -1,37 +1,42 @@
 ---
 title: 'Update User KYB Record'
-description: "Change the details of a user's business check (KYB)."
+description: "Updates a user's KYB record."
 openapi: 'PATCH /v1/platform/users/kyb-records/{user_id}/{kyb_id}'
 ---
 
-Send only what changes, nested the same way as on [Create User KYB Record](/api-reference/verification/create-user-kyb-record).
+Send only what changes, nested as in [Create User KYB Record](/api-reference/verification/create-user-kyb-record). Beneficial owners have their own endpoint: [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
 
-UBOs have their own endpoint: [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
+The effect depends on the KYB's status:
 
-## Documents
-
-Documents go in `business_data.typed_documents`. Each one is either:
-
-- **A new file:** send `url`, or `file` naming a part of a `multipart/form-data` request. The `payload` part of that request is this JSON.
-- **A document we already hold, which you give a type:** send `document_id`, from `GET /v1/platform/users/{user_id}/documents`.
-
-## What happens to your change
-
-It depends on the KYB's status:
-
-| KYB status | What happens |
+| KYB status | Result |
 | --- | --- |
-| Pending or in review | We save the change at once. |
-| Approved | See below. |
-| Rejected | The call returns `409`. |
+| Pending or in review | Change saved immediately. |
+| Approved | Some fields are locked; other changes wait for Finogates review. See below. |
+| Rejected | `409`. |
 
-### When the KYB is approved
+## Approved KYB
 
-`business_legal_name`, `business_ein` and a `business_type` we already hold can't change. Sending a change returns `409`. Another business needs a KYB of its own.
-
-Anything else waits for our review:
-
-- The change reaches the KYB only once it is approved. The KYB stays approved meanwhile.
+- `business_legal_name`, `business_ein` and an already held `business_type` can't change; a change returns `409`. A different business needs its own KYB.
+- Any other change waits for Finogates review and applies only once approved. The KYB stays approved meanwhile.
 - `pending_update` in the response lists what is waiting.
-- You get `user_kyb.update_approved` / `user_kyb.update_rejected` once every item is decided.
-- If you send another change before then, we add it to what is waiting. A field sent again replaces its pending value.
+- `user_kyb.update_approved` / `user_kyb.update_rejected` fire once every item is decided.
+- A change sent before then is added to the pending update; a field sent again replaces its pending value.
+
+{/* TODO(docs): the page applies this pending-review flow to every approved KYB. The spec says any other change to an approved KYB is written at once and sends it back to `in_review` (`user_kyb.reopened`, `trigger` `details_updated` or `documents_updated`), and that the pending-review flow applies only when the platform's own verification decides its KYBs. Confirm which applies. */}
+
+## Body constraints
+
+Documents go in `business_data.typed_documents`. Each is either:
+
+- A new file: `url`, or `file` naming a part of a `multipart/form-data` request whose `payload` part carries this JSON.
+- A file Finogates already holds, given a type: `document_id` from [List a User's Documents](/api-reference/users/list-user-documents).
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | — | The KYB is rejected. |
+| 409 | — | The KYB is approved and the body changes `business_legal_name`, `business_ein` or an already held `business_type`. |
+| 422 | — | Body fails schema validation. |
+
+{/* TODO(docs): confirm the `data.code` of both 409 errors. */}
