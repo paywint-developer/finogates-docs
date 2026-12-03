@@ -1,14 +1,16 @@
 ---
 title: 'List SMS Thread'
-description: "Get the full message history of one chat."
+description: "Lists the messages between one of the platform's phone numbers and one counterpart."
 openapi: 'GET /v1/platform/phone-numbers/sms/messages/thread'
 ---
 
-Send both sides of the chat:
+## Query constraints
 
-- Your side: `phone_number_id` or `number`.
-- The other side: `counterpart_phone_number_id` or `counterpart`.
+Identify both sides, one parameter each:
 
-Messages come back newest first.
+- Owned number: `phone_number_id` or `number`.
+- Counterpart: `counterpart_phone_number_id` or `counterpart`.
 
-To load older messages when the user scrolls up, send the `next_cursor` from the last response as `before_id`. This way of paging stays stable as new messages arrive.
+## Response
+
+Newest first. To load older messages, pass the previous response's `next_cursor` as `before_id`. This keyset pagination stays stable as new messages arrive.
