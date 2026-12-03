@@ -1,29 +1,33 @@
 ---
 title: 'Submit Files for Scanning'
-description: "Send files for malware scanning."
+description: "Submits files for malware scanning."
 openapi: 'POST /v1/platform/file-scans'
 ---
 
-## Limits
+Scanning is asynchronous: accepted files are returned as `pending` with an `id`.
 
-| Limit | Maximum |
-| --- | --- |
-| Files in one request | 20 |
-| Size of one file | 25 MB |
-| Size of the whole request | 50 MB |
+{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
 
-The request total is usually the limit you reach first. Twenty files at the per-file maximum is far more than 50 MB. So large files use up the request limit long before you reach 20 files. Send big files in smaller batches.
+## Body constraints
 
-We refuse these two cases in different ways:
+- The 50 MB request limit usually binds before the 20-file limit: 20 files at the 25 MB per-file maximum far exceed it. Send large files in smaller batches.
+- A file over the per-file limit is rejected on its own; the rest of the batch is still processed.
+- A request over 50 MB is refused whole with `413` before any file is read, so there are no per-file results.
 
-- **A file that is too large:** we reject that file only. The rest of the batch still succeeds.
-- **A request that is too large:** we refuse the whole request with `413`, before we read any file. There are no per-file details, because nothing was parsed.
+## Response
 
-## What you get back
+`files[]` has one entry per file, with `accepted` and, when rejected, an `error`. A rejected file never causes the others to be discarded.
 
-Every file gets its own entry in `files[]` with `accepted` and, if rejected, an `error`. One bad file never discards the good ones sent with it.
+## Async result
 
-Accepted files are `pending` with an `id`. The result is not instant. To get it, subscribe to the `file_scan` webhook group, or call `GET /v1/platform/file-scans/{file_id}` regularly.
+Get each verdict from the `file_scan.*` events or by polling `GET /v1/platform/file-scans/{file_id}`.
 
-- Each file sends its **own** webhook when its own scan finishes. Ten accepted files mean up to ten separate webhooks. They arrive independently and in no guaranteed order.
-- Rejected files send no webhook. They were never stored, so they are never scanned.
+- Each accepted file sends its own event when its scan finishes: ten accepted files mean up to ten events, delivered independently and in no guaranteed order.
+- Rejected files send no event; they are never stored, so never scanned.
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 413 | — | Request exceeds 50 MB. No file is read. |
+| 422 | — | Body fails schema validation. |
