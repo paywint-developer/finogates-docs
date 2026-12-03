@@ -3,9 +3,6 @@
 # Example:
 # GET /v1/platform/accounting/*
 
-# Astra card transfers: live, but kept out of the public docs for now.
-* /v1/platform/payment/cards/*
-* /v1/platform/payment-methods/cards/connect*
 # Sandbox card transfers move money through the unified payment API
 # (request-payload + create-transaction), not these endpoints.
 POST /v1/platform/card-transfers/card-to-account
@@ -13,5 +10,40 @@ POST /v1/platform/card-transfers/account-to-card
 GET /v1/platform/card-transfers/transfers*
 # The sandbox test-card shortcut: cards are added with a card session.
 POST /v1/platform/card-transfers/cards
-# Removed: always answers 410. A bank is now set up with its first approved payout.
-POST /v1/platform/payees/destinations/ach-push
+
+# Legacy per-flow payment endpoints, replaced by the unified payment API
+# (request-payload + create-transaction).
+POST /v1/platform/payments/wallet-to-bank
+POST /v1/platform/payments/wallet-to-wallet
+POST /v1/platform/payments/card-to-merchant
+
+# Checks stay out of the public docs: check payments, check designs, and the
+# accounting endpoints that list, mail or pay by check, or link an account to
+# the bank its checks are drawn on.
+* /v1/platform/check-payments*
+* /v1/platform/check-designs*
+* /v1/platform/accounting/checks*
+POST /v1/platform/accounting/bills/{bill_id}/pay-by-cheque
+GET /v1/platform/accounting/connections/{connection_id}/bank-link-options
+PUT /v1/platform/accounting/connections/{connection_id}/accounts/{account_id}/bank
+PUT /v1/platform/accounting/account-bank-links
+# Saves one person's table layout in the dashboard.
+* /v1/platform/grid-layouts*
+
+# Moved to v2. The v1 routes still answer, but the docs show the v2 ones.
+POST /v1/platform/users/kyc-kyb/{user_id}
+GET /v1/platform/users/{user_id}/transactions
+POST /v1/platform/payments/request-payload
+GET /v1/platform/payments/request-payload/{reference}
+POST /v1/platform/payments/create-transaction
+GET /v1/platform/payments/{payment_id}
+POST /v1/platform/wallets
+GET /v1/platform/wallets
+GET /v1/platform/wallets/master
+GET /v1/platform/wallets/by-user/{user_id}
+* /v1/platform/wallets/by-id/*
+PATCH /v1/platform/wallets/{wallet_id}
+DELETE /v1/platform/wallets/{wallet_id}
+GET /v1/platform/wallets/{user_id}
+GET /v1/platform/wallets/{user_id}/activity
+* /v1/platform/digital-assets/*
