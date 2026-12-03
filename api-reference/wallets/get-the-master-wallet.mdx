@@ -1,7 +1,7 @@
 ---
-title: 'Get the Master Wallet'
-description: "Get your platform's master wallet for a currency."
-openapi: 'GET /v1/platform/wallets/master'
+title: 'Get the Master Vault'
+description: "Returns the platform's master vault and its wallets."
+openapi: 'GET /v2/platform/vaults/master'
 ---
 
-We set up the master wallet automatically when your platform is set up. It is the one wallet that fees build up in. It is also the source or destination for payments routed through the master wallet.
+To open a wallet in the master vault, send this vault's `user_id` to [Create a Wallet](/api-reference/wallets/create-a-wallet).
