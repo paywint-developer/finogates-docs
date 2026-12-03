@@ -1,18 +1,21 @@
 ---
 title: 'Send an International Payout'
-description: "Send money abroad to a recipient."
+description: "Sends an international payout to a payee's bank account."
 openapi: 'POST /v1/platform/international/payouts'
 ---
 
-You only need to send:
+References a payee and a payee bank account created beforehand. Finogates resolves everything else: the sender's details (configured for the platform by Finogates), the payee's full details, the bank details, the collection branch and the partner that delivers the money.
 
-- `payeeId`: the recipient's payee ID.
-- `destinationId`: the bank destination to pay into.
-- `amount`, `sourceCurrency` and `destinationCurrency`: the transaction details.
+## Flow
 
-We work out everything else for you: the sender's details, the recipient's full details, the bank details, the collection branch and which partner delivers the money. Our team sets up your sender details for your platform.
+1. Create the payee with [Create Payee](/api-reference/payees/create-payee). Its `id` is the `payeeId`.
+2. Add the payee bank account with [Add a Bank Account to a Payee](/api-reference/payees/create-destination), including `payout_branch_id` so the payout can be routed. Its `id` is the `destinationId`.
+3. Send the payout with `payeeId`, `destinationId`, `amount`, `sourceCurrency` and `destinationCurrency`.
 
-## Set up the recipient first
+{/* TODO(docs): the page lists only these fields as required; the spec also requires `walletId` (its currency must match `sourceCurrency`) and makes `destinationId` optional when the payee has a single active bank account. Confirm. */}
 
-1. **Create the payee** with `POST /v1/platform/payees`. See [Create Payee](/api-reference/payees/create-payee). It returns the payee's `id`, which is the `payeeId` you send here.
-2. **Add their bank destination** with `POST /v1/platform/payees/bank-accounts/{payee_id}`. See [Add a Bank Account to a Payee](/api-reference/payees/create-destination). It returns the destination's `id`, which is the `destinationId` you send here. Include `payout_branch_id` so the payout can be routed.
+{/* TODO(docs): document how the platform learns the payout's result: its statuses and webhook events. */}
+
+## Body constraints
+
+- `addressId` is required where the destination country requires the payee's address, phone or ID document, and the address's country must match the payout's destination country. See [Add an Address to a Payee](/api-reference/payees/create-payee-address).
