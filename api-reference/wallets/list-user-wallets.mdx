@@ -1,7 +1,7 @@
 ---
-title: "List a User's Wallets"
-description: "Get all of an end user's wallets, across every currency."
-openapi: 'GET /v1/platform/wallets/by-user/{user_id}'
+title: "Get a User's Vault"
+description: "Returns a user's vault, with every wallet in it and their balances."
+openapi: 'GET /v2/platform/users/{user_id}/vault'
 ---
 
-`is_primary` marks the user's primary wallet for each currency.
+Includes fiat and digital-asset wallets.
