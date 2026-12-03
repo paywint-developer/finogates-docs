@@ -1,15 +1,14 @@
 ---
-title: 'List Digital Asset Vault Requests'
-description: "Get your platform's digital asset wallet requests, and where each one stands."
-openapi: 'GET /v1/platform/digital-assets/vault-requests'
+title: 'List Wallet Requests'
+description: "Lists the wallet requests created for wallets that needed approval, newest first."
+openapi: 'GET /v2/platform/wallet-requests'
 ---
 
-Every wallet request needs approval from our team. Each entry shows the decision so far:
+[Create a Wallet](/api-reference/wallets/create-a-wallet) creates a wallet request, and returns `202`, when a wallet needs approval. Requests cover fiat and digital-asset wallets.
 
-| Status | What it means |
-| --- | --- |
-| `pending_review` | Still being reviewed. |
-| `approved` | Our team approved it. |
-| `rejected` | Our team rejected it. |
+Without `status`, requests in every status are returned.
 
-Filter by `status=pending_review` to show only the ones still waiting. Leave it out for the full history.
+## Response
+
+- `wallet_id`: the new wallet, once `status` is `approved`.
+- `rejection_reason`: why a `rejected` request was refused.
