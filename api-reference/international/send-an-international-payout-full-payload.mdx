@@ -1,18 +1,20 @@
 ---
 title: 'Send an International Payout (Full Payload)'
-description: "Send money abroad by sending all the payout details in one call."
+description: "Sends an international payout with the payee and their bank details in the request."
 openapi: 'POST /v1/platform/international/payouts/global'
 ---
 
-`POST /v1/platform/international/payouts` uses a recipient you created earlier, by ID. This call takes the recipient and their bank account in the request itself, so you don't have to register them first.
+[Send an International Payout](/api-reference/international/create-an-international-payout) references a payee created beforehand, by ID. This endpoint takes the payee (`beneficiary`) and their bank details (`bankInfo`) in the request instead, so nothing is registered first.
 
-Send:
+Finogates configures the platform's sender details and applies them automatically; they are not part of the request.
 
-- The order details: `orderPartnerID`, `orderCurrency`, `orderAmount`, `payoutCurrency` and `payoutBranchID`.
-- The recipient: `beneficiary`.
-- The recipient's bank: `bankInfo`.
-- The wallet to take the money from: `walletId`.
+The payout is created on hold. Finogates reviews it and submits it only after an operator approves it.
 
-Our team sets up your sender details for your platform, and we apply them automatically. You never send them.
+{/* TODO(docs): document how the platform learns the payout's result: its statuses and webhook events. */}
 
-The payout starts on hold for review. We submit it only after one of our operators approves it.
+## Body constraints
+
+- `orderPartnerID` is the idempotency key and must be unique per payout; a repeat is rejected as a duplicate.
+- Saudi Arabia or UAE branch: send the payee's IBAN in `bankInfo.iban`, without spaces, not in `bankInfo.bankAccount`.
+- `beneficiary.address.postalCode` is required when `beneficiary.address.country` is `US`.
+- `walletId` omitted: the payout is funded from the master wallet for `orderCurrency`. When sent, the wallet's currency must match `orderCurrency`.
