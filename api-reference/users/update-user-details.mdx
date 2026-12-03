@@ -1,14 +1,16 @@
 ---
 title: "Update a User's Details"
-description: "Change a user's name, email or phone."
+description: "Updates a user's name, email or phone."
 openapi: 'PATCH /v1/platform/users/{user_id}/details'
 ---
 
-Every field is optional, so send only what you want to change. This call does not change the user's active state or wallets.
+Send only the fields that change; all are optional. The user's active state and wallets are not affected.
 
-## Good to know
+## Body constraints
 
-- **User type:** the individual or business type is set when the user is created. You can't change it here.
-- **Name:** for an **individual**, update `first_name` and `last_name`. For a **business**, update `business_name`.
-- **Verified users:** if the user has already passed identity verification, a changed name must match the verified name on file. The match ignores letter case and any spaces before or after the name. If the names differ, we reject the request and change nothing.
-- **Email and phone:** `email` and `phone` (E.164) must each be unique across your platform. Send `null` to remove one. A user always keeps at least one of the two.
+- The individual or business type is fixed at creation and can't change here.
+- Individual: update `first_name` and `last_name`. Business: update `business_name`.
+- If the user has passed KYC, a changed name must match the verified name on file, ignoring letter case and leading or trailing spaces. On a mismatch the request is rejected and nothing changes.
+- `email` and `phone` are each unique within the platform. `null` removes one; a user always keeps at least one of the two.
+
+{/* TODO(docs): confirm the status and code returned for a name that doesn't match the verified name, a duplicate `email` or `phone`, and removing the last of `email` and `phone`. */}
