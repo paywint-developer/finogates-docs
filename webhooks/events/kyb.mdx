@@ -1,6 +1,6 @@
 ---
 title: "KYB Events"
-description: "Webhooks for a business user's business check (KYB)."
+description: "Lists the user_kyb events sent as a business user's KYB record changes status, and their data fields."
 icon: "building"
 ---
 
@@ -8,11 +8,13 @@ icon: "building"
 
 | Event               | Sent when                                       | Additional fields                                                  |
 |---------------------|-------------------------------------------------|--------------------------------------------------------------------|
-| `user_kyb.applied`  | The business submitted the business check.      | `status`                                                           |
-| `user_kyb.approved` | The check is approved.                          | None                                                               |
-| `user_kyb.rejected` | The check is rejected.                          | `reject_reason`                                                    |
-| `user_kyb.reopened` | The check is reopened for the user to redo.     | `reopen_reason`, `previous_status`, `reopen_count`, `cascaded_from` |
-| `user_kyb.deleted`  | The verification record is deleted.             | `delete_reason`, `cascaded_from`                                   |
+| `user_kyb.applied`  | The business user submitted KYB.                | `status`                                                           |
+| `user_kyb.approved` | KYB is approved.                                | None                                                               |
+| `user_kyb.rejected` | KYB is rejected.                                | `reject_reason`                                                    |
+| `user_kyb.reopened` | KYB is reopened for the user to redo.           | `reopen_reason`, `previous_status`, `reopen_count`, `cascaded_from` |
+| `user_kyb.deleted`  | The KYB record is deleted.                      | `delete_reason`, `cascaded_from`                                   |
+
+{/* TODO(docs): document `user_kyb.beneficial_owners_requested` and `user_kyb.beneficial_owner_verified` (listed in Event Types but not here), and the API's `user_kyb.beneficial_owner_deleted` and `user_kyb.ubo_verification_*` event types, or confirm they are never sent. */}
 
 ## Example
 
@@ -32,25 +34,25 @@ icon: "building"
 ## Data Fields
 
 <ResponseField name="kyb_record_id" type="string">
-  The verification record.
+  KYB record ID.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  The business user being verified.
+  ID of the business user being verified.
 </ResponseField>
 
 <ResponseField name="cascaded_from" type="string">
-  Set when the user's KYC caused the change, such as `user_kyc.reopened` or `user_kyc.deleted`. Otherwise it is `null` or left out.
+  Event type of the KYC change that caused this event, e.g. `user_kyc.reopened` or `user_kyc.deleted`; `null` or omitted otherwise.
 </ResponseField>
 
 ## Update events
 
-A change sent to an **approved** KYB with [Update User KYB Record](/api-reference/verification/update-user-kyb-record) waits for our review. The record stays approved during this time. Once every item is decided, you get one event.
+A change sent to an **approved** KYB record with [Update User KYB Record](/api-reference/verification/update-user-kyb-record) waits for review by Finogates; the record stays approved meanwhile. One event is sent once every item is decided.
 
 | Event | Sent when |
 | --- | --- |
-| `user_kyb.update_approved` | At least one item was approved and is now on the KYB. |
-| `user_kyb.update_rejected` | Every item was rejected. Nothing changed. |
+| `user_kyb.update_approved` | At least one item was approved and applied to the KYB record. |
+| `user_kyb.update_rejected` | Every item was rejected; nothing changed. |
 
 ```json
 {
@@ -72,13 +74,13 @@ A change sent to an **approved** KYB with [Update User KYB Record](/api-referenc
 ```
 
 <ResponseField name="update_id" type="string">
-  The update. It matches the `pending_update.id` from when you sent it.
+  Update ID; matches the `pending_update.id` returned when the update was submitted.
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `approved` (at least one item was approved) or `rejected`.
+  `approved` (at least one item approved) or `rejected`.
 </ResponseField>
 
 <ResponseField name="items" type="array">
-  Each item has its own `status` (`approved` or `rejected`). A rejected item also has a `reason`. `kind` is `field`, `document` or `classification`.
+  Per-item decisions: `status` (`approved` or `rejected`), `reason` on rejected items, and `kind` (`field`, `document` or `classification`).
 </ResponseField>
