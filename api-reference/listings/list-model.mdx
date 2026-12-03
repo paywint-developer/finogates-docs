@@ -1,9 +1,11 @@
 ---
 title: 'List Model'
-description: "Search your platform's records with filters, sorting and page settings."
+description: "Searches the platform's records of one model with filters, sorting and pagination."
 openapi: 'POST /v1/platform/listings/{model_key}'
 ---
 
-Choose the kind of record in the web address with `model_key`, for example `users`, `wallets` or `payment_intents`. Then send your filters, sorting and page settings in the request body.
+`model_key` selects the record type, e.g. `users`, `wallets` or `payment_intents`. The body carries filters, sorting and paging. The row shape in the response depends on `model_key`.
 
-Results only include your own platform's records. You can never see another platform's data.
+Results contain only the platform's own records, never another platform's.
+
+{/* TODO(docs): list the supported `model_key` values and the fields each one can filter and sort on, and state how the response returns the cursor for the next page. */}
