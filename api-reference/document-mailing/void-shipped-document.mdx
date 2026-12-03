@@ -1,12 +1,11 @@
 ---
 title: 'Void a Mailed Document'
-description: "Cancel a mailed document that has no carrier label yet."
+description: "Cancels a mailed document that has no carrier label yet."
 openapi: 'POST /v1/platform/payments/document-mailing/{payment_id}/void'
 ---
 
-This cancels the payment. No wallet is involved, so there is nothing to refund.
+Cancels the payment. No wallet is involved, so nothing is refunded.
 
-You can't void a mailing in these cases:
+A mailing can't be voided once a carrier label has been bought (the document is already with the carrier) or once it has cleared.
 
-- A carrier label has been bought, because the document is already with the carrier.
-- The mailing has cleared.
+{/* TODO(docs): give the status and code returned when the mailing already has a carrier label or has cleared. */}
