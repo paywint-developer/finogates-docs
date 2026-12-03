@@ -1,11 +1,18 @@
 ---
 title: 'Delete Webhook'
-description: "Switch off a webhook, using its unique ID."
+description: "Deactivates a webhook so it stops receiving events."
 openapi: 'DELETE /v1/platform/webhooks/{webhook_id}'
 ---
 
-That web address stops getting event notifications. The webhook stays in [List Webhooks](/api-reference/webhooks/list-webhooks), switched off.
+The webhook is deactivated, not removed: [List Webhooks](/api-reference/webhooks/list-webhooks) still returns it with `is_active: false`. Idempotent: deleting an inactive webhook succeeds and changes nothing.
 
-To get events again, call [Create Webhook](/api-reference/webhooks/create-webhook). It creates a new webhook with a new signing secret, so save the new secret and use it from then on.
+Deliveries still pending for the webhook fail without being sent. Events raised while no webhook is active are never delivered, including after a new webhook is created.
 
-You can safely call this more than once. Deleting a webhook that is already switched off succeeds and changes nothing.
+To receive events again, call [Create Webhook](/api-reference/webhooks/create-webhook). It creates a webhook with a new ID and signing secret; verify signatures with the new secret.
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | — | No webhook with this `webhook_id` belongs to the platform. |
+| 422 | — | `webhook_id` is not a valid UUID. |
