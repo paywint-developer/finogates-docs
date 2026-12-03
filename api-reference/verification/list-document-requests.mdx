@@ -1,11 +1,9 @@
 ---
 title: 'List Verification Document Requests'
-description: "List every verification check of yours where we have asked for extra documents."
+description: "Lists the platform's compliance checks that have document requests."
 openapi: 'GET /v1/platform/compliance/document-requests'
 ---
 
-Use `status=open` to see only what you still need to send us.
+Poll this endpoint to catch a missed `compliance_documents.requested` webhook; `status=open` returns only the requests still waiting for an answer.
 
-If you did not receive, or missed, the `compliance_documents.requested` webhook, call this endpoint regularly to check.
-
-Each check comes back under `kyc_record_id` or `kyb_record_id`, depending on its `check_type`. This is the same ID, and the same field name, that the `user_kyc.*` / `user_kyb.*` webhooks use.
+Each check carries `kyc_record_id` or `kyb_record_id`, depending on its `check_type`: the same field name and value that the `user_kyc.*` / `user_kyb.*` webhooks use.
