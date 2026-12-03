@@ -1,9 +1,9 @@
 ---
 title: 'Activate Virtual Bank Account'
-description: "Open the bank account once the holder is verified."
+description: "Activates a virtual bank account once its holder is verified."
 openapi: 'POST /v1/platform/virtual-bank-accounts/{account_id}/activate'
 ---
 
-The holder is verified when `onboarding.stage` is `ready_to_activate`.
+Allowed when `onboarding.stage` is `ready_to_activate` (the holder is verified). Moves the account to `awaiting_agreement` and sets `onboarding.action.url` to the bank agreement page for the holder. A repeat call while the account is `awaiting_agreement` returns a fresh agreement link.
 
-The account moves to `awaiting_agreement`, and `onboarding.action.url` is the bank agreement page for the holder. If you call this again while the account is `awaiting_agreement`, you get a fresh agreement link.
+{/* TODO(docs): give the status and code returned when `onboarding.stage` is not `ready_to_activate`. */}
