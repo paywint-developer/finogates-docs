@@ -1,33 +1,26 @@
 ---
 title: 'Replace KYB Beneficial Owners'
-description: "Send the full set of a business check's UBOs, replacing the previous set."
+description: "Replaces the full set of a KYB's beneficial owners."
 openapi: 'PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners'
 ---
 
-UBOs are the business's beneficial owners. Send the whole set each time, because it replaces the previous one.
+Send the whole set on every call; it replaces the previous one.
 
-## Who to include
-
-- Every owner with at least 25%.
-- The business's control person (`is_control_person: true`, with a `title`). This can be an owner, or someone else at 0%.
-
-You can send at most one control person. You need one only for a business virtual bank account. We can approve a KYB without a control person, but only once the user's KYC is approved.
-
-`has_beneficial_owners: false` says no one owns at least 25%. In that case, send the control person alone, or no one yet.
-
-## What each person needs
-
-Each person needs `first_name`, `last_name`, `email`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`. Only the control person needs a `title`.
-
-`from_kyc: true` takes a person from the user's approved KYC: name, date of birth, address, citizenship, tax ID and government ID. Send anything it doesn't hold.
-
-<Note>
-[Create User KYB Record](/api-reference/verification/create-user-kyb-record) has different rules. It needs exactly one control person and a `title` on every UBO, and it does not need `email`. Each endpoint checks its own rules.
-</Note>
-
-## Good to know
-
-- Any KYB that is not rejected accepts UBOs, including an approved one.
+- Any KYB that is not rejected accepts beneficial owners, including an approved one.
 - The KYB's own status does not change.
-- A UBO sent again unchanged keeps its decision.
-- A changed UBO, or one with a new ID file, is reviewed again.
+- A beneficial owner sent again unchanged keeps its decision.
+- A changed beneficial owner, or one with a new ID file, is reviewed again.
+
+{/* TODO(docs): the page says the KYB's own status does not change; the spec says a beneficial owner that needs review sends an approved KYB back to review, unless the platform's own verification decides its KYBs. Confirm which applies. */}
+
+{/* TODO(docs): confirm the status and code returned for a rejected KYB. */}
+
+## Body constraints
+
+- Include every owner with at least 25%, and the control person (`is_control_person: true`, with a `title`): an owner, or someone else at 0%.
+- At most one control person. It is needed only for a business virtual bank account; Finogates can approve a KYB without one, but only once the user's KYC is approved.
+- `has_beneficial_owners: false`: no one owns at least 25%. Send the control person alone, or no one yet.
+- Each person needs `first_name`, `last_name`, `email`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`. Only the control person needs a `title`.
+- `from_kyc: true` takes a person's name, date of birth, address, citizenship, tax ID and government ID from the user's approved KYC; send whatever it doesn't hold.
+
+**Note:** [Create User KYB Record](/api-reference/verification/create-user-kyb-record) enforces different rules: exactly one control person, a `title` on every beneficial owner, and no `email` required.
