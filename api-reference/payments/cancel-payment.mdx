@@ -1,19 +1,20 @@
 ---
 title: "Cancel a Payment"
-description: "Stop a payment before it reaches the bank."
+description: "Cancels a payment before it reaches the bank."
 openapi: "POST /v1/platform/payments/{payment_id}/cancel"
 ---
 
-You can cancel a payment when it is:
+Cancellable while the payment is:
 
-- `pending_review`: waiting for review
-- `pending`: approved, but not started
-- `processing`, but still waiting with us, such as a same-day payment made after the last cutoff of the day
+- `pending_review`: waiting for review.
+- `pending`: approved, not yet started.
+- `processing` but still queued at Finogates, e.g. a same-day payment created after the day's last cutoff.
 
-The money goes back where it came from. The payment ends as `voided` with `failure_reason: cancelled_by_platform`, and we send the `payment_intent.voided` webhook. Cancelling the same payment again just returns it.
+The money returns to its source. The payment ends as `voided` with `failure_reason: cancelled_by_platform`, and the `payment_intent.voided` event is sent. Cancelling an already cancelled payment returns it again.
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `payment_not_cancellable` (409) | It's too late to cancel. `reason` says why, such as `in_progress` or `already_settled`. Card charges can't be cancelled here. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | `payment_not_cancellable` | Too late to cancel; `reason` says why, e.g. `in_progress` or `already_settled`. Card charges cannot be cancelled here. |
+| 422 | — | Body fails schema validation. |
