@@ -1,12 +1,10 @@
 ---
 title: 'List Reference Data'
-description: "Look up one reference list (a catalogue) for building international payouts."
+description: "Returns one reference list (catalogue) for building international payouts, selected by type."
 openapi: 'GET /v1/platform/international/catalogues'
 ---
 
-The `type` query parameter picks the list you get back. Only one list comes back per request.
+## Query constraints
 
-Some lists need extra inputs:
-
-- `states` needs a `country_id`.
-- `cities` needs both a `country_id` and a `state_id`.
+- `type=states` requires `country_id`.
+- `type=cities` requires `country_id` and `state_id`.
