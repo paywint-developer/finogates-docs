@@ -1,51 +1,41 @@
 ---
 title: 'Add Card'
-description: "Get a one-time link where your user can add a payment card."
+description: "Creates a single-use link to a hosted page where a user adds a payment card."
 openapi: 'POST /v1/platform/card/add-card'
 ---
 
-Show the page inside your own website, in an iframe. The user types their card details on that page, and we store the card safely for them.
+Load `add_card_url` in an iframe. The user enters the card details on the hosted page, and the API stores the card. The link carries no information about the card processor; treat it as an opaque string.
 
-## What to send
+## Body constraints
 
-- `user_id`: the user the card is for.
-- `card_processing_id`: optional. Send it to tie the card to one approved card-processing account.
-- `metadata`: optional. This is an object of your own keys and values, and we do not read them.
+- `metadata`: optional object of platform-defined keys and values; the API does not read it. Stored with the card and returned unchanged on card reads and in the `payment_method.card.added` and `payment_method.card.add_failed` events. Use it to map a card to a user in the platform's own system when many such users share one Finogates user.
 
-We save `metadata` with the card. We send it back unchanged when you read the card, and on the `payment_method.card.added` and `.add_failed` webhooks. Use it to match a card to your own end user when many of your users share one Finogates user.
+{/* TODO(docs): the spec's request schema (HostedAddCardCreate) has no `metadata` property, although its description mentions one, and it declares a required `card_holder_id` that this page does not document. Confirm the body fields. */}
 
-## What you get back
+## Response
 
-| Field | What it means |
+| Field | Description |
 | --- | --- |
-| `user_id` | The user this link is for. |
-| `add_card_url` | The link to load inside an iframe. It works once. |
-| `expires_at` | When the link stops working, about 10 minutes from now. |
+| `user_id` | User the link is for. |
+| `add_card_url` | Hosted add-card page to load in an iframe. Single use. |
+| `expires_at` | Link expiry, about 10 minutes after creation. |
 
-## How you find out the result
+## Async result
 
-When the card is saved, we send your server a `payment_method.card.added` webhook (an automatic notification). It has the card details, the `user_id` and any `metadata` you sent. This webhook is the official way to know the card exists.
+When the card is saved, the API sends a `payment_method.card.added` event with the card details, `user_id` and any `metadata`. This event is the authoritative signal that the card exists. Check its `status` before charging the card:
 
-Check `status` on that webhook before you charge the card:
-
-| `status` | What it means |
+| `status` | Meaning |
 | --- | --- |
-| `active` | The card is ready to use. |
-| `pending` | Sent with `requires_manual_review`. The card is saved, but our team must review it first. |
+| `active` | Card is ready to charge. |
+| `pending` | Sent with `requires_manual_review`. Card is saved; Finogates reviews it before it can be charged. |
 
-You get this webhook once per card, and never again for that card. When we decide on a reviewed card, we send a different webhook. Listen for these too. Both have the same `payment_method_id`.
+`payment_method.card.added` is sent once per card. The review decision on a `pending` card arrives as a separate event with the same `payment_method_id`:
 
-| Webhook | What it means |
+| Event | Meaning |
 | --- | --- |
-| `payment_method.card.review_approved` | We accepted the card. You can charge it from now on. |
-| `payment_method.card.review_rejected` | We did not accept the card. |
+| `payment_method.card.review_approved` | Finogates accepted the card; it can be charged from then on. |
+| `payment_method.card.review_rejected` | Finogates rejected the card. |
 
-## If something goes wrong
+If the hosted page fails (expired or tampered link, or card details that fail Finogates' checks), nothing is saved and no `payment_method.card.added` event is sent. Links can't be renewed; call this endpoint again for a new one.
 
-If something goes wrong on the page, we save nothing and send no success webhook. For example, the link expired, someone tampered with it, or the details did not pass our checks.
-
-Call this endpoint again to get a new link. Links can't be renewed.
-
-## Good to know
-
-The link shows nothing about which company processes the card behind the scenes. Treat it as a plain string with no meaning of its own.
+{/* TODO(docs): state whether `payment_method.card.add_failed` is sent for these failures. */}
