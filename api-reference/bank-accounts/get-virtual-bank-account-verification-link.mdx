@@ -1,9 +1,11 @@
 ---
 title: 'Get a New Verification Link'
-description: "Get a fresh hosted verification link for the account holder."
+description: "Issues a new hosted verification link for a virtual bank account's holder."
 openapi: 'POST /v1/platform/virtual-bank-accounts/{account_id}/verification-link'
 ---
 
-Links expire, so use this to get a new one. The link is in `onboarding.action.url`.
+Verification links expire; this issues a new one in `onboarding.action.url`.
 
-You can call this while the account is `awaiting_verification` or `verification_failed`. A failed verification goes back to `awaiting_verification`.
+Allowed while the account is `awaiting_verification` or `verification_failed`. A `verification_failed` account returns to `awaiting_verification`.
+
+{/* TODO(docs): give the status and code returned when the account is in any other state. */}
