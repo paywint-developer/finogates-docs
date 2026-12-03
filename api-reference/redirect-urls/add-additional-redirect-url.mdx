@@ -1,17 +1,25 @@
 ---
 title: 'Add an Additional Redirect URL'
-description: "Add another URL for a purpose that takes several."
+description: "Adds another redirect URL to a purpose that accepts several."
 openapi: 'POST /v1/platform/redirect-urls/{purpose}/additional-urls'
 ---
 
-A purpose takes several URLs when the list shows `multiple_urls: true`. That is `card_transfer`.
+Only purposes with `multiple_urls: true` in [List Redirect URLs](/api-reference/redirect-urls/list-redirect-urls) accept additional URLs; that is `card_transfer`. Additional URLs serve apps on different origins that open the same flow, e.g. a web app and a mobile web app that both frame the card page.
 
-Use this when more than one of your apps, on different origins, opens the flow. For example, your web app and your mobile web app might both show the card page in a frame.
+The primary URL, set with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url), stays the default. A card session framed on an additional URL's origin returns to that URL.
 
-The primary URL (`PUT /v1/platform/redirect-urls/{purpose}`) stays the default. A card session framed on an additional URL's origin returns to that URL.
+Idempotent: a URL already registered for the purpose is returned unchanged. A purpose holds at most 10 additional URLs.
 
-## Good to know
+## Body constraints
 
-- You can safely repeat this call. A URL already registered for the purpose comes back as it is.
-- A purpose can have at most 10 additional URLs.
-- The same URL rules apply as for `PUT /v1/platform/redirect-urls/{purpose}`. See [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url).
+The URL rules of [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url) apply.
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | `redirect_url_limit_reached` | The purpose already has 10 additional URLs. |
+| 422 | `redirect_url_invalid` | `url` breaks the URL rules. |
+| 422 | `redirect_url_purpose_invalid` | `purpose` is not a defined purpose. |
+| 422 | `redirect_url_single_only` | The purpose takes one URL only; set it with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url). |
+| 422 | — | Body fails schema validation. |
