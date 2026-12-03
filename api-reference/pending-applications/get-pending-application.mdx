@@ -1,7 +1,9 @@
 ---
 title: 'Get pending application'
-description: "Get the full details of one application under review by its unique ID."
+description: "Returns one application under review by ID."
 openapi: 'GET /v1/platform/pending-applications/{application_id}'
 ---
 
-You can view it here, but you can't change it. The application must belong to your platform.
+Read-only. The application must belong to the platform.
+
+{/* TODO(docs): state the status and error code returned when the application does not exist or belongs to another platform. */}
