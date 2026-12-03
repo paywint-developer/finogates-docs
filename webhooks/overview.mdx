@@ -1,33 +1,35 @@
 ---
 title: "Overview"
-description: "Get a message in real time when something changes on your platform."
+description: "Finogates sends events to the platform's HTTPS endpoint as signed JSON POST requests."
 icon: "book-open"
 ---
 
-A webhook is a message we send to your server when an event happens. This means you don't have to poll the API. For example, we can tell you when:
+Finogates sends a webhook to the platform's endpoint when an event occurs, e.g.:
 
-- A payment succeeds
-- A bank account is added
-- A user's identity check (KYC) is approved
+- `payment_intent.succeeded`: a payment succeeded.
+- `payment_method.bank.added`: a bank account was added.
+- `user_kyc.approved`: a user's KYC was approved.
 
-## How It Works
+[Event Types](/webhooks/event-types) lists the events.
 
-1. You register an HTTPS endpoint and choose which events it receives.
-2. When an event happens, we send it to your endpoint as a JSON `POST`.
-3. Your endpoint verifies the signature and responds with a `2xx` status.
-4. If a delivery fails, we retry it.
+## Flow
+
+1. The platform registers one HTTPS endpoint and the events it subscribes to, in the dashboard ([Webhook Setup](/webhooks/setup)) or with [Create Webhook](/api-reference/webhooks/create-webhook).
+2. When an event occurs, Finogates sends it to the endpoint as a JSON `POST`.
+3. The endpoint verifies the signature and responds with a `2xx` status within 10 seconds.
+4. On any other result, Finogates retries the delivery.
 
 <CardGroup cols={2}>
-  <Card title="Setup" icon="cog" href="/webhooks/setup">
-    Register an endpoint in Sandbox and Production.
+  <Card title="Webhook Setup" icon="cog" href="/webhooks/setup">
+    Endpoint registration in Sandbox and Production.
   </Card>
   <Card title="Events" icon="calendar" href="/webhooks/events">
-    See the structure of every event.
+    Envelope shared by every event, and delivery guarantees.
   </Card>
-  <Card title="Signature Verification" icon="shield" href="/webhooks/signature-verification">
-    Confirm that a webhook came from Finogates.
+  <Card title="Webhook Signature Verification" icon="shield" href="/webhooks/signature-verification">
+    HMAC-SHA256 signature check for each request.
   </Card>
   <Card title="Retry Behavior" icon="rotate" href="/webhooks/retry-behavior">
-    See when and how we retry deliveries.
+    Success criteria and retry schedule.
   </Card>
 </CardGroup>
