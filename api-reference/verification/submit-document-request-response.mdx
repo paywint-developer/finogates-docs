@@ -1,14 +1,18 @@
 ---
 title: 'Send Requested Verification Documents'
-description: "Send the documents and written answers we asked for during a verification review."
+description: "Submits the documents and written answers requested on a compliance check."
 openapi: 'POST /v1/platform/compliance/checks/{check_id}/document-requests/{request_id}/submit'
 ---
 
-Send this as **`multipart/form-data`**.
+Partial answers are accepted: answers accumulate across calls, and the request closes automatically once every required item has one.
 
-## What to send
+Answering does not approve the verification; a Finogates reviewer decides. Track the request with the `compliance_documents.*` webhooks, or by polling [List Verification Document Requests](/api-reference/verification/list-document-requests).
 
-- **`payload`** (optional): a JSON object with your written answers, for the items whose `kind` is `text`.
+## Body constraints
+
+`multipart/form-data` parts:
+
+- `payload` (optional): a JSON object with the written answers, for items whose `kind` is `text`.
 
   ```json
   {
@@ -18,23 +22,13 @@ Send this as **`multipart/form-data`**.
   }
   ```
 
-- **One file part per document**, named **`file:<key>`**, for example `file:certificate_of_incorporation`. Use this for the items whose `kind` is `file`.
+- One file part per document, named `file:<key>` (e.g. `file:certificate_of_incorporation`), for items whose `kind` is `file`.
 
-The `key` values come from the list endpoint. See [List Verification Document Requests](/api-reference/verification/list-document-requests).
+Each `key` comes from [List Verification Document Requests](/api-reference/verification/list-document-requests). Accepted file types: PNG, JPG, JPEG, PDF, HEIF, HEIC.
 
-Accepted file types: PNG, JPG, JPEG, PDF, HEIF, HEIC.
+- A `text` item answered with a file, or a `file` item answered with text, is rejected before anything is stored.
+- A request that sends nothing is rejected.
 
-## Rules
+{/* TODO(docs): the page accepts PNG, JPG, JPEG, PDF, HEIF and HEIC; the spec also accepts WebP and AVIF (WebP stored as PNG; HEIC, HEIF and AVIF as JPEG). Confirm the accepted types. */}
 
-- We reject a `text` item answered with a file, or a `file` item answered with text. This happens before we store anything.
-- We also reject a request that sends nothing at all.
-
-## Partial answers
-
-Partial answers are fine. Send what you have now and the rest later. We add up your answers, and the request closes by itself once every required item has one.
-
-## After you answer
-
-Answering does not approve the verification by itself. Our reviewer still makes that decision.
-
-To follow where a request stands, watch the `compliance_documents.*` webhooks or call the list endpoint regularly.
+{/* TODO(docs): confirm the status and code returned for an answer of the wrong kind and for an empty submission. */}
