@@ -1,7 +1,7 @@
 ---
 title: "Delete a Payee's Address"
-description: "Remove a saved address so it can no longer be used for new payouts."
+description: "Deletes a payee address so new payouts cannot use it."
 openapi: 'DELETE /v1/platform/payees/addresses/{payee_id}/{address_id}'
 ---
 
-You can safely repeat this call. Deleting an address that is already removed returns the same success response.
+Idempotent: deleting an address that is already removed returns the same success response.
