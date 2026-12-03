@@ -1,20 +1,20 @@
 ---
 title: "Webhook Signature Verification"
-description: "Check that a webhook really came from Finogates."
+description: "Finogates signs every webhook request with HMAC-SHA256 over the timestamp and raw body."
 keywords: ["webhook", "signature", "hmac", "security"]
 icon: "shield"
 ---
 
-We sign every webhook with HMAC-SHA256, using your endpoint's signing secret. Verify the signature before you process an event.
+Finogates signs every webhook request with HMAC-SHA256, keyed with the webhook's signing secret, and signs each retry again with a new timestamp. Verify the signature before processing the event.
 
 ## Headers
 
 | Header                   | Description                                               |
 |--------------------------|-----------------------------------------------------------|
 | `X-Finogate-Signature`   | `sha256=` followed by the hex HMAC-SHA256 digest.         |
-| `X-Finogate-Timestamp`   | Unix time (in seconds) when the request was signed.       |
-| `X-Finogate-Event-Id`    | The event `id`. It is the same on every retry.            |
-| `X-Finogate-Delivery-Id` | Identifies this delivery of the event to this endpoint.   |
+| `X-Finogate-Timestamp`   | Unix time, in seconds, when the request was signed.       |
+| `X-Finogate-Event-Id`    | Event `id`. Same on every retry and replay.               |
+| `X-Finogate-Delivery-Id` | ID of this event's delivery to this endpoint. Same on every retry; the `delivery_id` for [Replay Failed Webhook Deliveries](/api-reference/webhooks/replay-failed-webhook-deliveries). |
 
 ```http
 X-Finogate-Signature: sha256=5f0c2d7f0c0e9b4a8e1d3c6b9a7f2e4d1c8b5a3f6e9d2c7b4a1f8e5d3c6b9a7f
@@ -23,17 +23,19 @@ X-Finogate-Event-Id: 6f1d2c8e-4b7a-4e0f-9a51-2c3d4e5f6a7b
 X-Finogate-Delivery-Id: 0e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b
 ```
 
-Your signing secret is in the [Developer Panel](https://app.finogates.com/developer-panel).
+The signing secret is shown only when the webhook is created: as `data.secret` in the [Create Webhook](/api-reference/webhooks/create-webhook) response, or in the [Developer Panel](https://app.finogates.com/developer-panel) when set up there. Regenerating it in the Developer Panel shows a new secret once and disables the old one immediately.
 
 ## Verifying a Request
 
-1. Read the **raw** request body. Don't parse it and serialize it again.
+1. Use the **raw** request body, not a parsed and re-serialized copy.
 2. Build the signed message: `{X-Finogate-Timestamp}.{raw_body}`.
-3. Compute the HMAC-SHA256 of the message with your secret. Hex-encode the result and add `sha256=` to the front.
-4. Compare it with `X-Finogate-Signature` using a constant-time comparison.
-5. Reject the request if the timestamp is more than 5 minutes before or after your current time.
+3. Compute the HMAC-SHA256 of the message, keyed with the signing secret as UTF-8 bytes. Hex-encode the result and prefix `sha256=`.
+4. Compare it with `X-Finogate-Signature` in constant time.
+5. Reject the request if `X-Finogate-Timestamp` differs from the current time by more than 5 minutes.
 
 ## Examples
+
+**Note:** in Ruby, `OpenSSL.fixed_length_secure_compare` raises an error when the lengths differ; treat that as an invalid signature.
 
 <CodeGroup>
 ```javascript Node.js
@@ -163,7 +165,3 @@ def verify_finogates_webhook(raw_body, timestamp, signature, secret)
 end
 ```
 </CodeGroup>
-
-<Note>
-`OpenSSL.fixed_length_secure_compare` raises an error when the lengths differ. Treat that as an invalid signature.
-</Note>
