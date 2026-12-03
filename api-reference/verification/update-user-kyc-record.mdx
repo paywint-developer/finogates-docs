@@ -1,28 +1,29 @@
 ---
 title: 'Update User KYC Record'
-description: "Change the address, phone or personal documents on a user's identity check (KYC)."
+description: "Updates the address, phone or personal documents of a user's KYC record."
 openapi: 'PATCH /v1/platform/users/kyc-records/{user_id}/{kyc_id}'
 ---
 
-You can change the address, the phone, and the person's own documents:
+Changes only the address, the phone and the person's own documents. Name, date of birth and SSN stay as the KYC verified them.
 
-- `proof_of_address`
-- `identity_document`: a passport
-- `photo_id`: an ID card, with `side`
-
-The name, date of birth and SSN stay as the identity check verified them.
-
-## Documents
-
-Each document is either:
-
-- **A new file:** send `url`, or `file` naming a part of a `multipart/form-data` request. The `payload` part of that request is this JSON.
-- **A document we already hold, which you give a type:** send `document_id`.
-
-## What happens to your change
-
-| KYC status | What happens |
+| KYC status | Result |
 | --- | --- |
-| Not approved yet | We save the change at once (`applied: true`). |
-| Approved | The change waits for our review (`applied: false`, `pending_update`). It reaches the KYC only once it is approved, and the KYC stays approved meanwhile. You get `user_kyc.update_approved` / `user_kyc.update_rejected` once every item is decided. |
-| Rejected | The call returns `409`. |
+| Not approved yet | Change saved immediately (`applied: true`). |
+| Approved | Change waits for Finogates review (`applied: false`, `pending_update`) and applies only once approved; the KYC stays approved meanwhile. `user_kyc.update_approved` / `user_kyc.update_rejected` fire once every item is decided. |
+| Rejected | `409`. |
+
+{/* TODO(docs): the page applies this pending-review flow to every approved KYC. The spec says a change to an approved KYC is written at once (`applied: true`) and sends it back to `in_review` (`user_kyc.reopened`, `trigger` `details_updated` or `documents_updated`), and that the pending-review flow applies only when the platform's own verification decides its KYCs. Confirm which applies. */}
+
+## Body constraints
+
+- Document `type`: `proof_of_address`, `identity_document` (a passport), `photo_id` (an ID card, with `side`), or an `id` or code from [List KYC Document Types](/api-reference/verification/list-kyc-document-types).
+- Each document is either a new file (`url`, or `file` naming a part of a `multipart/form-data` request whose `payload` part carries this JSON) or a file Finogates already holds, given a type (`document_id`).
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | — | The KYC is rejected. |
+| 422 | — | Body fails schema validation. |
+
+{/* TODO(docs): confirm the `data.code` of the 409 error, and the status and code returned for a document `type` that is not on the list. */}
