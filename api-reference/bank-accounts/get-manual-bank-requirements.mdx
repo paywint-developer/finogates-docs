@@ -1,19 +1,17 @@
 ---
 title: "Get What Adding a Bank Manually Needs"
-description: "List every field you need to add a US, Canadian or UK bank manually."
+description: "Lists the fields, rules and dropdown options for manually adding a US, Canadian or UK bank account."
 openapi: 'GET /v1/platform/bank/manual-requirements'
 ---
 
-This lists every field that [Add Bank Account](/api-reference/bank-accounts/add-bank-account) (`POST /v1/platform/bank/add-bank-manually`) takes. For each field, you get:
+Covers every field that [Add Bank Account](/api-reference/bank-accounts/add-bank-account) takes. Per field:
 
-- Its label
+- Label
 - Whether it is required
-- The pattern and length it must match
+- Pattern and length
 - An example
-- For dropdowns, such as the Canadian province or the account type, the exact options we accept
+- For dropdowns (e.g. the Canadian province or the account type), the exact accepted options
 
-Build your form from this list. Do not copy the list into your own code. The add endpoint accepts exactly these values.
+The add endpoint accepts exactly these values. Build forms from this response instead of hard-coding the list.
 
-A dotted `key` is a field of an address object, such as `bank_address.postal_code`.
-
-Send `country` for one country. Leave it out to get all of them.
+A dotted `key` is a field of an address object, e.g. `bank_address.postal_code`.
