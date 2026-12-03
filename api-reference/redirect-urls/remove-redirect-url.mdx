@@ -1,9 +1,18 @@
 ---
 title: 'Remove a Redirect URL'
-description: "Remove the primary page for one purpose."
+description: "Removes the primary redirect URL of a purpose."
 openapi: 'DELETE /v1/platform/redirect-urls/{purpose}'
 ---
 
-The hosted flows that depend on this page stop working until you set it again. For example, accounting-connect refuses to create a link. It won't send your customer to a Finogates page they have never seen.
+Hosted flows that depend on this URL stop working until it is set again; accounting-connect refuses to create a link rather than send the user to a Finogates page they have never seen.
 
-Additional URLs stay. Remove them one by one with [Remove an Additional Redirect URL](/api-reference/redirect-urls/remove-additional-redirect-url).
+Additional URLs are kept. Remove them one by one with [Remove an Additional Redirect URL](/api-reference/redirect-urls/remove-additional-redirect-url).
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 404 | `redirect_url_not_found` | No URL is registered for this purpose. |
+| 422 | `redirect_url_purpose_invalid` | `purpose` is not a defined purpose. |
+
+{/* TODO(docs): the spec also lists 422 `redirect_url_invalid` for this operation. Confirm when a delete returns it. */}
