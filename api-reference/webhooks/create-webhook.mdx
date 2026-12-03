@@ -1,22 +1,29 @@
 ---
 title: 'Create Webhook'
-description: "Set the one web address and the events for your platform's webhook."
+description: "Creates the platform's webhook, or replaces the URL and events of the active one."
 openapi: 'POST /v1/platform/webhooks'
 ---
 
-Tell us where to send automatic updates when things happen on your platform. When you call this, you:
+A platform has at most one active webhook. If one is active, this call replaces its `url` and event subscription (and `description`, when sent) and keeps its ID. Otherwise it creates a webhook with a new ID, including after [Delete Webhook](/api-reference/webhooks/delete-webhook); the deleted webhook stays inactive.
 
-- Give us one web address (URL) where you want notifications sent.
-- Choose which events you want to hear about: specific ones, whole groups or all of them.
+## Body constraints
 
-Your platform has one live webhook at a time. If you have a live webhook, calling this again replaces its web address and chosen events with the new details. It does not create a second webhook.
-
-If you deleted your webhook, calling this creates a new one with a new ID. The deleted webhook stays switched off.
+- `url` must be HTTPS and must not resolve to a private or internal address.
+- `event_groups` takes the group names that [List Webhook Event Types](/api-reference/webhooks/list-webhook-event-types) returns.
+- An empty `events` subscribes to all event types only when `event_groups` is also empty.
 
 ## Signing secret
 
-When we create a webhook, the response also has a **signing secret**. This happens the first time you set one up, and again if you set one up after a delete. The secret is a private key you use to confirm that a notification really came from us.
+Creating a webhook returns its signing secret in `data.secret`: the HMAC key for [Webhook Signature Verification](/webhooks/signature-verification). Updating the active webhook keeps the secret and returns `data.secret` as `null`.
 
-We show the signing secret **only once**, in this response. Save it somewhere safe, because we can't show it again.
+**Warning:** `data.secret` is returned only in the response that creates the webhook; store it then.
 
-When you update a live webhook, we don't issue a new secret and the `secret` field is empty.
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 422 | — | `url` is not HTTPS, has no host, includes credentials, or resolves to a private or internal address. |
+| 422 | — | `events` contains an unsupported event type, or `event_groups` an unsupported group name. |
+| 422 | — | Body fails schema validation. |
+
+{/* TODO(docs): the spec's response example subscribes to `payout.settled`, which is not a valid event type (the API rejects it with 422). Replace it in the spec example. */}
