@@ -1,24 +1,30 @@
 ---
 title: 'Create User'
-description: "Add a new user, one of your customers, to your platform."
+description: "Creates an individual or business user on the platform."
 openapi: 'POST /v1/platform/users'
 ---
 
-When we create the user, we also set up a primary wallet in US dollars (USD). They can use it to hold and move money. You can view or manage that wallet later with the wallets endpoints.
+Also creates the user's primary USD wallet.
 
-## Good to know
+{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
 
-- A name is required, plus an `email`, a `phone`, or both.
-- `phone` uses international (E.164) format, such as `+14155550142`.
-- The email and the phone must each be unique across your platform.
-- Some features need an email on file. If one is refused because the user has no email, add it with [Update a User's Details](/api-reference/users/update-user-details) and try again.
+## Body constraints
+
+- Individual (`is_business_user` omitted or `false`): `first_name` and `last_name` required. The deprecated `name` is accepted instead and must contain both.
+- Business (`is_business_user: true`): `business_name` required; `first_name` and `last_name` are ignored. `is_business_user` cannot change after creation.
+- `email`, `phone`, or both required. Each is unique within the platform.
+
+**Note:** features that require an email reject a user without one; add it with [Update a User's Details](/api-reference/users/update-user-details).
+
+{/* TODO(docs): list the features that require an email, and the status and error code they return. */}
 
 ## Errors
 
-If the email or phone already belongs to one of your users, you get a 409. Its `code` says which one.
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | `email_already_exists` | `email` is already in use on the platform. |
+| 409 | `phone_already_exists` | `phone` is already in use on the platform. |
+| 409 | `email_and_phone_already_exist` | `email` and `phone` are both already in use on the platform. |
+| 422 | — | Body fails schema validation. |
 
-| Code | What it means |
-| --- | --- |
-| `email_already_exists` (409) | The email is already in use. |
-| `phone_already_exists` (409) | The phone is already in use. |
-| `email_and_phone_already_exist` (409) | The email and the phone are both already in use. |
+{/* TODO(docs): confirm the status and code returned when both `email` and `phone` are missing, or when a required name field is missing. */}
