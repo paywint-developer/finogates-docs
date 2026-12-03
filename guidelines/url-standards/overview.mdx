@@ -1,29 +1,23 @@
 ---
 title: "URL Standards Overview"
-description: "The rules for document URLs you submit through the Finogates API."
+description: "Describes the rules for document URLs sent to the Finogates API."
 icon: "link"
 ---
 
-## Overview
-
-Some Finogates API endpoints need direct URLs to documents. Examples are KYB verification, document submission and compliance checks.
-
-These URLs must follow certain standards. This makes sure they are secure, accessible and valid for automated processing.
-
-This section lists all the requirements for document URLs. It covers security rules, file rules, storage tips and troubleshooting.
+Some endpoints take a direct URL to a document, e.g. for KYB, document submission and compliance checks. The API downloads and validates the file at that URL, so the URL must be secure, publicly accessible and valid for automated processing. This section lists every requirement: security rules, file rules, cloud storage URLs and troubleshooting.
 
 ---
 
-## What This Section Covers
+## Pages
 
 <CardGroup cols={2}>
   <Card
-    title="Basic Requirements"
+    title="Basic URL Requirements"
     href="/guidelines/url-standards/basic-requirements"
     icon="check-circle"
     arrow="true"
   >
-    Core rules every document URL must follow, including HTTPS and accessibility.
+    Core rules for every document URL, including HTTPS and public access.
   </Card>
 
   <Card
@@ -32,7 +26,7 @@ This section lists all the requirements for document URLs. It covers security ru
     icon="shield-check"
     arrow="true"
   >
-    Allowed protocols, network limits and the security checks we apply.
+    Allowed schemes, network restrictions and the security checks applied.
   </Card>
 
   <Card
@@ -41,7 +35,7 @@ This section lists all the requirements for document URLs. It covers security ru
     icon="file-check"
     arrow="true"
   >
-    Supported file types, maximum file size and download behavior.
+    Supported file types, maximum file size and download limits.
   </Card>
 
   <Card
@@ -50,60 +44,56 @@ This section lists all the requirements for document URLs. It covers security ru
     icon="cloud"
     arrow="true"
   >
-    How to create direct download URLs from Google Drive, Dropbox, AWS S3 and more.
+    Direct download URLs from Google Drive, Dropbox, AWS S3 and other providers.
   </Card>
 
   <Card
-    title="Troubleshooting"
+    title="Troubleshooting URL Issues"
     href="/guidelines/url-standards/troubleshooting"
     icon="cog"
     arrow="true"
   >
-    Common errors, their causes and how to fix them.
+    Common validation errors, their causes and fixes.
   </Card>
 
   <Card
-    title="Examples"
+    title="Valid & Invalid URL Examples"
     href="/guidelines/url-standards/examples"
     icon="list"
     arrow="true"
   >
-    Valid and invalid URL examples for quick reference.
+    URLs that pass and fail validation.
   </Card>
 </CardGroup>
 
 ---
 
-## Why URL Standards Matter
+## Validation
 
-We check each document URL to make sure:
+The API checks that each document URL:
 
-- The file is safe and accessible
-- The host is publicly reachable
-- The URL resolves correctly
-- The content meets the size and type requirements
+- Points to a safe, accessible file
+- Has a publicly reachable host
+- Resolves correctly
+- Meets the file size and type requirements
 
-Following these rules prevents verification delays and keeps document processing smooth.
+A URL that fails these checks is rejected, which delays verification.
 
 ---
 
-## When You Need These Guidelines
+## Scope
 
-These URL rules apply whenever you submit a document through Finogates, including:
+The rules apply to every document submitted by URL, including:
 
-- KYB verification
-- Uploading compliance documents
-- Business identity verification
+- KYB
+- Compliance document uploads
 - Proof-of-address checks
 - Any endpoint that accepts a document URL
 
-For requirements specific to an API, see the documentation for that endpoint.
+Endpoint pages list any endpoint-specific requirements.
 
 ---
 
-## Next Steps
+## Next steps
 
-Choose a section to continue:
-
-- Start with **[Basic Requirements](/guidelines/url-standards/basic-requirements)**
-- Or see all the URL Standards pages in the left sidebar
+Start with [Basic URL Requirements](/guidelines/url-standards/basic-requirements), or open the other URL Standards pages in the sidebar.
