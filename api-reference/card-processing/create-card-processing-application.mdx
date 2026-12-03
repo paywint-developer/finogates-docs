@@ -1,49 +1,44 @@
 ---
 title: 'Apply for Card Processing'
-description: "Apply for card processing so one of your users can accept card payments."
+description: "Submits a card-processing application so a user can accept card payments."
 openapi: 'POST /v1/platform/card-processing'
 ---
 
-Send this as `multipart/form-data`. The **`payload`** field holds the details as JSON text. The documents are separate file parts.
+Creates the application in review. The merchant can't accept card payments until Finogates approves it.
 
-## What goes in `payload`
+{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
 
-| Field | What it means |
+## Body constraints
+
+`multipart/form-data`. `payload` is a JSON string with the fields below; documents are separate file parts.
+
+| `payload` field | Description |
 | --- | --- |
-| `user_id` | The user this application is for. |
-| `kyb_id` | The business check (KYB) to apply against. |
-| `merchant_info.average_ticket` | The average transaction amount. |
-| `merchant_info.monthly_volume` | The expected monthly processing volume. |
-| `merchant_info.max_ticket` | The largest expected transaction amount. It can't be lower than `average_ticket`. |
-| `merchant_info.website` | Normally leave this out. We use the website on the business check named by `kyb_id`. Send it **only** when that check has no website. In that case it is required, and we reject the request without it. |
+| `user_id` | User the application is for. |
+| `kyb_id` | KYB record to apply against. |
+| `merchant_info.average_ticket` | Average transaction amount. |
+| `merchant_info.monthly_volume` | Expected monthly processing volume. |
+| `merchant_info.max_ticket` | Largest expected transaction amount. Not lower than `average_ticket`. |
+| `merchant_info.website` | Merchant website. Defaults to the website on the `kyb_id` record; send it only when that record has none, in which case it is required. |
 
-Amounts are plain currency amounts with at most two decimal places: `"50.00"`, not `5000`.
+- Amounts are in major units with at most two decimal places: `"50.00"`, not `5000`.
+- Each file: PNG, JPG, JPEG or PDF, max 10 MB. No two files may be identical.
 
-## File parts
+{/* TODO(docs): the spec also accepts HEIC and AVIF files (stored as JPEG); this page lists PNG, JPG, JPEG and PDF only. Confirm the accepted file types. */}
 
-| File part | Rule |
-| --- | --- |
-| `voided_check` | Required. |
-| `bank_statements` | Required. The last 3 months, in one file. |
-| `processing_statements` | Optional. Send it only if the business already processes cards elsewhere. |
+{/* TODO(docs): give the status and code returned for a missing required `merchant_info.website`, `max_ticket` below `average_ticket`, a file type that is not accepted, a file over 10 MB, and identical files. */}
 
-Each file must be a PNG, JPG, JPEG or PDF, and at most 10 MB. No two files may be identical.
+## Response
 
-## What you get back
-
-We create the application waiting for review. The merchant can't accept card payments until it is approved.
-
-The response is three IDs: `user_id`, `kyb_id` and `card_acquiring_id`. This is the same shape that `POST /v1/platform/merchant-onboarding` returns.
-
-Keep `card_acquiring_id`. You need it to read the application and to match the webhooks below.
+Same shape as `POST /v1/platform/merchant-onboarding`. `card_acquiring_id` identifies the application in reads and in the events below.
 
 ## Webhooks
 
-We tell you the result by webhook (an automatic notification). Subscribe to these instead of calling us again and again to check.
+The result arrives by webhook; subscribe to these events instead of polling. Both use the standard webhook envelope, signed with the endpoint secret. Deliveries are retried, so an event can arrive more than once; match events on `card_acquiring_id`.
 
 ### `card_acquiring.application.status_changed`
 
-The application changed status. This is the webhook to act on.
+The application's status changed. This is the event to act on.
 
 ```json
 {
@@ -52,15 +47,15 @@ The application changed status. This is the webhook to act on.
 }
 ```
 
-| `status` | What it means |
+| `status` | Meaning |
 | --- | --- |
-| `processing` | Under review. You don't need to do anything. |
-| `approved` | The merchant can now accept card payments. |
-| `rejected` | Turned down. The event also has a `rejection_reason` string when one was recorded. |
+| `processing` | Under review. No action needed. |
+| `approved` | Merchant can accept card payments. |
+| `rejected` | Rejected. The event includes a `rejection_reason` string when one was recorded. |
 
 ### `card_acquiring.application.updated`
 
-The application's details changed, but its status did not.
+The application's details changed; its status did not.
 
 ```json
 {
@@ -69,8 +64,4 @@ The application's details changed, but its status did not.
 }
 ```
 
-`updated_fields` holds only what changed. Use it to keep your own copy up to date. It does not mean the application was approved or rejected.
-
-### Good to know
-
-Both events arrive in our standard webhook format, signed with your endpoint secret. We retry deliveries, so an event can arrive more than once. Use `card_acquiring_id` to match them.
+`updated_fields` contains only the changed fields. It never signals approval or rejection.
