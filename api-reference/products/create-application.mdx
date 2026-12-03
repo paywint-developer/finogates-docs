@@ -1,68 +1,69 @@
 ---
 title: 'Create an Application'
-description: "File an application with your reference and the application's own answers."
+description: "Files a product application with a reference and the application's own answers."
 openapi: 'POST /v1/platform/products/create-application'
 ---
 
-This is the second of two calls. Send the `reference` and the answers that [Request an Application Payload](/api-reference/products/request-application-payload) asked for (`send_via: create_application`):
+Second of two calls; see [Products Overview](/api-reference/products/overview). Send the `reference` and the items that [Request an Application Payload](/api-reference/products/request-application-payload) returned with `send_via: create_application`:
 
 - `application`
-- `business.annual_revenue`. An individual also sends `business.industry` / `sub_industry`.
-- `person`: citizenship, occupation, annual income, full SSN, middle name and address line 2
-- `user`, `kyc` (or `inquiry_id`) and `kyb`, when the first call asked for them
+- `business.annual_revenue`; an individual also sends `business.industry` and `business.sub_industry`.
+- `person`: citizenship, occupation, annual income, full SSN, middle name and address line 2.
+- `user`, `kyc` (or `inquiry_id`) and `kyb`, when the first call asked for them.
 
-We keep these for the user and the KYB, and reuse them for the next application.
+These answers are stored on the user and the KYB, and reused by the next application.
 
-## What not to send here
-
-- **KYB data and documents:** these return `422 use_kyb_update`. An individual's documents return `use_kyc_update`. Send them with the KYB or KYC update instead. Only a call that files a new user in the same request sends its `documents` here, by `url` or `document_id`.
-- **Beneficial owners (UBOs):** file them with `PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`. A top-level `beneficial_owners` returns `422 product_field_not_allowed`. A new user's `kyb` in this call carries its own in `business_data.beneficial_owners`: the owners with at least 25% and the control person.
-
-## Naming a control person
-
-A business KYB filed without its control person names one here with `control_person`. Pick from the first call's `control_person_choices`, and include a `title`:
-
-- `{kyc_id}`: the account holder their KYC verified
-- `{beneficial_owner_id}`: a UBO of the KYB
-
-They join the KYB's UBOs (the holder at 0%). We review them before the account is approved.
-
-## What happens
-
-- We check everything again here. A change still in our review returns `422 product_payload_incomplete` with `missing`.
+- The API checks everything again. A change still in Finogates review returns `422 product_payload_incomplete` with `missing`.
 - A call that files a user or verifications is all or nothing.
-- The account is created as `initiated`, and we review it.
-- When you are answering a request for information (`application_id` in the first call), the same application goes back into review instead.
+- The virtual bank account is created as `initiated`, and Finogates reviews it. The user's KYC and KYB may still be in review; Finogates approves the account only after both are approved.
+- When the call answers a request for information (`application_id` in the first call), the same application goes back into review instead.
 
-## UBO checks
+## Beneficial owner checks
 
-We check UBOs here, before anything the first call asked for.
+Beneficial owners are checked first, before anything else the first call asked for. A business account is requested only once the KYB's beneficial owners are on file and carry what the bank needs. On file means either:
 
-A business account is requested once the KYB's UBOs are on file and carry what the bank needs. On file means one of these:
+- the owners with at least 25% and the control person, or
+- the control person alone, when no one owns at least 25% (`has_beneficial_owners: false`).
 
-- The owners with at least 25% and the control person
-- The control person alone, when no one owns at least 25% (`has_beneficial_owners: false`)
-
-A UBO waiting for review does not stop the request. We approve the account once every UBO is approved.
-
-Otherwise, you get one of the errors below. Each comes with `fields` and `ownership` (the KYB's UBO `status` and review `summary`). Nothing the call carried is kept.
-
-| Code | What it means |
-| --- | --- |
-| `ubo_not_answered` (422) | The KYB doesn't say whether the business has UBOs, or they were requested. |
-| `ubo_not_approved` (422) | A UBO was rejected. |
-| `ubo_incomplete` (422) | The bank needs more of the owners, such as a control person. |
+A beneficial owner still in review does not block the request; Finogates approves the account once every beneficial owner is approved. Otherwise the call fails with a `ubo_*` error carrying `fields` and `ownership` (the KYB's beneficial owner `status` and review `summary`), and nothing the call carried is kept.
 
 ## Webhooks
 
-We send one webhook per status change, in this order:
+One webhook per status change, in this order:
 
-| Event | What it means |
+| Event | Meaning |
 | --- | --- |
-| `virtual_bank_account.created` | The application was filed. It has the `application_id`. |
-| `virtual_bank_account.verification_in_review` | We approved it, and it is with the bank. |
-| `virtual_bank_account.information_required` | The bank needs more, listed in `missing[]`. Answer through the first call with `application_id`. It then goes back to `verification_in_review`. |
-| `virtual_bank_account.approved` | The account is open. It has the numbers and `deposit_routes`. |
-| `virtual_bank_account.rejected` | The application was declined. It has a `failure_reason`. |
+| `virtual_bank_account.created` | Application filed. Carries `application_id`. |
+| `virtual_bank_account.verification_in_review` | Finogates approved the application; the bank is reviewing it. |
+| `virtual_bank_account.information_required` | The bank needs more, listed in `missing[]`. Answer through Request an Application Payload with `application_id`; the account then returns to `verification_in_review`. |
+| `virtual_bank_account.approved` | Account open. Carries the account numbers and `deposit_routes`. |
+| `virtual_bank_account.rejected` | Application declined. Carries `failure_reason`. |
 
-After that, we send `virtual_bank_account.deposit_received` for each completed deposit.
+After that, `virtual_bank_account.deposit_received` arrives for each completed deposit.
+
+## Body constraints
+
+- KYB data and documents return `422 use_kyb_update`; an individual's documents return `use_kyc_update`. Send them with [Update User KYB Record](/api-reference/verification/update-user-kyb-record) or [Update User KYC Record](/api-reference/verification/update-user-kyc-record). Only a call that files a new user in the same request sends `documents` here, by `url` or `document_id`.
+- Beneficial owners are filed with `PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`; a top-level `beneficial_owners` returns `422 product_field_not_allowed`. A new user's `kyb` carries its own in `business_data.beneficial_owners`: the owners with at least 25% and the control person.
+- A new user's image and document links must each be a public `https` URL to a distinct file.
+- `control_person` names the control person of a business KYB filed without one. Pick from the first call's `control_person_choices`, and include a `title`:
+  - `kyc_id`: the account holder their KYC verified.
+  - `beneficial_owner_id`: a beneficial owner of the KYB.
+
+  The person joins the KYB's beneficial owners (the holder at 0%), and Finogates reviews them before the account is approved.
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 422 | `product_payload_incomplete` | An item is still missing, or a change is still in Finogates review; `missing` lists it. |
+| 422 | `use_kyb_update` | The body carries KYB data or documents. |
+| 422 | `use_kyc_update` | The body carries an individual's documents. |
+| 422 | `product_field_not_allowed` | The body carries a top-level `beneficial_owners`, or a section the first call did not ask for. |
+| 422 | `ubo_not_answered` | The KYB doesn't say whether the business has beneficial owners, or Finogates requested them. |
+| 422 | `ubo_not_approved` | A beneficial owner was rejected. |
+| 422 | `ubo_incomplete` | The bank needs more of the owners, e.g. a control person. |
+| 422 | `verification_rejected` | The platform's verification rejected the new user; nothing was filed. |
+| 422 | — | Body fails schema validation. |
+
+The other errors of the flow are listed in [Products Overview](/api-reference/products/overview).
