@@ -1,6 +1,6 @@
 ---
 title: "Bank Account Events"
-description: "Webhooks for a user's bank accounts."
+description: "Lists the payment_method.bank events sent when a user's bank account is added or needs relinking, and their data fields."
 icon: "building-columns"
 ---
 
@@ -13,9 +13,9 @@ icon: "building-columns"
 | `payment_method.bank.relink_required`  | The user must sign in to their bank again.                                | `status`, `reason`                   |
 | `payment_method.bank.relinked`         | The user reconnected the bank.                                            | `status` (`relinked`)                |
 
-We send `payment_method.bank.added` for banks added with [Add account Instantly](/api-reference/bank-accounts/add-account-instantly) and [Add a Bank Account From an Existing Connection](/api-reference/bank-accounts/add-account-from-connection). A manually added bank that is later connected instantly keeps its `payment_method_id`, and we send the event again.
+`payment_method.bank.added` is sent for bank accounts added with [Add account Instantly](/api-reference/bank-accounts/add-account-instantly) and [Add a Bank Account From an Existing Connection](/api-reference/bank-accounts/add-account-from-connection). A manually added bank account that is later connected instantly keeps its `payment_method_id`, and the event is sent again.
 
-After `relink_required`, payments from the bank fail with `bank_relink_required`. This continues until the user reconnects using [Get Bank Account Relink Link](/api-reference/bank-accounts/get-bank-account-relink-link). A bank added from an existing connection is reconnected in your app instead.
+After `relink_required`, payments from the bank account fail with `bank_relink_required` until the user reconnects through [Get a Bank Account Relink Link](/api-reference/bank-accounts/get-bank-account-relink-link). A bank account added from an existing connection is reconnected in the platform's app instead.
 
 ## Example
 
@@ -49,25 +49,25 @@ After `relink_required`, payments from the bank fail with `bank_relink_required`
 ## Data Fields
 
 <ResponseField name="payment_method_id" type="string">
-  The bank account's ID. `null` on `add_failed`.
+  Bank account ID. `null` on `add_failed`.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  The user the bank account belongs to.
+  ID of the user the bank account belongs to.
 </ResponseField>
 
 <ResponseField name="bank" type="object">
-  Masked details: `account_mask`, `routing_last4`, `account_type`, `account_holder_name`, `bank_name`. We never send full numbers.
+  Masked details: `account_mask`, `routing_last4`, `account_type`, `account_holder_name`, `bank_name`. Full numbers are never sent.
 </ResponseField>
 
 <ResponseField name="failure_reason" type="string">
-  On `add_failed`. For example, `bank_already_added`.
+  Failure reason on `add_failed`, e.g. `bank_already_added`.
 </ResponseField>
 
 <ResponseField name="reason" type="string">
-  On `relink_required`, this is always `bank_relink_required`.
+  On `relink_required`: always `bank_relink_required`.
 </ResponseField>
 
 <ResponseField name="platform_id" type="string">
-  Your platform ID. `tenant_id` has the same value.
+  Platform ID; `tenant_id` has the same value.
 </ResponseField>
