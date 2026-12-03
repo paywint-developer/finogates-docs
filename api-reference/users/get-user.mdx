@@ -1,7 +1,9 @@
 ---
 title: 'Get User'
-description: "Get the details of one user by their unique ID."
+description: "Returns one user by ID."
 openapi: 'GET /v1/platform/users/{user_id}'
 ---
 
-The user must belong to your platform. To find a user by email or phone instead, call `GET /v1/platform/users/lookup` with `email` or `phone`. Send only one of them.
+The user must belong to the platform. To look a user up by email or phone, use [Find a User](/api-reference/users/find-user) with exactly one of `email` or `phone`.
+
+{/* TODO(docs): confirm the status and code returned when `user_id` does not exist or belongs to another platform. */}
