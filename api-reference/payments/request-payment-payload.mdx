@@ -1,81 +1,112 @@
 ---
-title: "Request a Payment Payload"
-description: "Get a quote before you make a payment."
-openapi: "POST /v1/platform/payments/request-payload"
+title: "Create a Payment Request"
+description: "Creates a payment request that fixes a payment's amount, currency and fee for 30 minutes."
+openapi: "POST /v2/platform/payments/request-payload"
 ---
 
-Tell us where the money comes from, where it goes and how much. We send back a `reference` to use with [Create a Payment from a Request](/api-reference/payments/create-payment-from-request), and a list of what that call needs.
+Returns a `reference` for [Create a Payment from a Request](/api-reference/payments/create-payment-from-request), and the `fields` that call needs. The amount, currency and fee are fixed until `expires_at`, 30 minutes after creation.
 
-The quote locks the amount, currency and fee. It lasts 30 minutes (`expires_at`).
+A `reference` from this endpoint works only with the v2 create call. Use an `idempotency_key` different from any `/v1` call.
 
 ## Payment options
 
-| `source_type` | `destination_type` | What it does |
+| `source_type` | `destination_type` | Movement |
 | --- | --- | --- |
-| `wallet` | `wallet` | Moves money between two wallets. |
-| `wallet` | `bank` | Pays a US bank: the user's own (`bank_account_id`) or a payee's (`payee_destination_id`). |
-| `wallet` | `bank_international` | Pays a payee's bank abroad. Also send `destination_country` and `destination_currency`. |
-| `bank` | `wallet` | Adds money to a wallet from the user's linked bank. |
-| `account` | `card` | Sends money from the user's wallet to their debit card. Minimum $10.00. |
-| `card` | `account` | Moves money from the user's debit or credit card to their wallet. Minimum $10.00. |
+| `wallet` | `wallet` | Between two wallets. For a destination wallet in another currency, also send `destination_currency`. |
+| `wallet` | `bank` | To a US bank account: the user's own (`bank_account_id`) or a payee's (`payee_destination_id`). USD only. |
+| `wallet` | `bank_international` | To a payee's bank account abroad. Also send `destination_country` and `destination_currency`. |
+| `wallet` | `crypto_address` | A digital asset to an external address: a saved one (`crypto_address_id`) or a new one (`crypto_address`). |
+| `wallet` | `vba` | From a wallet to the user's own virtual bank account. |
+| `vba` | `wallet` | From the user's virtual bank account to a wallet. |
+| `bank` | `wallet` | From the user's linked bank account to a wallet. |
+| `account` | `card` | From the user's wallet to the user's debit card. Minimum $10.00. |
+| `card` | `account` | From the user's debit or credit card to the user's wallet. Minimum $10.00. |
 | `card` | `wallet` | Charges a saved card into a wallet. |
 | `card` | `merchant` | Charges a saved card into a card-acquiring account. |
 
-For a card transfer, use `account`, not `wallet`. `card` to `wallet` is a card charge, and `wallet` to `card` isn't available.
+{/* TODO(docs): this endpoint's spec description gives a $3.00 minimum for account to card; this page keeps $10.00 from the backend code. Confirm the minimum. */}
+
+A card transfer uses `account`, not `wallet`: `card` to `wallet` is a card charge, and `wallet` to `card` is not available.
 
 Sandbox only: `card` to `bank`, `bank` to `card` and `card` to `card`.
 
-## Adding a card
+Cards for `account` to `card` and `card` to `account` are added with [Open a Card Session](/api-reference/card-transfers/create-card-session); see [Card Transfers Overview](/api-reference/card-transfers/overview). Cards for `card` to `wallet` and `card` to `merchant` are added with [Add Card](/api-reference/card-processing/add-card).
 
-- **`account` to `card`, or `card` to `account`:** add the card with [Open a Card Session](/api-reference/card-transfers/create-card-session). See [Card Transfers](/api-reference/card-transfers/overview).
-- **`card` to `wallet`, or `card` to `merchant`:** add the card with [Add Card](/api-reference/card-processing/add-card).
+## Body constraints
 
-## Speed
+- `wallet` to `bank` with a `destination_country` other than `US` and its `destination_currency` is a payout abroad: returned, stored and reported as `bank_international`. Sending only one of the two fields is refused.
+- Card transfers are `standard` speed only. Timing per speed: [Get Payment Delivery Windows](/api-reference/payments/get-payment-delivery-windows).
+- With `bank_account_id` or `payee_destination_id`, the payment request is made for that exact bank account, so creating the payment never requires a new one. Without either, `payment_type` is `null` until the payment is created.
 
-`standard` is the default. Some bank payments also offer `same_day` or `instant`. Card transfers are `standard` only. See [Get Payment Delivery Windows](/api-reference/payments/get-payment-delivery-windows) for timing.
+## Fee collection
 
-## Tip for bank payments
+The platform's fee setting decides who pays the Finogates fee, and the payment request fixes it until `expires_at`. Whenever `fee` is priced, the response has a `fee_collection` block. `paid_by` says how the fee is paid:
 
-If you know the bank, send `bank_account_id` or `payee_destination_id` now. The quote is then made for that exact bank, so you won't need a new one later. If you don't, `payment_type` is `null` until the payment is created.
+| `paid_by` | Effect | Example: amount 100, fee 2 |
+| --- | --- | --- |
+| `invoice` | Billed on the platform's monthly invoice. | 100 leaves, 100 arrives |
+| `sender` | Added on top of the amount. | 102 leaves, 100 arrives |
+| `receiver` | Taken out of what arrives. | 100 leaves, 98 arrives |
+| `master` | Paid by the master wallet. | 100 leaves, 100 arrives |
 
-## What you get back
+`total` is what leaves the source, and `received` is what the destination gets.
 
-| Field | What it means |
+A payment type that cannot carry the configured method uses the nearest one: a card charge takes the fee from the `receiver`, and anything not supported yet stays on the `invoice`.
+
+A split across several wallets (`destinations`) adds a split fee, `destinations_fee`. In USD it is paid the same way as the payment's own fee; with `receiver`, each receiving wallet pays its share. A split in another currency puts it on the platform's invoice.
+
+## Response
+
+| Field | Description |
 | --- | --- |
-| `reference`, `expires_at` | Your quote, and when it stops working. |
-| `fee` | Our fee. It goes on your monthly invoice and is never taken from the amount. For `wallet` to `wallet` it is `null`, because it is set when the payment is created. |
-| `payment_type` | `transfer` moves money between the user's own accounts. `send` pays someone else. |
-| `fields` | What to send when you make the payment, required fields first. `requirements` lists what must already be in place, such as a payee's last name. |
-| `one_of` | Choices where you send exactly one. For a `bank` payment, that's `bank_account_id` or `payee_destination_id`. |
-| `delivery_speeds_available` | Shown only when more than `standard` is offered. |
-| `settlement` | Shown only when we can estimate when the money lands. |
-| `destinations` | Shown only when the payment can be split across wallets, with the most wallets allowed and any split fees. |
+| `reference`, `expires_at` | The payment request's ID, and when it stops working. |
+| `fee` | The Finogates fee; how it is paid is in `fee_collection`. `null` for `wallet` to `wallet` in one currency, because it is set when the payment is created. |
+| `fee_collection` | Who pays the fee (`paid_by`), what leaves the source (`total`) and what arrives (`received`). |
+| `conversion` | `wallet` to `wallet` in two currencies only: the rate and what the destination wallet receives, both fixed until `expires_at`. |
+| `payment_type` | `transfer` moves money between the user's own accounts; `send` pays someone else. |
+| `fields` | What to send when creating the payment, required fields first. `requirements` lists what must already be in place, e.g. a payee's last name. |
+| `one_of` | Choices where exactly one field is sent, e.g. `bank_account_id` or `payee_destination_id` for a `bank` payment. |
+| `delivery_speeds_available` | Present only when more than `standard` is offered. |
+| `settlement` | Present only when the arrival time can be estimated. |
+| `destinations` | Present only when the payment can be split across wallets: the most wallets allowed and any split fees. |
 
-## Good to know
+In `conversion`, `rate` is the market rate and the Finogates markup is `fee`, in USD. A move in one currency has no markup; it pays `wallet.transfer` (between the user's own wallets) or `wallet.send` (to another user's wallet).
 
-- **`user_id`** is always needed. It is the owner of the wallet, bank account or card the money comes from. For a card charge into a merchant, it is the cardholder. For your master wallet, it is your master user.
-- **Payee address:** `payee_address_id` only goes with `payee_destination_id`. You need it when the payment needs the payee's address, as every payment abroad does, and we can't pick one. We pick one when the payee has one complete US address, or one marked default or `international`.
-- **User address:** `receiver_address` (`line1`, `city`, `state`, `postal_code`) only goes with `bank_account_id`. Send it when the payment needs the user's address and we don't have one.
-- **Master wallet mode:** when this is on for your platform, you can leave out the wallet on a bank deposit, a bank payout or a card transfer. We use your master wallet, and `user_id` stays the payer. On a card transfer, that user's KYC is still needed. `wallet` to `wallet` and `destinations` must always name every wallet.
-- **Repeat requests:** the same `idempotency_key` returns the same quote, even after it expires. Use a new key for a new quote.
+In `fields`:
+
+- `user_id` is always listed: the owner of the wallet, bank account, virtual bank account or card the money comes from. For a card charge into a merchant, the cardholder. For the master wallet, the master user.
+- `payee_address_id` goes only with `payee_destination_id`. It is required when the payment needs the payee's address, as every payment abroad does, and Finogates cannot pick one. Finogates picks one when the payee has exactly one complete US address, or one marked default or `international`.
+- `receiver_address` (`line1`, `city`, `state`, `postal_code`) goes only with `bank_account_id`. It is required when the payment needs the user's address and none is on file.
+- Master wallet mode: when on for the platform, the wallet of a bank deposit, a bank payout or a card transfer can be left out. The master wallet is used, and `user_id` stays the payer; on a card transfer, that user's KYC is still needed. `wallet` to `wallet` and `destinations` always name every wallet.
 
 ## Errors
 
-| Code | What it means |
-| --- | --- |
-| `movement_unsupported` (422) | We don't offer this payment option. |
-| `destination_country_required` / `destination_currency_required` (422) | A `bank_international` payment needs these. |
-| `field_not_allowed` (422) | You sent an ID this payment doesn't use, or both IDs for a `bank` payment. An ID that isn't yours returns `404`. |
-| `payload_incomplete` (422) | We can't make this payment with what you named. `missing` tells you what to fix. |
-| `speed_not_offered` (422) | This speed isn't available for this payment. |
-| `product_not_enabled` (403) | This payment type isn't turned on for your platform. |
-| `payment_not_available` (422) | We can't accept this payment. `reason` says why (see below). |
-| `payment_request_unavailable` (503) | We can't prepare a quote right now. Try again later. |
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 403 | `product_not_enabled` | This payment type is not enabled for the platform. |
+| 422 | `movement_unsupported` | This `source_type` and `destination_type` combination is not offered. |
+| 422 | `destination_country_required` / `destination_currency_required` | A `bank_international` payment, or a `bank` payout abroad, is missing one of the two fields. |
+| 422 | `field_not_allowed` | An ID this payment does not take, or both IDs of a `bank` payment. An ID that does not belong to the platform returns `404`. |
+| 422 | `payload_incomplete` | No route can serve the named objects; `missing` says what to fix. |
+| 422 | `speed_not_offered` | The speed is not available for this payment. For `instant` to a bank off the real-time payment network, `reason` is `bank_not_on_rtp_network`. |
+| 422 | `payment_not_available` | The payment is refused; `reason` says why (see below). |
+| 422 | — | Body fails schema validation. |
+| 503 | `payment_request_unavailable` | A payment request cannot be prepared right now. Retry later. |
+|  | `amount_precision` | `amount` has more decimal places than its currency allows. |
+|  | `rate_unavailable` | No usable rate exists for the conversion. |
+|  | `sendable_limit_exceeded` | With `wallet_id` sent on a payment out of the user's vault: the vault cannot send this much now. |
+|  | `fee_exceeds_amount` | With `receiver`, the fee is equal to or more than the amount. |
+|  | `master_wallet_insufficient` | With `master`, the master wallet cannot pay the fee. |
 
-| `reason` | What it means |
+{/* TODO(docs): the HTTP status of amount_precision, rate_unavailable, sendable_limit_exceeded, fee_exceeds_amount and master_wallet_insufficient. */}
+
+`reason` values for `payment_not_available`:
+
+| `reason` | Condition |
 | --- | --- |
-| `amount_out_of_bounds` | The amount is outside the limits. See `min` and `max`. |
+| `amount_out_of_bounds` | The amount is outside the limits; see `min` and `max`. |
 | `amount_outside_country_limit` | The amount is outside the limits for that country. |
-| `card_transaction_limit_exceeded` | A card charge into a merchant is over your limit for one payment. |
-| `country_not_enabled` | This country isn't turned on for your account. |
-| `sender_name_incomplete` | Your sender details need a separate first and last name. `detail` says which. |
+| `card_transaction_limit_exceeded` | A card charge into a merchant is over the platform's limit for one payment. |
+| `country_not_enabled` | The country is not enabled for the platform. |
+| `destination_currency_not_supported` | The country does not pay out in this currency, or a US bank was asked for a currency other than USD; `supported_currencies` lists what to use. |
+| `sender_name_incomplete` | The platform's sender details need a separate first and last name; `detail` says which. |
