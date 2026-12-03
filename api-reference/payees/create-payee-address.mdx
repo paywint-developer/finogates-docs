@@ -1,28 +1,28 @@
 ---
 title: 'Add an Address to a Payee'
-description: "Save an address for a payee."
+description: "Adds an address to a payee."
 openapi: 'POST /v1/platform/payees/addresses/{payee_id}'
 ---
 
 A payee can hold more than one address per destination country.
 
-- `country` is required, in ISO 3166-1 alpha-2 format, such as `MX`, `IN` or `AE`.
-- `purposes` is required. It holds one or more product keys that say what this address may be used for. Get the keys your platform can use from `GET /v1/platform/payees/address-purposes`.
+An international payout references the address by ID. The payout is rejected unless the address's country matches the payout's destination country and the address carries every field that destination requires.
 
-## International payouts
+## Body constraints
 
-When you send an international payout, you reference the address by its ID. We reject the payout unless both of these are true:
+- `purposes`: product keys the platform can use, from [List Address Purposes](/api-reference/payees/list-address-purposes).
+- Only one live address per country can have the `international` purpose. A second one fails with `international_address_conflict`; resend with `on_international_conflict`:
 
-- The address's country matches the payout's destination country.
-- The address carries every field that destination requires.
-
-## One international address per country
-
-Only one live address per country can have the `international` purpose. If you add a second one for a country, you get `409 international_address_conflict`. The error names the existing address's ID.
-
-To fix this, send the request again with `on_international_conflict`:
-
-| Value | What happens |
+| `on_international_conflict` | Effect |
 | --- | --- |
-| `replace` | The existing address loses the `international` purpose. If that was its only purpose, we revoke the address. |
-| `keep` | The existing address stays as it is, and we drop `international` from this one. This address must have at least one other purpose, or we reject the request. |
+| `replace` | The existing address loses the `international` purpose. If that was its only purpose, the address is revoked. |
+| `keep` | The existing address is unchanged and `international` is dropped from this one, which must have at least one other purpose or the request is rejected. |
+
+{/* TODO(docs): give the status and code returned when `keep` would leave this address with no purpose. */}
+
+## Errors
+
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 409 | `international_address_conflict` | The payee already has a live address with the `international` purpose for this country. The error names that address's ID. |
+| 422 | — | Body fails schema validation. |
