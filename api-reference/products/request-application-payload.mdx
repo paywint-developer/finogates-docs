@@ -1,29 +1,38 @@
 ---
 title: 'Request an Application Payload'
-description: "Find out what an application still needs before you create it."
+description: "Returns what an application still needs, with a reference to create it."
 openapi: 'POST /v1/platform/products/request-payload'
 ---
 
-This is the first of two calls. See [Products Overview](/api-reference/products/overview).
+First of two calls; see [Products Overview](/api-reference/products/overview). Names the product, the account kind and the user, and returns the items still needed and a `reference`.
 
-Name the product, the account kind (`individual`, `business` or `sole_proprietor`) and the user.
+- The `reference` lasts 24 hours and files one application.
+- Call again after each update. `ready: true` means only what [Create an Application](/api-reference/products/create-application) itself carries is left (`send_via: create_application`); send it next.
+- A change to an approved KYB or KYC waits for Finogates review, and the record stays approved. `user_kyb.update_approved` / `user_kyc.update_approved` signal when the change takes effect.
+- One account per currency per KYB (and per currency for an individual), unless the platform's limit says otherwise.
 
-For a business or a sole proprietor, also send `kyb_id`, the business check (KYB) the account is for. It is required for them and refused for an individual. The KYB's entity type must match the kind (`account_kind_mismatch`).
+{/* TODO(docs): this page (and the request-payload spec) says a change to an approved KYB or KYC always waits for review. The specs of the KYB and KYC record PATCH endpoints say it is written at once and reopens the record (`user_kyb.reopened` / `user_kyc.reopened`), and waits for review only when the platform's own verification decides. Confirm which applies. */}
 
-## What you get back
+## Body constraints
 
-The answer lists only what still needs something: every field, document or beneficial owner (UBO) the application needs that is not on file yet. What we hold is left out. Each item says if it is `required` or not, and has a `status` and a `send_via`.
+- `kyb_id`: required for `business` and `sole_proprietor`, refused for `individual`. The KYB's entity type must match `account_kind` (`account_kind_mismatch`).
+- `user_id` omitted: only for platforms set up to create users from applications. The response then asks for `user`, `kyc` and, for a business, `kyb` as whole objects; they are sent in Create an Application and decided as the platform's verification says. Without that setup `user_id` is required (`user_id_required`): first create the user and file their KYC and KYB with `POST /v2/platform/users/kyc-kyb/{user_id}`.
+- `application_id`: answers a bank's request for further information. It comes from the account or the `virtual_bank_account.information_required` event. `account_kind` can then be omitted, and every item the bank asked for comes back required, with its `send_via`.
 
-| `status` | What it means |
+## Response
+
+Lists only what still needs something: every field, document or beneficial owner the application needs that is not on file yet. Each item has `required`, a `status` and a `send_via`.
+
+| `status` | Meaning |
 | --- | --- |
-| `missing` | It is missing. |
-| `invalid` | A value we hold is not one of the options. |
-| `needs_classification` | Classify one of the `candidates`. |
-| `pending_review` | It was sent in a KYB or KYC update that is waiting for our review. |
-| `needs_verification` | The user's identity check (KYC) or KYB must be approved first. |
-| `optional` | It is optional. |
+| `missing` | Not on file. |
+| `invalid` | A value on file is not one of the options. |
+| `needs_classification` | Classify one of the `candidates`; see [List the Documents to Classify](/api-reference/products/list-documents-to-classify). |
+| `pending_review` | Sent in a KYB or KYC update that awaits Finogates review. |
+| `needs_verification` | The user's KYC or KYB is not approved yet; it must be approved before the account is. |
+| `optional` | Optional. |
 
-`send_via` says where to send what the item needs:
+A KYC or KYB that is filed and still in review does not block the request: it shows as `needs_verification`, and `ready` can still be `true`. A rejected or missing KYC or KYB blocks the request.
 
 | `send_via` | Where to send it |
 | --- | --- |
@@ -31,23 +40,16 @@ The answer lists only what still needs something: every field, document or benef
 | `kyc_update` | `PATCH /v1/platform/users/kyc-records/{user_id}/{kyc_id}`: the address, the phone and the person's own files, including a sole proprietor's ID. |
 | `beneficial_owners` | `PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`. |
 | `create_application` | The second call: the application's own answers. |
-| `identity_check` | The user's identity check, with `POST /v1/platform/users/kyc/start/{user_id}`: the name and date of birth. `kyc_update` can't change them. |
-| `verification` | Nothing to send for the approval. The KYC or KYB must be approved first, and `reason` says where it stands. Start a missing check with `POST /v1/platform/users/kyc/start/{user_id}` or `POST /v1/platform/users/kyb/start/{user_id}`. If your platform verifies its own users, `reason` names the endpoint to use. |
+| `identity_check` | The user's KYC, with `POST /v1/platform/users/kyc/start/{user_id}`: the name and date of birth, which `kyc_update` can't change. |
+| `verification` | Nothing to send. The KYC or KYB must be approved first; `reason` says where it stands. Start a missing one with `POST /v1/platform/users/kyc/start/{user_id}` or `POST /v1/platform/users/kyb/start/{user_id}`. On a platform that verifies its own users, `reason` names the endpoint to use. |
 | `user` | `PATCH /v1/platform/users/{user_id}/details`: the email and phone on the user record. See [Update a User's Details](/api-reference/users/update-user-details). |
 
-## Good to know
+## Errors
 
-- A change to an approved KYB or KYC waits for our review, and the record stays approved. `user_kyb.update_approved` / `user_kyc.update_approved` say when the change takes effect.
-- Ask again afterwards. `ready: true` means nothing is left except what [Create an Application](/api-reference/products/create-application) itself carries (`send_via: create_application`). Send that now.
-- The reference lasts 24 hours and files one application.
-- One account per currency per KYB (and per currency for an individual), unless your limit says otherwise.
+| Status | `data.code` | Condition |
+| --- | --- | --- |
+| 422 | `account_kind_mismatch` | The KYB's entity type doesn't match `account_kind`. |
+| 422 | `user_id_required` | `user_id` is omitted, but the platform is not set up to create users from applications. |
+| 422 | — | Body fails schema validation, e.g. `business` or `sole_proprietor` without `kyb_id`. |
 
-## A new user
-
-This is for platforms set up to create users from applications. Leave out `user_id`. The answer then asks for `user`, `kyc` and (for a business) `kyb` as whole objects. You send them in Create an Application, and they are decided as your verification says.
-
-Without that setup, `user_id` is required (`user_id_required`). First create the user and file their KYC and KYB with `POST /v1/platform/users/kyc-kyb/{user_id}`.
-
-## Answering a request for further information
-
-Send `application_id`, which you get from the account or from the `virtual_bank_account.information_required` webhook. `account_kind` may be left out. Every item the bank asked for comes back required, with where to send it.
+The other errors of the flow are listed in [Products Overview](/api-reference/products/overview).
