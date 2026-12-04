@@ -2,6 +2,8 @@
 title: "Create a Payment from a Request"
 description: "Creates the payment a payment request describes."
 openapi: "POST /v2/platform/payments/create-transaction"
+boost: 2
+keywords: ["create payment","payment"]
 ---
 
 Takes the `reference` from [Create a Payment Request](/api-reference/payments/request-payment-payload), a new `idempotency_key` and the `fields` the payment request listed. The payment is then created and sent, unless it needs a review first (`pending_review`). Some `bank` payments are always reviewed.
