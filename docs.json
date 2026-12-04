@@ -502,6 +502,7 @@
           "webhooks/retry-behavior",
           {
             "group": "Event Reference",
+            "boost": 0.3,
             "pages": [
               "webhooks/events/payment",
               "webhooks/events/kyc",
