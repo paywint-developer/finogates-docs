@@ -3,6 +3,7 @@ title: "Webhook Signature Verification"
 description: "Finogates signs every webhook request with HMAC-SHA256 over the timestamp and raw body."
 keywords: ["webhook", "signature", "hmac", "security"]
 icon: "shield"
+boost: 0.3
 ---
 
 Finogates signs every webhook request with HMAC-SHA256, keyed with the webhook's signing secret, and signs each retry again with a new timestamp. Verify the signature before processing the event.
