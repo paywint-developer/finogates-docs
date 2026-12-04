@@ -2,6 +2,8 @@
 title: "Create a Payment Request"
 description: "Creates a payment request that fixes a payment's amount, currency and fee for 30 minutes."
 openapi: "POST /v2/platform/payments/request-payload"
+boost: 2
+keywords: ["payment payload", "wallet to bank", "wallet to wallet", "internal transfer", "card to merchant"]
 ---
 
 Returns a `reference` for [Create a Payment from a Request](/api-reference/payments/create-payment-from-request), and the `fields` that call needs. The amount, currency and fee are fixed until `expires_at`, 30 minutes after creation.
