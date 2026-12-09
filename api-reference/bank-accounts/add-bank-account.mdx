@@ -2,6 +2,7 @@
 title: 'Add Bank Account'
 description: "Adds a US, Canadian or UK bank account to a user from its account details."
 openapi: 'POST /v1/platform/bank/add-bank-manually'
+boost: 2
 ---
 
 The account number and routing number are stored encrypted. Responses return both in full (`account_number`, `routing_number`) and masked (`account_mask`, `routing_last4`).
