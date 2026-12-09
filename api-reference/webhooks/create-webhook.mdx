@@ -2,6 +2,7 @@
 title: 'Create Webhook'
 description: "Creates the platform's webhook, or replaces the URL and events of the active one."
 openapi: 'POST /v1/platform/webhooks'
+boost: 2
 ---
 
 A platform has at most one active webhook. If one is active, this call replaces its `url` and event subscription (and `description`, when sent) and keeps its ID. Otherwise it creates a webhook with a new ID, including after [Delete Webhook](/api-reference/webhooks/delete-webhook); the deleted webhook stays inactive.
