@@ -2,6 +2,7 @@
 title: 'Create User KYB Record'
 description: "Creates a KYB record for a user from business details and optional supporting files."
 openapi: 'POST /v1/platform/users/kyb/start/{user_id}'
+boost: 2
 ---
 
 `payload` carries the KYB details as JSON; supporting documents can be attached as file parts. The API validates the documented `payload` fields and stores any other field as sent.
