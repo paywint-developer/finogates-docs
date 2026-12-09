@@ -2,6 +2,7 @@
 title: 'Exchange Client Token'
 description: "Returns the Bearer token required by every other Platform API call."
 openapi: 'POST /v1/platform/auth/token'
+boost: 2
 ---
 
 Exchange `client_id` + `client_secret` for an access token (OAuth2 client-credentials grant). Every other endpoint requires `Authorization: Bearer <access_token>`.
