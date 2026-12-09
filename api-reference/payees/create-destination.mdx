@@ -2,6 +2,7 @@
 title: 'Add a Bank Account to a Payee'
 description: "Adds a payee bank account for US domestic (ACH) or international payouts."
 openapi: 'POST /v1/platform/payees/bank-accounts/{payee_id}'
+boost: 2
 ---
 
 Account and routing numbers are stored encrypted. Only the last four digits are ever returned (`account_last4`, `routing_last4`).
