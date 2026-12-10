@@ -225,7 +225,8 @@ def _walk_pages(node) -> list[str]:
     if isinstance(node, list):
         return [p for n in node for p in _walk_pages(n)]
     if isinstance(node, dict):
-        return [p for k in ("pages", "groups", "tabs") for p in _walk_pages(node.get(k, []))]
+        root = [node["root"]] if isinstance(node.get("root"), str) else []
+        return root + [p for k in ("pages", "groups", "tabs") for p in _walk_pages(node.get(k, []))]
     return []
 
 
@@ -338,7 +339,7 @@ def group_for_tag(cfg: dict, pages: dict[Op, str], ops: dict[Op, dict]) -> dict[
     """Map a spec tag → the docs.json group that already documents that tag."""
     groups = _api_groups(cfg)
     folder_to_group = {}
-    for g in groups:
+    for g in _all_groups(groups):
         for p in g.get("pages", []):
             if isinstance(p, str):
                 folder_to_group.setdefault(p.split("/")[1] if p.count("/") >= 2 else "", g)
@@ -360,6 +361,16 @@ def _api_groups(cfg: dict) -> list[dict]:
         if tab.get("tab") == API_TAB:
             return tab.setdefault("groups", [])
     sys.exit(f'docs.json has no "{API_TAB}" tab')
+
+
+def _all_groups(groups: list) -> list[dict]:
+    """Every group, sub-groups included, outer before inner (sidebar order)."""
+    out: list[dict] = []
+    for g in groups:
+        if isinstance(g, dict):
+            out.append(g)
+            out.extend(_all_groups(g.get("pages", [])))
+    return out
 
 
 def _group_folder(group: dict) -> str:
@@ -390,7 +401,7 @@ def scaffold(spec: dict, plan: list[dict], dry_run: bool) -> None:
         tag = _tag(meta)
         # A plan's "group" names the sidebar group outright; otherwise the tag picks it.
         if entry.get("group"):
-            group = next((g for g in groups if g.get("group") == entry["group"]), None)
+            group = next((g for g in _all_groups(groups) if g.get("group") == entry["group"]), None)
         else:
             group = tag_group.get(tag)
         if group is None:
@@ -437,11 +448,18 @@ def plan_from_tags(spec: dict, tags: set[str]) -> list[dict]:
 # ── snapshot ──────────────────────────────────────────────────────────────
 
 
+def _is_local(url: str) -> bool:
+    return any(h in url for h in ("localhost", "127.0.0.1"))
+
+
 def snapshot(specs: list[dict]) -> None:
     for spec in specs:
         target = SNAPSHOTS.get(spec_version(spec))
         if target is None:
             sys.exit(f"no snapshot file for API version {spec_version(spec)!r}")
+        # A spec built on a laptop lists a localhost server; the committed copy must not.
+        servers = [s for s in spec.get("servers", []) if not _is_local(s.get("url", ""))]
+        spec = {**spec, "servers": servers}
         target.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {target.relative_to(ROOT)} ({len(spec_ops(spec))} ops)")
 

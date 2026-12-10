@@ -1,19 +1,145 @@
 ---
 title: 'Get a Link for the User to Pay by Card'
-description: "Creates a single-use link to a hosted page where a user pays a fixed amount by card."
+description: "Get a link to a page where a user pays by card."
 openapi: 'POST /v1/platform/card/payment-link'
 ---
 
-Load `pay_url` in an iframe. The user enters a card on the hosted page and selects **Pay**, and the API charges the card. The page also offers to save the card for later payments and stores it when the user accepts. The link carries no information about the card processor; treat it as an opaque string.
+Use this to charge a card you haven't saved. Show the link in an iframe on your site. The user types the card details and selects **Pay**, and we charge the card. The user can also choose to save the card for later.
+
+The link works once, for about 10 minutes.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/card/payment-link \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+    "amount": "25.00",
+    "currency": "USD"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/card/payment-link",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      user_id: "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+      amount: "25.00",
+      currency: "USD",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/card/payment-link",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+        "amount": "25.00",
+        "currency": "USD",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+    "payment_intent_id": "f3c1a9d2-6b47-4e85-9c0d-8a2e5b7f1604",
+    "card_acquiring_id": "07f78e86-b3c6-4761-84ae-22176ca015c1",
+    "amount": "25.00",
+    "currency": "USD",
+    "pay_url": "https://app.example.com/payments/card/session/LINK_TOKEN",
+    "expires_at": "2026-04-01T10:40:00Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 403
+{
+  "status_code": 403,
+  "data": {
+    "detail": "card_processing_pending: This customer's card-acquiring application is still pending approval. Please try again after it's approved."
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
 
 ## Response
 
-| Field | Description |
-| --- | --- |
-| `payment_intent_id` | Payment record, created immediately as `pending` and listed with the platform's payments. Becomes `succeeded` or `failed` after the user pays. |
-| `pay_url` | Hosted payment page to load in an iframe. Single use. |
-| `expires_at` | Link expiry, about 10 minutes after creation. |
+The fields below are inside `data`.
 
-## Async result
+<ResponseField name="payment_intent_id" type="string">
+  The payment's ID. We create it at once as `pending`, and it shows in [List Payments](/api-reference/payments/list-payments).
+</ResponseField>
 
-The page shows the result to the user. The API also sends a `payment_intent.succeeded` or `payment_intent.failed` event with the `payment_intent_id`.
+<ResponseField name="pay_url" type="string">
+  The link to show in an iframe. Don't read anything from it. Its format can change.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string">
+  When the link stops working, in UTC.
+</ResponseField>
+
+<ResponseField name="amount" type="string">
+  The amount we'll charge.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The currency of the amount.
+</ResponseField>
+
+<ResponseField name="user_id" type="string">
+  The user you sent.
+</ResponseField>
+
+<ResponseField name="card_acquiring_id" type="string">
+  The card-processing account that takes the money.
+</ResponseField>
+
+## Get the result
+
+The user sees the result on the page. The payment becomes `succeeded` or `failed`. We also send you a `payment_intent.succeeded` or `payment_intent.failed` webhook with the payment's ID.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | Card processing is not turned on | Contact support to turn it on. |
+| 403 | The message starts with `card_processing_missing` | Apply for card processing for this user first. |
+| 403 | The message starts with `card_processing_pending` | Wait until the account is approved, or choose another. |
+| 404 | User or account not found | Check the `user_id` and the `card_processing_id`. |
+| 422 | The message starts with `kyc_` or `kyb_` | Get the user's KYC and KYB approved. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

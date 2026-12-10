@@ -1,0 +1,132 @@
+---
+title: 'Payments Overview'
+description: "Learn how a payment works, from the quote to the final status."
+---
+
+You move money with two calls. First you get a quote. Then you create the payment from it. Every kind of payment works this way.
+
+## The flow
+
+<Steps>
+  <Step title="Get a quote">
+    Call [Create a Payment Request](/api-reference/payments/request-payment-payload) (`POST /v2/platform/payments/request-payload`) with `source_type`, `destination_type`, `amount` and `currency`. You get a `reference`, the fee and the `fields` to send next.
+
+    The quote works until `expires_at`. That is 30 minutes, or 2 minutes by default with a digital asset on either side.
+  </Step>
+  <Step title="Create the payment">
+    Call [Create a Payment from a Request](/api-reference/payments/create-payment-from-request) (`POST /v2/platform/payments/create-transaction`) with the `reference` and the listed `fields`. The amount, currency and fee come from the quote. One `reference` makes one payment.
+  </Step>
+  <Step title="Follow the payment">
+    Wait for webhooks, or call [Get a Payment](/api-reference/payments/get-payment) (`GET /v2/platform/payments/{payment_id}`).
+
+    To read a quote again, call [Get a Payment Request](/api-reference/payments/get-payment-request) (`GET /v2/platform/payments/request-payload/{reference}`). Its `status` is `open`, `consumed` or `expired`.
+  </Step>
+</Steps>
+
+## Supported movements
+
+| `source_type` | `destination_type` | What it does |
+| --- | --- | --- |
+| `wallet` | `wallet` | Moves money between two wallets. Add `destination_currency` to change the currency. |
+| `wallet` | `bank` | Pays a US bank in USD: the user's own bank or a payee's bank. |
+| `wallet` | `bank` with `destination_country` and `destination_currency` | Pays a payee's bank abroad. We report it as `bank_international`. See [Paying a Bank Abroad](/api-reference/payments/international-payouts). |
+| `wallet` | `crypto_address` | Sends a digital asset to an outside address. |
+| `bank` | `wallet` | Moves money from the user's linked bank into a wallet. |
+| `card` | `wallet` | Charges a saved card into a wallet. |
+| `card` | `merchant` | Charges a saved card into a card-acquiring account. |
+| `account` | `card` | Moves money from the user's wallet to their own debit card. |
+| `card` | `account` | Moves money from the user's card to their own wallet. |
+
+The last two are card transfers. Turn the direction on first. See [Card Transfers Overview](/api-reference/card-transfers/overview).
+
+Some movements are offered only in the sandbox, or only where they are turned on. [Create a Payment Request](/api-reference/payments/request-payment-payload#supported-movements) lists them all.
+
+## Who pays the fee
+
+Your platform's fee setting decides who pays. The quote fixes it in `fee_collection.paid_by`:
+
+| `paid_by` | How the fee is paid |
+| --- | --- |
+| `invoice` | On your monthly invoice. |
+| `sender` | Added on top of the amount. |
+| `receiver` | Taken out of what arrives. |
+| `master` | Paid by your master wallet. |
+
+Some payment types can't use your setting. They use the nearest one. See [Fee collection](/api-reference/payments/request-payment-payload#fee-collection).
+
+## Repeat a call safely
+
+Both calls need an `idempotency_key` that you choose. It lets you send the same call again without moving money twice.
+
+- **Quote:** the same key and body return the same `reference`, even after it expires. For a new quote, use a new key.
+- **Payment:** the same key and body return the payment as it is now. We create nothing twice.
+- **Different body:** the same key with a different body is refused with `409`.
+- **Used reference:** a used `reference` with another key is refused with `payment_request_consumed`. The error has the `payment_id`.
+
+## Payment statuses
+
+Get a Payment returns `status` as a name. Webhooks also send `status_code` and `status_name`.
+
+| `status` | `status_code` | Meaning | Final |
+| --- | --- | --- | --- |
+| `pending_review` | 2 | Held for review. | No |
+| `pending` | 1 | Approved, and waiting to be sent. | No |
+| `processing` | 3 | In progress. A payment that failed on the way stays here while we resolve it. | No |
+| `succeeded` | 4 | Reported done. It can still move to `settled`. | No |
+| `settled` | 5 | The money arrived. A card charge into a merchant reads `settled` once charged. | Yes |
+| `approved` | None | `wallet` to `wallet` only, in place of `settled`. | Yes |
+| `failed` | 6 | It could not be completed. See `failure_reason`. | Yes |
+| `rejected` | 7 | Refused in review. | Yes |
+| `voided` | 8 | Cancelled before it was sent, or a card charge reversed before it settled. | Yes |
+| `refund_pending` | 9 | A card charge is being refunded. | No |
+| `refunded` | 10 | A card charge was refunded. | Yes |
+
+A bank payment returned after it settled moves from `settled` to `failed`.
+
+## Webhook events
+
+| Event | When we send it |
+| --- | --- |
+| `payment_intent.created` | The payment is created. |
+| `payment_intent.approved` | The payment is approved, after a review or at once. |
+| `payment_intent.rejected` | The payment is refused in review. |
+| `payment_intent.executing` | The payment is sent for processing. We don't send it for `wallet` to `wallet`. |
+| `payment_intent.succeeded` | The payment is reported done. |
+| `payment_intent.settled` | The money settled. |
+| `payment_intent.failed` | The payment can't be completed. |
+| `payment_intent.voided` | The payment was cancelled or voided. |
+| `payment_intent.refunded`, `payment_intent.charged_back` | A card charge was refunded or charged back. |
+| `payment_intent.document_scanned` | We checked an attached file. |
+
+Subscribe to these names. In a delivery, `event_type` is the name and `type` follows the status. So `payment_intent.executing` arrives with `type` `payment_intent.processing`. See [Payment Events](/webhooks/events/payment).
+
+## Other payment calls
+
+- [List Payments](/api-reference/payments/list-payments): every payment on your platform. Each row has `fee_amount`, `total_amount` and `intent_type`. For `conversion`, `crypto` or `fee_collection`, use Get a Payment.
+- [Cancel a Payment](/api-reference/payments/cancel-payment): for a payment in `pending_review` or `pending`, or in `processing` and not yet sent to the bank. Card charges can't be cancelled.
+- [Attach Documents to a Payment](/api-reference/payments/attach-payment-documents): uses the quote's `reference`, before or after you create the payment. We refuse an expired `reference` that was never used.
+- [List a Payment's Documents](/api-reference/payments/list-payment-documents): the files on a payment. Get a Payment does not return them.
+
+## Lookups
+
+- [List Payment Categories](/api-reference/catalog/list-payment-categories): codes for `payment_category`.
+- [Check Instant Payment (RTP) Eligibility](/api-reference/payments/check-rtp-eligibility): can a bank receive an `instant` payment?
+- [Get Banking Calendar](/api-reference/payments/get-banking-calendar): bank holidays.
+- [List Delivery Speeds](/api-reference/payments/list-delivery-speeds): the speeds a movement offers.
+- [Get Payment Delivery Windows](/api-reference/payments/get-payment-delivery-windows): when a payment made now goes out and arrives.
+- [Get Exchange Rates](/api-reference/international/rates): current rates for payouts abroad.
+
+<Note>
+  Delivery speeds and delivery windows know only some movements: `wallet` to `wallet`, `bank` or `bank_international`, `bank` to `wallet`, and `card` to `wallet` or `merchant`. They read `bank` as a US bank. For a payout abroad, send `bank_international` with `destination_country` and `destination_currency`.
+</Note>
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Get a quote" icon="file-invoice-dollar" href="/api-reference/payments/request-payment-payload">
+    Fix the amount and the fee.
+  </Card>
+  <Card title="Pay a bank abroad" icon="globe" href="/api-reference/payments/international-payouts">
+    Send money to another country.
+  </Card>
+</Columns>

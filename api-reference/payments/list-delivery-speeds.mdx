@@ -1,5 +1,126 @@
 ---
 title: 'List Delivery Speeds'
-description: "Lists the delivery speeds, for every movement or for one source and destination type."
+description: "List the speeds a payment can have."
 openapi: 'GET /v1/platform/payments/delivery-speeds'
 ---
+
+Send `source_type` and `destination_type` to see the speeds for one movement. Send one of them to see every speed that matches. Send neither to see them all.
+
+<RequestExample>
+
+```bash cURL
+curl "https://api-sandbox.finogates.com/v1/platform/payments/delivery-speeds?source_type=wallet&destination_type=bank" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/payments/delivery-speeds?source_type=wallet&destination_type=bank",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v1/platform/payments/delivery-speeds",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    params={
+        "source_type": "wallet",
+        "destination_type": "bank",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "speeds": [
+      {
+        "key": "standard",
+        "label": "Standard",
+        "requires_rtp_bank": false
+      },
+      {
+        "key": "same_day",
+        "label": "Same-day ACH",
+        "requires_rtp_bank": false
+      },
+      {
+        "key": "instant",
+        "label": "Instant (RTP)",
+        "requires_rtp_bank": true
+      }
+    ]
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 422
+{
+  "status_code": 422,
+  "data": {
+    "detail": "This combination of source_type and destination_type is not available on this endpoint.",
+    "code": "movement_unsupported",
+    "error_code": 1102
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="speeds" type="array of objects">
+  The speeds.
+
+  <Expandable title="properties">
+    <ResponseField name="key" type="string">
+      The value to send as `delivery_speed`.
+    </ResponseField>
+    <ResponseField name="label" type="string">
+      The name to show your users.
+    </ResponseField>
+    <ResponseField name="requires_rtp_bank" type="boolean">
+      `true` when the bank must be on the RTP network. Check it with [Check Instant Payment (RTP) Eligibility](/api-reference/payments/check-rtp-eligibility).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Movements it knows
+
+It knows `wallet` to `wallet`, `bank` or `bank_international`, `bank` to `wallet`, and `card` to `wallet` or `merchant`. The other movements are refused.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 422 | `movement_unsupported` | Use one of the movements above. |
+| 422 | `unknown_filter` | Send only `source_type` and `destination_type`, as query parameters. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

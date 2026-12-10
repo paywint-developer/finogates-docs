@@ -1,6 +1,6 @@
 ---
 title: "Overview"
-description: "Introduces the Finogates API and the payment features it provides."
+description: "See what you can build with the Finogates API."
 icon: "book-open"
 ---
 
@@ -18,12 +18,33 @@ icon: "book-open"
   noZoom
 />
 
-The Finogates API adds payment features to the platform's application:
+Use the Finogates API to add users, accounts and payments to your app.
 
-- User management
-- Payments and transaction processing
-- Automated approvals
+## What you can do
 
----
+| Area | What it covers |
+| --- | --- |
+| [Users](/api-reference/users/create-user) | Add people and businesses, and store their documents. |
+| [Verification](/api-reference/verification/start-user-kyc) | Check who your users are, with KYC for people and KYB for businesses. |
+| [Vaults and wallets](/api-reference/wallets/get-user-vault) | Hold money for your users, in regular currencies and digital assets. |
+| [Bank accounts](/api-reference/bank-accounts/add-account-instantly) | Link a user's bank account, or open a [virtual bank account](/api-reference/products/overview). |
+| [Payees](/api-reference/payees/create-payee) | Save the people and businesses your users pay. |
+| [Payments](/api-reference/payments/overview) | Add money to wallets, send transfers and pay out to banks. |
+| [Accounting](/api-reference/accounting/overview) | Import bills from a user's accounting app and pay them. |
+| [Email](/api-reference/emails/overview) | Send email from your own domain. |
 
-Need help? Contact **support@finogates.com**
+## How it works
+
+Your server calls the API with an access token. When something changes, such as a payment, we send a message to your server. This message is called a [webhook](/webhooks/overview).
+
+You build and test in the sandbox first. When you're ready, you move to production.
+
+Need help? Email [support@finogates.com](mailto:support@finogates.com).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Quickstart" icon="zap" href="/get-started/quickstart">
+    Make your first API calls in the sandbox.
+  </Card>
+</Columns>

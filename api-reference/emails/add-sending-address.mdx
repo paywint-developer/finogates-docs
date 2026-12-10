@@ -1,5 +1,168 @@
 ---
 title: 'Add a Sending Address'
-description: "Requests a sending address on the platform's sending domain; the address can send only after approval."
+description: "Add an address your emails can come from."
 openapi: 'POST /v1/platform/emails/senders'
 ---
+
+We review each address. It can send only after we approve it, and we may charge a fee when we do.
+
+You need a [sending domain](/api-reference/emails/get-sending-domain) first.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/emails/senders \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "local_part": "billing",
+    "display_name": "Acme Billing"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/emails/senders",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      local_part: "billing",
+      display_name: "Acme Billing",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/emails/senders",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "local_part": "billing",
+        "display_name": "Acme Billing",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "id": "b64d1f08-3e9a-47c5-8210-c5a7e9d3f6b2",
+    "email": "billing@example.com",
+    "display_name": "Acme Billing",
+    "status": "pending",
+    "can_send": false,
+    "reason": null,
+    "approved_at": null,
+    "created_at": "2026-04-12T10:15:30Z",
+    "updated_at": "2026-04-12T10:15:30Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 422
+{
+  "status_code": 422,
+  "data": {
+    "detail": "Register a sending domain before adding addresses on it",
+    "code": "email_domain_missing"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **Address:** send only the part before `@` as `local_part`. We add your domain.
+- **Characters:** use letters, digits, dots, hyphens, underscores and plus signs.
+- **Same address:** if you add an address that already exists, you get the existing one.
+
+</div>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="id" type="string">
+  The address's ID.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The full email address.
+</ResponseField>
+
+<ResponseField name="display_name" type="string or null">
+  The name people see next to the address.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Where the address is in the review.
+</ResponseField>
+
+<ResponseField name="can_send" type="boolean">
+  `true` when we have approved the address.
+</ResponseField>
+
+<ResponseField name="reason" type="string or null">
+  Why we rejected the address or turned it off.
+</ResponseField>
+
+<ResponseField name="approved_at" type="string or null">
+  When we approved the address.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  When you added the address.
+</ResponseField>
+
+<ResponseField name="updated_at" type="string">
+  When the address last changed.
+</ResponseField>
+
+## Address statuses
+
+| `status` | What it means |
+| --- | --- |
+| `pending` | We are reviewing the address. |
+| `approved` | Email can come from this address. |
+| `rejected` | We did not approve the address. Read `reason`. |
+| `disabled` | We turned the address off. Read `reason`. |
+
+An approved address can send only when your [sending domain](/api-reference/emails/get-sending-domain) is `verified`.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 422 | `email_domain_missing` | [Apply for a sending domain](/api-reference/emails/apply-for-sending-domain) first. |
+| 422 | `email_domain_inactive` | Your domain failed or is turned off. Contact Finogates support. |
+| 422 | `email_sender_invalid` | Use only the characters listed in the field rules. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

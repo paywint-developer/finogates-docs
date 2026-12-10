@@ -1,5 +1,138 @@
 ---
 title: 'Use a Custom OAuth App'
-description: "Registers the platform's own OAuth app for new accounting connections."
+description: "Use your own OAuth app for new accounting connections."
 openapi: 'PUT /v1/platform/accounting/app'
 ---
+
+This is optional. By default, connections use the Finogates OAuth app. Use your own app to show your brand on the sign-in screen, or to use your own quota.
+
+<Note>
+  Your app must allow the `oauth_redirect_uri` from [Get the OAuth App](/api-reference/accounting/get-oauth-app), exactly as written. Users always return to Finogates after they sign in, so no one can connect without it.
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl -X PUT https://api-sandbox.finogates.com/v1/platform/accounting/app \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "quickbooks",
+    "client_id": "your-oauth-client-id",
+    "client_secret": "YOUR_OAUTH_CLIENT_SECRET"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/app",
+  {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      provider: "quickbooks",
+      client_id: "your-oauth-client-id",
+      client_secret: "YOUR_OAUTH_CLIENT_SECRET",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.put(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/app",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "provider": "quickbooks",
+        "client_id": "your-oauth-client-id",
+        "client_secret": "YOUR_OAUTH_CLIENT_SECRET",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "app": {
+      "id": "6d0b3e57-1f92-4a84-bc60-e7a5d2f19c38",
+      "provider": "quickbooks",
+      "client_id": "your-oauth-client-id",
+      "is_active": true,
+      "created_at": "2026-04-10T14:02:11Z"
+    },
+    "oauth_redirect_uri": "https://app.finogates.com/accounting-connect"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **New connections only:** existing connections keep using the app they were connected with.
+- **New secret:** send the same `client_id` with a new `client_secret` to replace the secret.
+- **Accounting system:** each app is for one `provider`. If you leave it out, we use `quickbooks`.
+
+</div>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="app" type="object or null">
+  Your own OAuth app. `null` when new connections use the Finogates app.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      The ID we gave your app.
+    </ResponseField>
+
+    <ResponseField name="provider" type="string">
+      The accounting system: `quickbooks` or `xero`.
+    </ResponseField>
+
+    <ResponseField name="client_id" type="string">
+      Your app's client ID. We never return the client secret.
+    </ResponseField>
+
+    <ResponseField name="is_active" type="boolean">
+      Whether new connections use this app.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      When you added the app.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="oauth_redirect_uri" type="string">
+  The URI your own app must allow.
+</ResponseField>
+
+## Errors
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

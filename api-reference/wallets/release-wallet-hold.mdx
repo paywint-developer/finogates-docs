@@ -1,9 +1,0 @@
----
-title: 'Unfreeze Funds in a Wallet'
-description: "Returns frozen funds to a wallet's available balance."
-openapi: 'POST /v2/platform/wallets/{wallet_id}/holds/release'
----
-
-`amount` moves from the **held** bucket back to **available**; `current` is unchanged. Part or all of the held amount can be released; asking for more than is held is rejected.
-
-{/* TODO(docs): the status and error code returned when amount is more than the held balance. */}

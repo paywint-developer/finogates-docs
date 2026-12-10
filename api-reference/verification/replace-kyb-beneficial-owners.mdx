@@ -1,26 +1,244 @@
 ---
-title: 'Replace KYB Beneficial Owners'
-description: "Replaces the full set of a KYB's beneficial owners."
+title: 'Replace a KYB Record''s Beneficial Owners'
+description: "Set the full list of a KYB's beneficial owners."
 openapi: 'PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners'
 ---
 
-Send the whole set on every call; it replaces the previous one.
+Send every beneficial owner each time. The new list replaces the old one.
 
-- Any KYB that is not rejected accepts beneficial owners, including an approved one.
-- The KYB's own status does not change.
-- A beneficial owner sent again unchanged keeps its decision.
-- A changed beneficial owner, or one with a new ID file, is reviewed again.
+You can do this for any KYB that is not rejected, even an approved one.
 
-{/* TODO(docs): the page says the KYB's own status does not change; the spec says a beneficial owner that needs review sends an approved KYB back to review, unless the platform's own verification decides its KYBs. Confirm which applies. */}
+<RequestExample>
 
-{/* TODO(docs): confirm the status and code returned for a rejected KYB. */}
+```bash cURL
+curl -X PUT https://api-sandbox.finogates.com/v1/platform/users/kyb-records/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4/d2e3f4a5-b6c7-8901-2345-67890abcdef0/beneficial-owners \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "beneficial_owners": [
+      {
+        "first_name": "John",
+        "last_name": "Doe",
+        "email": "john.doe@example.com",
+        "dob": "1990-01-01",
+        "citizenship_country": "US",
+        "address": {
+          "line1": "123 Main Street",
+          "city": "San Francisco",
+          "state": "CA",
+          "postal_code": "94105",
+          "country": "US"
+        },
+        "tax_id": "000-12-3456",
+        "ownership_pct": 60,
+        "is_control_person": true,
+        "title": "Director",
+        "id_document": {
+          "type": "passport",
+          "front": {
+            "url": "https://example.com/files/passport.jpg"
+          }
+        }
+      }
+    ]
+  }'
+```
 
-## Body constraints
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/users/kyb-records/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4/d2e3f4a5-b6c7-8901-2345-67890abcdef0/beneficial-owners",
+  {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      beneficial_owners: [
+        {
+          first_name: "John",
+          last_name: "Doe",
+          email: "john.doe@example.com",
+          dob: "1990-01-01",
+          citizenship_country: "US",
+          address: {
+            line1: "123 Main Street",
+            city: "San Francisco",
+            state: "CA",
+            postal_code: "94105",
+            country: "US",
+          },
+          tax_id: "000-12-3456",
+          ownership_pct: 60,
+          is_control_person: true,
+          title: "Director",
+          id_document: {
+            type: "passport",
+            front: {
+              url: "https://example.com/files/passport.jpg",
+            },
+          },
+        },
+      ],
+    }),
+  }
+);
 
-- Include every owner with at least 25%, and the control person (`is_control_person: true`, with a `title`): an owner, or someone else at 0%.
-- At most one control person. It is needed only for a business virtual bank account; Finogates can approve a KYB without one, but only once the user's KYC is approved.
-- `has_beneficial_owners: false`: no one owns at least 25%. Send the control person alone, or no one yet.
-- Each person needs `first_name`, `last_name`, `email`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`. Only the control person needs a `title`.
-- `from_kyc: true` takes a person's name, date of birth, address, citizenship, tax ID and government ID from the user's approved KYC; send whatever it doesn't hold.
+const { data } = await response.json();
+```
 
-**Note:** [Create User KYB Record](/api-reference/verification/create-user-kyb-record) enforces different rules: exactly one control person, a `title` on every beneficial owner, and no `email` required.
+```python Python
+import os
+import requests
+
+response = requests.put(
+    "https://api-sandbox.finogates.com/v1/platform/users/kyb-records/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4/d2e3f4a5-b6c7-8901-2345-67890abcdef0/beneficial-owners",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "beneficial_owners": [
+            {
+                "first_name": "John",
+                "last_name": "Doe",
+                "email": "john.doe@example.com",
+                "dob": "1990-01-01",
+                "citizenship_country": "US",
+                "address": {
+                    "line1": "123 Main Street",
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "postal_code": "94105",
+                    "country": "US",
+                },
+                "tax_id": "000-12-3456",
+                "ownership_pct": 60,
+                "is_control_person": True,
+                "title": "Director",
+                "id_document": {
+                    "type": "passport",
+                    "front": {
+                        "url": "https://example.com/files/passport.jpg",
+                    },
+                },
+            },
+        ],
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "kyb_id": "d2e3f4a5-b6c7-8901-2345-67890abcdef0",
+    "status": "provided",
+    "has_beneficial_owners": true,
+    "requested_at": null,
+    "request_note": null,
+    "summary": {
+      "total": 1,
+      "pending": 1,
+      "approved": 0,
+      "rejected": 0
+    },
+    "beneficial_owners": [
+      {
+        "id": "1e2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+        "parent_id": null,
+        "owner_type": "individual",
+        "first_name": "John",
+        "last_name": "Doe",
+        "business_name": null,
+        "ownership_pct": "60.00",
+        "is_control_person": true,
+        "title": "Director",
+        "dob": "1990-01-01",
+        "tax_id_last4": "3456",
+        "email": "john.doe@example.com",
+        "verification_status": "pending",
+        "rejection_reason": null,
+        "id_documents": [
+          {
+            "document_id": "9c3e4f50-6172-4839-a4b5-c6d7e8f90a1b",
+            "type": "identity_document",
+            "side": null,
+            "id_type": "passport",
+            "file_name": "passport.jpg"
+          }
+        ],
+        "identity_verification": null
+      }
+    ]
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "This KYB has been rejected."
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+### Who to send
+
+- **Owners:** everyone who owns 25% or more of the business. You can send up to 25 owners.
+- **Control person:** the one person who manages the business. Set `is_control_person` to `true` and send a `title`. This can be an owner, or someone who owns 0%. Send at most one.
+- **No control person yet:** you need one only for a business virtual bank account. Without one, we can approve the KYB only after the user's KYC is approved.
+- **No one owns 25%:** set `has_beneficial_owners` to `false`. Send the control person alone, or no one yet.
+
+### Details
+
+- **Each person:** send `first_name`, `last_name`, `email`, `dob`, `citizenship_country`, `address`, `tax_id`, `ownership_pct` and `id_document`.
+- **A business that is an owner:** set `owner_type` to `business`. Send `business_name`, `address` and `tax_id`.
+- **The user is an owner:** set `from_kyc` to `true` on that one person. We copy their name, date of birth, address, citizenship, tax ID and government ID from their approved KYC. Send any detail the KYC doesn't have.
+- **One source:** for each person, send only one of `from_kyc`, `kyc` and `inquiry_id`.
+- **An owner already on file:** send their `id`, and leave out `tax_id`.
+- **Government ID:** an ID card or driver's license needs the front and the back. A passport needs only the front.
+- **US address:** send the `state`.
+- **Ownership:** all the percentages together can't be more than 100. Only the control person can have 0.
+- **No repeats:** two owners can't have the same name or tax ID.
+
+</div>
+
+<div className="after-fields">
+
+## Review
+
+- An owner you send again without changes keeps their decision.
+- If you change an owner or send a new ID file, we review that owner again.
+- If an owner needs review, an approved KYB goes back to `in_review`. You get a `user_kyb.reopened` webhook. This doesn't apply if your platform makes its own KYB decisions.
+
+## Errors
+
+These errors have no `code`. The reason is in `data.detail`.
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | The KYB doesn't exist, or belongs to another user | Check the `kyb_id`. |
+| 404 | User not found | Check the `user_id`. |
+| 409 | The KYB was rejected | Send a new one with [Submit a User's KYC and KYB](/api-reference/verification/submit-user-kyc-kyb). |
+| 409 | You sent no one, but owners are on file or we asked for them | Send the owners. |
+| 422 | `from_kyc` is used, but the KYC is not approved | Send the owner's details, or wait for the approval. |
+| 422 | Another field is missing or wrong | Correct the field named in the message. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

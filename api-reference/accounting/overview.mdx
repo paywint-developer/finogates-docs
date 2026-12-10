@@ -1,19 +1,55 @@
 ---
-title: 'Accounting and Integrations Overview'
-description: "Describes how the platform connects a user's accounting system, imports the user's bills and vendors, and pays the bills."
+title: 'Accounting Overview'
+description: "Connect a user's accounting system, import their bills, and pay them."
 ---
 
-Users connect accounting apps, e.g. QuickBooks Online. After a user connects, Finogates imports the user's bills and the vendors behind them. When the platform pays a bill, the API records the payment in the user's accounting system.
+Your users can connect an accounting app, such as QuickBooks Online. We then import their bills and the vendors behind them. When you pay a bill through the API, we record the payment in the user's accounting system.
+
+Your platform needs the accounting product to use the accounting endpoints.
 
 ## Flow
 
-1. **Find the app.** [List Integration Apps](/api-reference/integrations/list-integration-apps) returns the apps users can connect. Apps with `integration_ready: true` can be connected now. Pass `user_id` to get that user's `status` for each app.
-2. **Request an app that is not built yet.** [Request an App](/api-reference/integrations/create-feature-request) requests it on the user's behalf. The user's `status` changes to `requested`, then to `active` once the app is built. A webhook delivers an `integration_app.status_changed` event at each step.
-3. **Connect.** [Create an Accounting Connect Link](/api-reference/accounting/create-connect-session) returns a single-use URL valid for about 10 minutes. Open it in a popup or a full-page redirect; it cannot load in an iframe. On completion, the user is redirected to the platform's `accounting_return` redirect URL with `connection_id` and `status` appended. Register that URL first with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url).
-4. **Import.** The connection imports the company's bills, vendors and accounts. [Sync an Accounting Connection](/api-reference/accounting/sync-connection) imports again in the background; wait for the `accounting.connection.sync_completed` event.
-5. **Prepare to pay.** [Set the Default Account for Recorded Payments](/api-reference/accounting/set-default-account) sets the account that payments are recorded against. A bill cannot be paid until an account is chosen, as the default or as `account_id` on the payment. [Create a Payee From a Vendor](/api-reference/accounting/create-vendor-payee) creates the vendor's payee and starts sanctions screening; [Add a Bank Account to a Payee](/api-reference/payees/create-destination) adds the payee bank account.
-6. **Pay.** [Pay a Bill](/api-reference/accounting/pay-bill) creates a standard payout to the vendor's payee. Send the payee bank account's ID as `payee_destination_id`. Once the money moves, the API records the payment in the user's accounting system exactly once. The connection must be `active`.
+<Steps>
+  <Step title="Find the app">
+    [List Integration Apps](/api-reference/integrations/list-integration-apps) returns the apps your users can connect. A user can connect an app now if `integration_ready` is `true`. Send `user_id` to get that user's `status` for each app.
+  </Step>
+  <Step title="Connect">
+    First set your `accounting_return` URL with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url). Then [create a connect link](/api-reference/accounting/create-connect-session) and send the user to it.
+
+    The link works once, for about 10 minutes. Open it in a popup or on the full page. It does not load in an iframe. When the user finishes, we send them to your `accounting_return` URL with `connection_id` and `status` added.
+  </Step>
+  <Step title="Import">
+    We import the company's bills, vendors and accounts. To import them again, call [Sync an Accounting Connection](/api-reference/accounting/sync-connection). It runs in the background, so wait for the `accounting.connection.sync_completed` event.
+  </Step>
+  <Step title="Prepare to pay">
+    Do these three things before you pay a bill:
+
+    - Choose the account that payments are recorded against. [Set a default account](/api-reference/accounting/set-default-account), or send `account_id` with each payment.
+    - Create the vendor's payee with [Create a Payee From a Vendor](/api-reference/accounting/create-vendor-payee). This also starts a sanctions check.
+    - [Add a bank account](/api-reference/payees/create-destination) to the payee.
+  </Step>
+  <Step title="Pay">
+    [Pay a Bill](/api-reference/accounting/pay-bill) sends the money to the vendor's payee. Send the ID of the payee's bank account as `payee_destination_id`. The connection must be `active`. When the money moves, we record the payment in the user's accounting system, only once.
+  </Step>
+</Steps>
+
+<Note>
+  We import bills from QuickBooks connections only. A Xero connection does not import bills yet.
+</Note>
 
 ## Custom OAuth app
 
-By default, connections use the Finogates OAuth app. To show the platform's brand on the consent screen or use the platform's own quota, register an app with [Use a Custom OAuth App](/api-reference/accounting/set-oauth-app). The app must allow the `oauth_redirect_uri` returned by [Get the OAuth App](/api-reference/accounting/get-oauth-app).
+Users sign in to their accounting system through the Finogates OAuth app. To show your own brand on the sign-in screen, or to use your own quota, [use your own app](/api-reference/accounting/set-oauth-app).
+
+Your app must allow the `oauth_redirect_uri` from [Get the OAuth App](/api-reference/accounting/get-oauth-app).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Find an app" icon="plug" href="/api-reference/integrations/list-integration-apps">
+    See the apps your users can connect.
+  </Card>
+  <Card title="Connect a user" icon="link" href="/api-reference/accounting/create-connect-session">
+    Create a link where a user connects.
+  </Card>
+</Columns>

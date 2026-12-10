@@ -1,0 +1,100 @@
+---
+title: 'Paying a Bank Abroad'
+description: "Send money from a wallet to a payee's bank account in another country."
+---
+
+A payout abroad is a normal payment. It uses the same two calls as every other payment. See [Payments Overview](/api-reference/payments/overview).
+
+Send `source_type` `wallet` and `destination_type` `bank`. Add a `destination_country` other than `US`, and its `destination_currency`. We answer, store and report the payment as `bank_international`. Its `payment_type` is always `send`.
+
+## Before you start
+
+International payouts must be turned on for your platform. Until then, the quote and the create call answer `403`. The lookups on this page need this access too.
+
+Each destination country must also be turned on for your platform.
+
+## Set up the payee
+
+<Steps>
+  <Step title="Create the payee">
+    Call [Create a Payee](/api-reference/payees/create-payee). The payee must belong to the same user as the wallet. If not, we refuse the payment with `not_owned_by_user`.
+  </Step>
+  <Step title="Add the foreign bank account">
+    Call [Add a Bank Account to a Payee](/api-reference/payees/create-destination) with the fields below. It returns an `id`. Send that `id` as `payee_destination_id` on the payment.
+  </Step>
+  <Step title="Add the payee's address">
+    Call [Add an Address to a Payee](/api-reference/payees/create-payee-address). A payout abroad needs the payee's address in the destination country. If the quote can't pick one, send `payee_address_id`.
+  </Step>
+</Steps>
+
+| Field | Notes |
+| --- | --- |
+| `bank_account_number` | Required. Digits only. |
+| `bank_country` | Required. The bank's two-letter country code, such as `MX`. |
+| `iban` | `SA` and `AE` only. Send the IBAN in place of `bank_account_number`. |
+| `currency` | The currency the account receives, such as `MXN`. Defaults to `USD`. |
+| `bank_branch` | Optional. The bank's routing code in the country's format: IFSC in India, CLABE in Mexico, SWIFT/BIC elsewhere. Some countries need only the account number. |
+| `payout_branch_id` | Optional. A branch ID from [List Branches](/api-reference/international/branches). If you leave it out, we find it from the country and currency when we make the payout. |
+| `account_type` | Optional. A country account-type code: `AHO`, `CTE` or `NON`. |
+| `account_holder_name`, `bank_name`, `bank_document`, `purpose_of_payment`, `recipient_type` | Needed where the destination country asks for them. `recipient_type` is `individual` or `business`. |
+
+When you send `payee_destination_id` on the quote, it lists anything still missing under `requirements`.
+
+## Lookups
+
+- [List International Reference Data](/api-reference/international/list-reference-data): countries, states, cities, currencies, document types, account types and business types.
+- [List Payers](/api-reference/international/payers): the banks and networks that pay out in a country or currency.
+- [Get Payer Rules](/api-reference/international/payer-rules): a payer's rules, such as amount limits.
+- [List Branches](/api-reference/international/branches): branch IDs for `payout_branch_id`.
+
+## Exchange rates
+
+[Get Exchange Rates](/api-reference/international/rates) shows the current rates. Use it to show the user an estimate.
+
+<Note>
+  The quote fixes the amount that leaves the wallet and the Finogates fee. It does not fix the exchange rate. The amount the payee receives comes from the live rate.
+</Note>
+
+## Example
+
+```json POST /v2/platform/payments/request-payload
+{
+  "source_type": "wallet",
+  "destination_type": "bank",
+  "destination_country": "MX",
+  "destination_currency": "MXN",
+  "amount": "250.00",
+  "currency": "USD",
+  "payee_destination_id": "22222222-2222-2222-2222-222222222222",
+  "idempotency_key": "5b2e8c1d-7f4a-4e9b-a3c6-1d0f9e8b7a65"
+}
+```
+
+The answer has a `reference` and the `fields` to send. Send both to [Create a Payment from a Request](/api-reference/payments/create-payment-from-request).
+
+We hold a payout abroad for review (`pending_review`) before we send it, unless automatic approval is set up for your platform.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | International payouts are not turned on | Contact support to turn them on. |
+| 422 | `destination_currency_required` | Add `destination_currency`. The country is not `US`. |
+| 422 | `destination_country_required` | Add `destination_country`. The currency is not `USD`. |
+| 422 | `payment_not_available`, reason `destination_currency_not_supported` | Use a currency from `supported_currencies`. The country does not pay out in the one you sent, or a `US` bank was asked for one other than `USD`. |
+| 422 | `payment_not_available`, reason `country_not_enabled` | Contact support to turn the country on. |
+| 422 | `payment_not_available`, reason `amount_outside_country_limit` | Change the amount to fit the country's limits. |
+| 422 | `payment_not_available`, reason `sender_name_incomplete` | Add a separate first and last name to your sender details. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Add a payee" icon="user-plus" href="/api-reference/payees/create-payee">
+    Save the person or business you pay.
+  </Card>
+  <Card title="Get a quote" icon="file-invoice-dollar" href="/api-reference/payments/request-payment-payload">
+    Fix the amount and the fee.
+  </Card>
+</Columns>

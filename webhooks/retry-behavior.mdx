@@ -1,30 +1,51 @@
 ---
 title: "Retry Behavior"
-description: "Finogates attempts each delivery up to 7 times, then marks it failed."
+description: "See when we send an event again, and when we stop."
 icon: "rotate"
 boost: 0.3
 ---
 
-A delivery succeeds when the endpoint responds with a `2xx` status within **10 seconds**. Any other status, a timeout or a connection error is retried. Redirects are not followed, so a `3xx` response counts as a failure.
+Your endpoint must answer with a `2xx` status within **10 seconds**. If it doesn't, we send the event again.
+
+These all count as failures:
+
+- Any other status. We don't follow redirects, so a `3xx` status is a failure too.
+- A timeout.
+- A connection error.
 
 ## Schedule
 
-Each delivery is attempted up to **7 times**:
+We try up to **7 times**:
 
-| Attempt | Sent after the previous attempt |
-|---------|---------------------------------|
-| 1       | Immediately                     |
-| 2       | ~3 seconds                      |
-| 3       | ~1 minute                       |
-| 4       | ~12 minutes                     |
-| 5       | ~1 hour                         |
-| 6       | ~4 hours                        |
-| 7       | ~13 hours                       |
+| Attempt | Wait after the attempt before |
+| --- | --- |
+| 1 | None |
+| 2 | About 3 seconds |
+| 3 | About 1 minute |
+| 4 | About 12 minutes |
+| 5 | About 1 hour |
+| 6 | About 4 hours |
+| 7 | About 13 hours |
 
-Each delay adds random jitter of up to 5%, at most 30 seconds. After the 7th failed attempt, the delivery is marked failed and not retried. A delivery whose webhook is inactive at send time is marked failed without being sent. [Replay Failed Webhook Deliveries](/api-reference/webhooks/replay-failed-webhook-deliveries) gives a failed delivery one more attempt.
+We add a small random delay to each wait: up to 5%, and never more than 30 seconds.
 
-## Recommendations
+## After the last attempt
 
-- Respond with `2xx` on receipt; process the event afterwards.
-- Deduplicate on the event `id`; it is the same on every attempt.
-- Do not rely on delivery order; order by `created_at`.
+If attempt 7 fails, we mark the delivery as failed and stop. To try once more, call [Replay Failed Webhook Deliveries](/api-reference/webhooks/replay-failed-webhook-deliveries).
+
+## Best practices
+
+- **Answer first.** Send a `2xx` status when you get the event, then process it.
+- **Skip duplicates.** The event `id` is the same on every attempt.
+- **Don't trust the order.** Events can arrive in any order, so sort them by `created_at`.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Payment Events" icon="money-bill-transfer" href="/webhooks/events/payment">
+    See the events a payment sends.
+  </Card>
+  <Card title="Event Types" icon="list" href="/webhooks/event-types">
+    Find the events you need.
+  </Card>
+</Columns>

@@ -1,20 +1,22 @@
 ---
 title: "KYB Events"
-description: "Lists the user_kyb events sent as a business user's KYB record changes status, and their data fields."
+description: "Follow a business check (KYB) and the checks on its owners."
 icon: "building"
 ---
 
+We send these events when a business user's KYB changes.
+
 ## Events
 
-| Event               | Sent when                                       | Additional fields                                                  |
-|---------------------|-------------------------------------------------|--------------------------------------------------------------------|
-| `user_kyb.applied`  | The business user submitted KYB.                | `status`                                                           |
-| `user_kyb.approved` | KYB is approved.                                | None                                                               |
-| `user_kyb.rejected` | KYB is rejected.                                | `reject_reason`                                                    |
-| `user_kyb.reopened` | KYB is reopened for the user to redo.           | `reopen_reason`, `previous_status`, `reopen_count`, `cascaded_from` |
-| `user_kyb.deleted`  | The KYB record is deleted.                      | `delete_reason`, `cascaded_from`                                   |
+| Event | When we send it | Extra fields |
+| --- | --- | --- |
+| `user_kyb.applied` | The business sent its KYB. | `status` |
+| `user_kyb.approved` | The KYB is approved. | None |
+| `user_kyb.rejected` | The KYB is rejected. | `reject_reason` |
+| `user_kyb.reopened` | We opened a finished KYB to review it again. | `reopen_reason`, `previous_status`, `reopen_count`, `cascaded_from` |
+| `user_kyb.deleted` | The KYB record was deleted. | `delete_reason`, `cascaded_from` |
 
-{/* TODO(docs): document `user_kyb.beneficial_owners_requested` and `user_kyb.beneficial_owner_verified` (listed in Event Types but not here), and the API's `user_kyb.beneficial_owner_deleted` and `user_kyb.ubo_verification_*` event types, or confirm they are never sent. */}
+There are two more groups: [Update events](#update-events) and [Beneficial owner events](#beneficial-owner-events).
 
 ## Example
 
@@ -31,28 +33,30 @@ icon: "building"
 }
 ```
 
-## Data Fields
+## Data fields
 
 <ResponseField name="kyb_record_id" type="string">
-  KYB record ID.
+  The ID of the KYB record.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  ID of the business user being verified.
+  The ID of the business user.
 </ResponseField>
 
-<ResponseField name="cascaded_from" type="string">
-  Event type of the KYC change that caused this event, e.g. `user_kyc.reopened` or `user_kyc.deleted`; `null` or omitted otherwise.
+<ResponseField name="cascaded_from" type="string or null">
+  The KYC event that caused this one, such as `user_kyc.reopened` or `user_kyc.deleted`. In other cases it is `null` or left out.
 </ResponseField>
 
 ## Update events
 
-A change sent to an **approved** KYB record with [Update User KYB Record](/api-reference/verification/update-user-kyb-record) waits for review by Finogates; the record stays approved meanwhile. One event is sent once every item is decided.
+You can change an **approved** KYB record with [Update a User's KYB Record](/api-reference/verification/update-user-kyb-record). We save the change right away, the KYB goes back to review, and you get `user_kyb.reopened`.
 
-| Event | Sent when |
+It works differently if your platform makes its own KYB decisions. Then the change waits for our review, and the KYB stays approved. When we have decided on every item, we send one of these events.
+
+| Event | When we send it |
 | --- | --- |
-| `user_kyb.update_approved` | At least one item was approved and applied to the KYB record. |
-| `user_kyb.update_rejected` | Every item was rejected; nothing changed. |
+| `user_kyb.update_approved` | We approved at least one item and added it to the KYB record. |
+| `user_kyb.update_rejected` | We rejected every item. Nothing changed. |
 
 ```json
 {
@@ -74,13 +78,114 @@ A change sent to an **approved** KYB record with [Update User KYB Record](/api-r
 ```
 
 <ResponseField name="update_id" type="string">
-  Update ID; matches the `pending_update.id` returned when the update was submitted.
+  The ID of the update. It matches the `pending_update.id` you got when you sent the update.
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `approved` (at least one item approved) or `rejected`.
+  `approved` if we approved at least one item. `rejected` if we approved none.
 </ResponseField>
 
-<ResponseField name="items" type="array">
-  Per-item decisions: `status` (`approved` or `rejected`), `reason` on rejected items, and `kind` (`field`, `document` or `classification`).
+<ResponseField name="items" type="array of objects">
+  Our decision on each item.
+
+  <Expandable title="properties">
+    <ResponseField name="status" type="string">
+      `approved` or `rejected`.
+    </ResponseField>
+
+    <ResponseField name="reason" type="string">
+      Why we rejected the item. Only on rejected items.
+    </ResponseField>
+
+    <ResponseField name="kind" type="string">
+      `field`, `document` or `classification`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Beneficial owner events
+
+A beneficial owner (UBO) is a person who owns part of the business. To send the owners, use [Replace a KYB Record's Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners). To read them, use [List a KYB Record's Beneficial Owners](/api-reference/verification/list-kyb-beneficial-owners).
+
+| Event | When we send it | Extra fields |
+| --- | --- | --- |
+| `user_kyb.beneficial_owners_requested` | We need the owners of the business. Send them with Replace a KYB Record's Beneficial Owners. | `status` (`needed`), `note`, `threshold_pct` |
+| `user_kyb.beneficial_owner_verified` | We approved or rejected one owner. | `beneficial_owner_id`, `status`, `reason` |
+| `user_kyb.beneficial_owner_deleted` | We deleted a rejected owner, who is no longer part of the KYB. | `beneficial_owner_id`, `status` (`deleted`), `beneficial_ownership_status` |
+| `user_kyb.ubo_verification_requested` | We ask one owner to verify their identity, or send a new link. | `beneficial_owner_id`, `verification_id`, `status`, `verification_url`, `expires_at`, `resent` |
+| `user_kyb.ubo_verification_submitted` | The owner finished the identity check. We now review it. | `beneficial_owner_id`, `verification_id`, `status` (`submitted`) |
+| `user_kyb.ubo_verification_expired` | The link expired before the owner used it. | `beneficial_owner_id`, `verification_id`, `status` (`expired`) |
+| `user_kyb.ubo_verification_cancelled` | The check was cancelled, or the KYB was deleted while the check was open. The link stops working. | `beneficial_owner_id`, `verification_id`, `status` (`cancelled`) |
+
+Good to know:
+
+- **Owners requested:** this event doesn't change the status of the KYB.
+- **Result of an identity check:** it arrives as `user_kyb.beneficial_owner_verified`.
+- **Rejected owner:** send the full list of owners again.
+- **Approved KYB:** if we ask for an identity check, you also get `user_kyb.reopened`. Its `trigger` is `ubo_verification_requested`.
+
+```json
+{
+  "id": "7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f",
+  "type": "user_kyb.ubo_verification_requested",
+  "event_type": "user_kyb.ubo_verification_requested",
+  "created_at": "2026-11-18T15:40:27.310482+00:00",
+  "data": {
+    "kyb_record_id": "8f9a0b1c-2d3e-4f5a-8b6c-7d8e9f0a1b2c",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "beneficial_owner_id": "1e2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+    "verification_id": "3a4b5c6d-7e8f-4a9b-8c0d-1e2f3a4b5c6d",
+    "status": "requested",
+    "verification_url": "https://example.com/verify/abc123",
+    "expires_at": "2026-11-25T15:40:27.296113+00:00",
+    "resent": false
+  }
+}
+```
+
+<ResponseField name="beneficial_owner_id" type="string">
+  The owner's ID, as in List a KYB Record's Beneficial Owners.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  The meaning depends on the event:
+
+  | Event | Meaning of `status` |
+  | --- | --- |
+  | `beneficial_owners_requested` | The status of the KYB's owners. Always `needed`. |
+  | `beneficial_owner_verified` | Our decision on the owner: `approved` or `rejected`. |
+  | `beneficial_owner_deleted` | Always `deleted`. |
+  | `ubo_verification_*` | The status of the identity check, such as `requested`, `in_progress`, `submitted`, `expired` or `cancelled`. |
+</ResponseField>
+
+<ResponseField name="note" type="string or null">
+  On `beneficial_owners_requested`: our note about what to send.
+</ResponseField>
+
+<ResponseField name="threshold_pct" type="integer">
+  On `beneficial_owners_requested`: send every owner who has at least this percentage of the business. It's `25`, or `10` for a higher-risk business. We can ask a higher-risk business again, even if you already sent owners.
+</ResponseField>
+
+<ResponseField name="reason" type="string or null">
+  On `beneficial_owner_verified`: why we rejected the owner. `null` if we approved them.
+</ResponseField>
+
+<ResponseField name="beneficial_ownership_status" type="string">
+  On `beneficial_owner_deleted`: the status of the KYB's owners now. It's `unanswered`, `skipped`, `needed` or `provided`. If no owner is left, it's `unanswered`.
+</ResponseField>
+
+<ResponseField name="verification_id" type="string">
+  On `ubo_verification_*`: the ID of the identity check. It stays the same if we send a new link.
+</ResponseField>
+
+<ResponseField name="verification_url" type="string">
+  On `ubo_verification_requested`: the link to give to the owner. A new link replaces the old one.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string">
+  On `ubo_verification_requested`: when the link expires, in UTC (ISO 8601).
+</ResponseField>
+
+<ResponseField name="resent" type="boolean">
+  On `ubo_verification_requested`: `true` if this is a new link for an earlier request.
 </ResponseField>

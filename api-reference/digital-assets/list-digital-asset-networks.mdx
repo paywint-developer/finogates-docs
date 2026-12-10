@@ -1,5 +1,137 @@
 ---
 title: 'List Digital Asset Networks'
-description: "Lists the coins and networks users can deposit and withdraw in the current mode, with minimums and deposit confirmations; empty until digital assets are enabled for the platform."
+description: "List the coins and networks your users can deposit and withdraw."
 openapi: 'GET /v2/platform/digital-asset-networks'
 ---
+
+A digital asset wallet holds one coin, such as USDC. The network matters only when coins arrive or leave. Each item in this list is one coin on one network.
+
+The list is empty until digital assets are turned on for your platform. It can be different in sandbox and production. All items come back at once, with no pages.
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v2/platform/digital-asset-networks \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/digital-asset-networks",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v2/platform/digital-asset-networks",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": [
+    {
+      "currency": "USDC",
+      "currency_logo_url": "https://api-sandbox.finogates.com/v1/embed/image-gallery/currency-usdc?v=1",
+      "network": "ethereum",
+      "network_name": "Ethereum",
+      "network_logo_url": "https://api-sandbox.finogates.com/v1/embed/image-gallery/network-ethereum?v=1",
+      "contract_address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "confirmations": 12,
+      "min_deposit": "10",
+      "min_withdrawal": "10",
+      "deposits_enabled": true,
+      "withdrawals_enabled": true,
+      "new_addresses_enabled": true
+    }
+  ],
+  "query_generated_time": 1712847600000,
+  "row_count": 1,
+  "limit": null,
+  "current_page": null,
+  "total_page_number": null,
+  "next_cursor": null
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+`data` is a list. Each item has these fields.
+
+<ResponseField name="currency" type="string">
+  The coin, such as `USDC`.
+</ResponseField>
+
+<ResponseField name="network" type="string">
+  The network: `bitcoin`, `ethereum`, `tron` or `solana`.
+</ResponseField>
+
+<ResponseField name="network_name" type="string">
+  The network's name to show your user.
+</ResponseField>
+
+<ResponseField name="deposits_enabled" type="boolean">
+  `true` if users can deposit this coin on this network.
+</ResponseField>
+
+<ResponseField name="withdrawals_enabled" type="boolean">
+  `true` if users can withdraw this coin on this network.
+</ResponseField>
+
+<ResponseField name="new_addresses_enabled" type="boolean">
+  `true` if you can open a new deposit address. When `false`, addresses you already have still work.
+</ResponseField>
+
+<ResponseField name="min_deposit" type="string">
+  The smallest deposit we credit. A smaller one is held for review.
+</ResponseField>
+
+<ResponseField name="min_withdrawal" type="string">
+  The smallest withdrawal. A smaller one is refused.
+</ResponseField>
+
+<ResponseField name="confirmations" type="integer">
+  How many network confirmations a deposit needs.
+</ResponseField>
+
+<ResponseField name="contract_address" type="string or null">
+  The coin's contract address on the network.
+</ResponseField>
+
+<ResponseField name="currency_logo_url" type="string or null">
+  A link to the coin's image.
+</ResponseField>
+
+<ResponseField name="network_logo_url" type="string or null">
+  A link to the network's image.
+</ResponseField>
+
+## Errors
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

@@ -1,13 +1,162 @@
 ---
 title: 'List Application Options'
-description: "Lists the codes an application can use for an account kind."
+description: "List the codes you can use in an application."
 openapi: 'GET /v1/platform/products/options'
 ---
 
-Returns the entity types, industries with their sub-industries, purposes of the account, sources of funds, currencies and document types.
+Some answers in an application must be one of our codes. This list gives every code, with a label you can show to your user. The lists depend on `account_kind`.
 
-Available to platforms with virtual bank accounts or card transfers. A business card account needs its KYB's `industry` and `sub_industry` from these lists.
+You can use it if your platform has virtual bank accounts or card transfers. For a business card account, take the KYB's `industry` and `sub_industry` from here.
 
-Each sub-industry carries a suggested four-digit `mcc` for the KYB's `business_data.mcc`; the API does not apply it.
+<RequestExample>
 
-{/* TODO(docs): confirm the status and code returned to a platform without virtual bank accounts or card transfers. */}
+```bash cURL
+curl "https://api-sandbox.finogates.com/v1/platform/products/options?product=virtual_bank_account&account_kind=business" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/products/options?product=virtual_bank_account&account_kind=business",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v1/platform/products/options",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    params={
+        "product": "virtual_bank_account",
+        "account_kind": "business",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "account_kind": "business",
+    "entity_types": [
+      {
+        "code": "corporation",
+        "label": "Corporation"
+      }
+    ],
+    "industries": [
+      {
+        "code": "business_services",
+        "label": "Business Services",
+        "sub_industries": [
+          {
+            "code": "accounting_services",
+            "label": "Accounting Services",
+            "mcc": "8931"
+          }
+        ]
+      }
+    ],
+    "purposes_of_account": [
+      {
+        "code": "vendor_supplier_payments",
+        "label": "Vendor / supplier payments"
+      }
+    ],
+    "sources_of_funds": [
+      {
+        "code": "revenue_from_business_operations",
+        "label": "Revenue from business operations"
+      }
+    ],
+    "currencies": [
+      "USD"
+    ],
+    "document_types": [
+      {
+        "code": "business_registration",
+        "label": "Business registration certificate"
+      }
+    ]
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`. In each list of objects, send the `code` and show the `label`.
+
+<ResponseField name="account_kind" type="string">
+  The account kind you asked for.
+</ResponseField>
+
+<ResponseField name="entity_types" type="array of objects">
+  The legal types a business can be. Empty for an individual.
+</ResponseField>
+
+<ResponseField name="industries" type="array of objects">
+  The industries, each with its sub-industries.
+
+  <Expandable title="properties">
+    <ResponseField name="code" type="string">
+      The code to send as `industry`.
+    </ResponseField>
+
+    <ResponseField name="label" type="string">
+      The name to show.
+    </ResponseField>
+
+    <ResponseField name="sub_industries" type="array of objects">
+      Each has a `code`, a `label` and a suggested four-digit `mcc`. Send the `mcc` yourself, as `business_data.mcc` on the KYB.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="purposes_of_account" type="array of objects">
+  The codes for `purpose_of_account`.
+</ResponseField>
+
+<ResponseField name="sources_of_funds" type="array of objects">
+  The codes for `source_of_funds`.
+</ResponseField>
+
+<ResponseField name="currencies" type="array of strings">
+  The currencies an account can hold.
+</ResponseField>
+
+<ResponseField name="document_types" type="array of objects">
+  The types of document you can send.
+</ResponseField>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | Virtual bank accounts and card transfers are not turned on | Contact Finogates support. |
+| 422 | A query value is wrong | Send `product` as `virtual_bank_account`, and one of the three account kinds. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

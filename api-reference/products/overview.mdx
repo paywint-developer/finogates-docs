@@ -1,135 +1,171 @@
 ---
-title: 'Products Overview'
-description: "Describes the two-call flow that applies for a product, e.g. a virtual bank account."
+title: 'Virtual Bank Accounts Overview'
+description: "Open a virtual bank account for your user in two calls."
 ---
 
-Like a payment, an application takes two calls. The first returns what the application still needs, leaving out what Finogates already holds; the second sends only what is missing.
+A virtual bank account is an account in your user's name. People can pay into it by ACH or wire in the US, or by SWIFT from abroad.
 
-Available product: the virtual bank account (`virtual_bank_account`), an account in the user's name with US ACH and wire details and an international SWIFT route.
+You apply for one in two calls. The first tells you what the application still needs, and leaves out what we already have. The second sends what's missing.
 
 ## Flow
 
 <Steps>
-  <Step title="Request what the application needs">
+  <Step title="Ask what the application needs">
     Call [Request an Application Payload](/api-reference/products/request-application-payload) with:
 
-    - `product`
+    - `product`: `virtual_bank_account`
     - `account_kind`: `business`, `sole_proprietor` or `individual`
-    - `user_id`
-    - For a business or a sole proprietor, `kyb_id`: the KYB the account is for. An individual sends none.
+    - `user_id`: the user the account is for
+    - `kyb_id`: the KYB the account is for. Leave it out for an individual.
 
     The KYB's entity type must match `account_kind`.
 
-    The response lists only what still needs something: every field, document and beneficial owner the application needs that is not on file yet. Each item has:
+    You get a `reference` that lasts 24 hours, and a list of the fields, documents and beneficial owners we still need. Each item has a `status` and a `send_via`, which says where to send it.
 
-    - `required`
-    - `status`: `missing`, `invalid`, `needs_classification`, `pending_review`, `needs_verification` or `optional`
-    - `type`
-    - `send_via`: where to send it
-
-    It also returns a `reference`, valid for 24 hours. A value on file that is not one of the options comes back `invalid`.
+    For codes such as `purpose_of_account`, use [List Application Options](/api-reference/products/list-application-options). A value we hold that isn't one of the codes shows as `invalid`.
   </Step>
   <Step title="Send each item where send_via says">
-    - `kyb_update`: the KYB's data and files, with [Update User KYB Record](/api-reference/verification/update-user-kyb-record). Documents go in `business_data.typed_documents`: a new file, or a type for a file Finogates holds (`document_id`, e.g. a `needs_classification` candidate).
-    - `kyc_update`: the person's address, phone and own files (an individual's documents, a sole proprietor's ID), with [Update User KYC Record](/api-reference/verification/update-user-kyc-record). An individual's government ID also counts as their proof of address; a separate proof of address is needed only when no ID is on file.
-    - `beneficial_owners`: the KYB's beneficial owners, with [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
-    - `create_application`: the application's own answers, in the second call.
-    - `identity_check`, `verification` or `user`: see [Request an Application Payload](/api-reference/products/request-application-payload).
+    - **`kyb_update`:** send the business's data and files with [Update a User's KYB Record](/api-reference/verification/update-user-kyb-record). Files go in `business_data.typed_documents`. Send a new file, or the `document_id` of one we already have.
+    - **`kyc_update`:** send the person's address, phone and own files with [Update a User's KYC Record](/api-reference/verification/update-user-kyc-record).
+    - **`beneficial_owners`:** send them with [Replace a KYB Record's Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
+    - **`create_application`:** keep these for the second call.
+    - **`identity_check`, `verification` or `user`:** see [Request an Application Payload](/api-reference/products/request-application-payload).
 
-    A change to an **approved** KYB or KYC waits for Finogates review (`pending_update`): the record stays approved, and the field shows `pending_review`. `user_kyb.update_approved` / `user_kyc.update_approved` signal when the change takes effect. A KYB still in review takes the change immediately.
+    An individual's government ID also counts as proof of address. You need a separate proof of address only if we have no ID.
 
-    Option codes (e.g. for `purpose_of_account` and `source_of_funds`) come from [List Application Options](/api-reference/products/list-application-options).
+    When you change an approved KYB or KYC, we save the change at once. The record goes back to `in_review`, and we send `user_kyb.reopened` or `user_kyc.reopened`.
+
+    It works differently if your platform makes its own KYC and KYB decisions. The change waits for review as `pending_update`, and the record stays approved. We send `user_kyb.update_approved` or `user_kyc.update_approved` when the change takes effect.
   </Step>
-  <Step title="Request again, then create the application">
-    Call Request an Application Payload again. `ready: true` means only the application's own answers are left (`send_via: create_application`).
+  <Step title="Ask again, then create the application">
+    Call Request an Application Payload again. When only `create_application` items are left, `ready` is `true`.
 
-    Send them with [Create an Application](/api-reference/products/create-application): `application`, `business.annual_revenue` and `person`. They are stored on the user and the KYB, and reused by the next application. KYB data and documents sent here are refused (`use_kyb_update` / `use_kyc_update`).
+    Send those answers with [Create an Application](/api-reference/products/create-application). They go in `application`, `business.annual_revenue` and `person`. We keep them for the user's next application.
 
-    The application is filed, and the virtual bank account is created as `initiated`.
+    The account now exists, with status `initiated`.
   </Step>
-  <Step title="Track it to approval">
-    Account statuses:
+  <Step title="Wait until the account is open">
+    We send a webhook at each change. When the status is `approved`, read the numbers with [Get a Virtual Bank Account](/api-reference/bank-accounts/get-virtual-bank-account):
 
-    - `initiated`: application received; Finogates is reviewing it.
-    - `applied`: Finogates checked the application. Not always used.
-    - `verification_in_review`: Finogates approved the application; the bank is reviewing it. No action needed.
-    - `information_required`: the bank needs more (see below). The account then returns to `verification_in_review`.
-    - `approved`: account open, with its numbers.
-    - `rejected`: application declined (`failure_reason`).
-
-    Some accounts are completed by the user on a hosted page instead, with their own statuses; see the hosted verification section of [Apply for Virtual Bank Account](/api-reference/bank-accounts/apply-for-virtual-bank-account#hosted-verification).
-
-    Read the numbers with [Get Virtual Bank Account](/api-reference/bank-accounts/get-virtual-bank-account):
-
-    - `routing_number` and `account_number` for ACH.
-    - `deposit_routes[]` for every route, each with a display `label` (`ACH (domestic)`, `Wire (domestic)`, `SWIFT (international)`), its bank name and address, beneficiary and BIC.
+    - **For ACH:** `routing_number` and `account_number`.
+    - **For every route:** `deposit_routes`. Each has a `label` to show, such as `Wire (domestic)`, with the bank's name and address, the beneficiary and the BIC.
   </Step>
 </Steps>
 
-{/* TODO(docs): step 2 says a change to an approved KYB or KYC always waits for review. The specs of the KYB and KYC record PATCH endpoints say it is written at once and reopens the record (`user_kyb.reopened` / `user_kyc.reopened`), and waits for review only when the platform's own verification decides. Confirm which applies. */}
+A user can have one account per currency for each KYB, or one per currency for an individual. Your platform can have a different limit.
 
-One account per currency per KYB (and per currency for an individual), unless the platform's limit says otherwise.
+## Account statuses
+
+| Status | Meaning |
+| --- | --- |
+| `initiated` | We have the application and are reviewing it. |
+| `applied` | We checked the application. Some applications skip this status. |
+| `verification_in_review` | We approved the application, and the bank is reviewing it. You don't need to do anything. |
+| `information_required` | The bank needs more. See [Information requests](#information-requests). |
+| `approved` | The account is open and has its numbers. |
+| `rejected` | The application was declined. `failure_reason` says why. |
+
+`awaiting_verification`, `verification_failed` and `awaiting_agreement` happen only with [hosted verification](#hosted-verification).
+
+## Hosted verification
+
+Some users finish their account on a hosted page. To find out if yours do, call [Check Hosted Verification](/api-reference/bank-accounts/list-virtual-bank-account-options). If `hosted_verification` is `true`, do this first:
+
+- **Set a return URL.** This is where the user lands after the page. Register a `virtual_account` URL with [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url), or send `application.return_url`. It must be on the same site as your registered URL.
+- **Check the KYB.** We take the industry from its `industry` and `sub_industry`. You don't send it again.
+
+After we approve the application, the account goes through these statuses:
+
+| Status | What to do |
+| --- | --- |
+| `awaiting_verification` | Send the user to `onboarding.action.url` to fill in the page. |
+| `verification_in_review` | Wait. We're checking the user's answers. |
+| `verification_failed` | Call [Get a New Verification Link](/api-reference/bank-accounts/get-virtual-bank-account-verification-link), so the user can try again. |
+| `awaiting_agreement` | Send the user to `onboarding.action.url` to accept the bank's agreement. |
+| `approved` | Use the account. Its numbers are ready. |
+
+When `onboarding.stage` is `ready_to_activate`, call [Activate a Virtual Bank Account](/api-reference/bank-accounts/activate-virtual-bank-account). The account then moves to `awaiting_agreement`.
 
 ## Self-verifying platforms
 
-A platform set up to verify its own users supplies the KYC and KYB decisions; Finogates does not run its own checks. Create the user, then file their KYC and KYB with [Submit a User's KYC and KYB](/api-reference/verification/submit-user-kyc-kyb) before the first call.
+Some platforms verify their own users. You supply the KYC and KYB decisions, and we don't run our own checks. Finogates support sets this up with you.
 
-Until then, the first call shows `kyc.approved` / `kyb.approved` as `needs_verification`, with a `reason` that names that endpoint.
+Create the user, then use [Submit a User's KYC and KYB](/api-reference/verification/submit-user-kyc-kyb) before the first call. Until then, `kyc.approved` and `kyb.approved` show as `needs_verification`. The `reason` names the endpoint to use. How the decision reaches us depends on your setup.
 
-The decision then arrives as the platform's setup says: the platform sends it with [Report a Verification Verdict](/api-reference/users/report-verification-verdict), or the API queries the platform's status endpoint.
+When you change an approved KYC or KYB, the record stays approved. The change waits for our review, and its field shows as `pending_review`.
 
 ### Users created from applications
 
-A platform can also be set up to create users from applications. `user_id` can then be left out of the first call, and the second call carries:
+We can also set up your platform to create users from applications. You then leave `user_id` out of the first call. The second call has:
 
-- the user (`user`)
-- their KYC (`kyc`, or a verification `inquiry_id`)
-- for a business, their KYB (`kyb`)
+- `user`: the user
+- `kyc`: their KYC, or a verification `inquiry_id`
+- `kyb`: their KYB, for a business
 
-The API creates the user, files and decides their verifications the same way, then files the application.
+We create the user, file and decide their verification, then file the application.
 
-- Nothing is kept if any part fails.
-- A rejected decision refuses the call (`verification_rejected`).
-- Every image and document link must be a public `https` URL to a distinct file.
+- If any part fails, we keep nothing.
+- If the user is rejected, the call fails with `verification_rejected`.
+- Every image and document link must be a different public `https` URL.
 
 ## Information requests
 
-The account moves to `information_required`. The `virtual_bank_account.information_required` event carries the `application_id` and a `missing[]` list; see [Virtual Bank Account Events](/webhooks/events/virtual-bank-account). To answer:
+Sometimes the bank needs more. The account moves to `information_required`, and you get a webhook with the `application_id` and a `missing` list.
 
-1. Call Request an Application Payload again with the `application_id`; `account_kind` can be left out. Every item the bank asked for comes back required, with its `send_via`.
-2. Send each item where `send_via` says (the KYB or KYC update, the beneficial owners), then send the application's own answers with [Create an Application](/api-reference/products/create-application).
+<Steps>
+  <Step title="Ask what's needed">
+    Call [Request an Application Payload](/api-reference/products/request-application-payload) with the `user_id` and `application_id`. You can leave out `account_kind`. Everything the bank asked for comes back as required, with its `send_via`.
+  </Step>
+  <Step title="Send it">
+    Send each item where `send_via` says. Then call [Create an Application](/api-reference/products/create-application) with the application's own answers.
+  </Step>
+</Steps>
 
-The same application returns to review; no second account is opened.
+The same application goes back to `verification_in_review`. You don't get a second account.
 
 ## Webhooks
 
 | Event | When |
 | --- | --- |
-| `virtual_bank_account.created` | Application filed. |
-| `virtual_bank_account.verification_in_review` | Finogates approved the application; the bank is reviewing it. |
-| `virtual_bank_account.information_required` | The bank needs further information. |
-| `virtual_bank_account.approved` | Account open. Carries the ACH routing and account numbers. |
-| `virtual_bank_account.rejected` | Application declined (`failure_reason`). |
+| `virtual_bank_account.created` | You filed the application. |
+| `virtual_bank_account.verification_in_review` | We approved it, and the bank is reviewing it. |
+| `virtual_bank_account.information_required` | The bank needs more. |
+| `virtual_bank_account.approved` | The account is open. It carries the ACH routing and account numbers. |
+| `virtual_bank_account.rejected` | The application was declined. `failure_reason` says why. |
 | `virtual_bank_account.deposit_received` | Money arrived in the account. |
 
-See [Virtual Bank Account Events](/webhooks/events/virtual-bank-account).
+See [Virtual Bank Account Events](/webhooks/events/virtual-bank-account) for all of them.
 
 ## Errors
 
-| Status | `data.code` | Condition |
+| Status | Error | What to do |
 | --- | --- | --- |
-| 422 | `product_payload_incomplete` | An item is still missing; `missing[]` lists it. |
-| 422 | `product_field_not_allowed` | The application carries a section the first call did not ask for, or beneficial owners. |
-| 422 | `use_kyb_update` | The application carries KYB data or documents; send them with the KYB update. |
-| 422 | `use_kyc_update` | The application carries an individual's documents; send them with the KYC update. |
-| 422 | `account_kind_mismatch` | The KYB's entity type doesn't match `account_kind`. |
-| 422 | — | A `business` or `sole_proprietor` request has no `kyb_id` (validation error). |
-| 422 | `product_not_available` | The product or account kind isn't offered to the platform. |
-| 422 | `user_id_required` | `user_id` is omitted, but the platform is not set up to create users from applications. |
-| 422 | `verification_rejected` | The platform's verification rejected the user in the second call; nothing was filed. |
-| 409 | `product_request_expired` | The reference is over 24 hours old. Request a new one. |
-| 409 | `product_request_consumed` | The reference was already used. Request a new one. |
-| 409 | `product_request_stale` | The reference no longer matches what Finogates holds. Request a new one. |
-| 409 | `verified_data_conflict` | A value contradicts already verified data, e.g. a different tax ID. |
-| 409 | `limit_reached` | The user already holds the most accounts allowed in that currency for that KYB. |
-| 409 | `application_not_awaiting_information` | The application is not waiting for information. |
+| 422 | `product_payload_incomplete` | Send what `missing` lists. This can be a return URL for hosted verification. |
+| 422 | `product_field_not_allowed` | Leave out beneficial owners and any section the first call didn't ask for. |
+| 422 | `use_kyb_update` | Send the KYB data or documents with the KYB update. |
+| 422 | `use_kyc_update` | Send the individual's documents with the KYC update. |
+| 422 | `account_kind_mismatch` | Use the `account_kind` that matches the KYB's entity type. |
+| 422 | `kyb_id` is missing | Send it for a business or a sole proprietor. |
+| 422 | `product_not_available` | Contact Finogates support. Your platform can't open this kind of account. |
+| 422 | `user_id_required` | Send `user_id`. Your platform doesn't create users from applications. |
+| 422 | `verification_rejected` | Don't retry. Your platform's verification rejected the user, and we filed nothing. |
+| 422 | `invalid_return_url` | Use a URL on the same site as your registered `virtual_account` URL. |
+| 409 | `product_request_expired` | Request a new reference. This one is over 24 hours old. |
+| 409 | `product_request_consumed` | Request a new reference. This one was already used. |
+| 409 | `product_request_stale` | Request a new reference. What we hold has changed. |
+| 409 | `verified_data_conflict` | Correct the value, such as a tax ID. It doesn't match what was verified. |
+| 409 | `limit_reached` | Use an account the user already has. |
+| 409 | `application_not_awaiting_information` | Leave out `application_id`. The bank isn't waiting for information. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Start an application" icon="file-signature" href="/api-reference/products/request-application-payload">
+    Find out what you need to send.
+  </Card>
+  <Card title="Verify the user" icon="id-card" href="/api-reference/verification/submit-user-kyc-kyb">
+    File their KYC and KYB first.
+  </Card>
+</Columns>

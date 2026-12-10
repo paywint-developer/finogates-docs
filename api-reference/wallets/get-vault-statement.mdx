@@ -1,5 +1,288 @@
 ---
 title: 'Get a Vault Statement'
-description: "Returns one statement for every wallet in a vault, each line carrying its wallet ID, currency and the wallet's balance after it."
+description: "Get one statement for all the wallets in a vault."
 openapi: 'GET /v2/platform/vaults/{vault_id}/statement'
 ---
+
+Each line shows which wallet changed and that wallet's balance after the change. The newest lines come first. Closed wallets are included.
+
+For one wallet only, use [Get a Wallet Statement](/api-reference/wallets/get-wallet-statement).
+
+Send `from` and `to` to choose a period, in UTC. Results come in pages. See [Statements](/get-started/errors-and-pagination#statements).
+
+<RequestExample>
+
+```bash cURL
+curl "https://api-sandbox.finogates.com/v2/platform/vaults/c1d2e3f4-a5b6-7890-abcd-ef1234567890/statement?from=2025-06-12T00:00:00Z&to=2025-06-13T00:00:00Z&limit=50" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/vaults/c1d2e3f4-a5b6-7890-abcd-ef1234567890/statement?from=2025-06-12T00:00:00Z&to=2025-06-13T00:00:00Z&limit=50",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v2/platform/vaults/c1d2e3f4-a5b6-7890-abcd-ef1234567890/statement",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    params={
+        "from": "2025-06-12T00:00:00Z",
+        "to": "2025-06-13T00:00:00Z",
+        "limit": 50,
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "vault_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+    "from": "2025-06-12T00:00:00+00:00",
+    "to": "2025-06-13T00:00:00+00:00",
+    "balances": [
+      {
+        "wallet_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "currency": "USD",
+        "opening_balance": "1500.00",
+        "closing_balance": "1250.00"
+      }
+    ],
+    "items": [
+      {
+        "id": "9b0c1d2e-3f4a-4b5c-8d6e-7f8a9b0c1d2e",
+        "posted_at": "2025-06-12T09:30:00+00:00",
+        "wallet_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "currency": "USD",
+        "type": "send",
+        "amount": "-250.00",
+        "balance": "1250.00",
+        "payment_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+        "counterparty": {
+          "kind": "bank",
+          "name": "Example Bank (****6789)",
+          "owner_name": null,
+          "own": false,
+          "wallet_id": null,
+          "user_id": null,
+          "currency": null
+        },
+        "conversion": null
+      }
+    ],
+    "row_count": 1,
+    "limit": 50,
+    "offset": 0
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Vault not found.",
+    "code": "vault_not_found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="vault_id" type="string">
+  The vault's ID.
+</ResponseField>
+
+<ResponseField name="items" type="array of objects">
+  The statement lines on this page, newest first.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      The line's ID.
+    </ResponseField>
+
+    <ResponseField name="posted_at" type="string">
+      When the balance changed.
+    </ResponseField>
+
+    <ResponseField name="wallet_id" type="string">
+      The wallet the line is on.
+    </ResponseField>
+
+    <ResponseField name="currency" type="string">
+      The wallet's currency.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      What the line is. See [Line types](#line-types).
+    </ResponseField>
+
+    <ResponseField name="amount" type="string">
+      The change. It is negative when money leaves the wallet.
+    </ResponseField>
+
+    <ResponseField name="balance" type="string">
+      The wallet's balance after the change. It includes frozen money and money set aside for a payment.
+    </ResponseField>
+
+    <ResponseField name="payment_id" type="string or null">
+      The payment behind the line, if there is one.
+    </ResponseField>
+
+    <ResponseField name="counterparty" type="object or null">
+      The other side: another wallet, or a bank, card or address.
+
+      <Expandable title="properties">
+        <ResponseField name="kind" type="string">
+          `wallet`, `bank`, `card`, `payee` or `crypto_address`.
+        </ResponseField>
+
+        <ResponseField name="name" type="string">
+          The wallet's name, the masked bank or card, or the address.
+        </ResponseField>
+
+        <ResponseField name="owner_name" type="string or null">
+          The user or payee who owns it. For a `crypto_address`, the network.
+        </ResponseField>
+
+        <ResponseField name="own" type="boolean">
+          `true` if the other wallet belongs to the same user.
+        </ResponseField>
+
+        <ResponseField name="wallet_id" type="string or null">
+          The other wallet's ID.
+        </ResponseField>
+
+        <ResponseField name="user_id" type="string or null">
+          The other wallet's owner.
+        </ResponseField>
+
+        <ResponseField name="currency" type="string or null">
+          The other wallet's currency.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+
+    <ResponseField name="conversion" type="object or null">
+      The two sides of a currency conversion.
+
+      <Expandable title="properties">
+        <ResponseField name="source_currency" type="string">
+          The currency that left.
+        </ResponseField>
+
+        <ResponseField name="source_amount" type="string">
+          The amount that left.
+        </ResponseField>
+
+        <ResponseField name="destination_currency" type="string">
+          The currency that arrived.
+        </ResponseField>
+
+        <ResponseField name="destination_amount" type="string">
+          The amount that arrived.
+        </ResponseField>
+
+        <ResponseField name="rate" type="string">
+          The exchange rate.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="balances" type="array of objects">
+  The balance at the start and at the end, with one item for each wallet.
+
+  <Expandable title="properties">
+    <ResponseField name="wallet_id" type="string">
+      The wallet's ID.
+    </ResponseField>
+
+    <ResponseField name="currency" type="string">
+      The wallet's currency.
+    </ResponseField>
+
+    <ResponseField name="opening_balance" type="string">
+      The balance at `from`. Zero if you don't send `from`.
+    </ResponseField>
+
+    <ResponseField name="closing_balance" type="string">
+      The balance at `to`, or now if you don't send `to`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="from" type="string or null">
+  The start time you sent.
+</ResponseField>
+
+<ResponseField name="to" type="string or null">
+  The end time you sent.
+</ResponseField>
+
+<ResponseField name="row_count" type="integer">
+  How many lines match, on all pages.
+</ResponseField>
+
+<ResponseField name="limit" type="integer">
+  The page size used.
+</ResponseField>
+
+<ResponseField name="offset" type="integer">
+  How many lines were skipped.
+</ResponseField>
+
+## Line types
+
+| `type` | Meaning |
+| --- | --- |
+| `deposit` | Money came in from outside. |
+| `deposit_returned` | A deposit was taken back. |
+| `send` | Money went out to a bank, card or outside address. |
+| `network_fee` | The network's fee on a digital asset withdrawal. |
+| `transfer_in`, `transfer_out` | Money came from, or went to, another wallet. |
+| `conversion_in`, `conversion_out` | Money came from, or went to, a wallet in another currency. |
+| `fee` | A fee. |
+| `card_load` | Money was loaded onto a card. |
+| `card_load_returned` | A card load came back. |
+| `adjustment` | A manual correction to the balance. |
+| `other` | Anything else. |
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `vault_not_found` | Check the `vault_id`. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

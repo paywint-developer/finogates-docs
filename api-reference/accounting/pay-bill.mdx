@@ -1,5 +1,172 @@
 ---
 title: 'Pay a Bill'
-description: "Pays an imported bill in full with a payout to the vendor's payee and records the payment in the user's accounting system."
+description: "Pay an imported bill in full."
 openapi: 'POST /v1/platform/accounting/bills/{bill_id}/pay'
 ---
+
+We pay the bill from a wallet into the bank account of the vendor's payee. When the money moves, we record the payment in the user's accounting system. We record it only once.
+
+Before you pay:
+
+- The connection must be `active`.
+- The vendor must have a payee. See [Create a Payee From a Vendor](/api-reference/accounting/create-vendor-payee).
+- The payee must have a bank account. See [Add a Bank Account to a Payee](/api-reference/payees/create-destination).
+
+<Warning>
+  A bill stays open until we record the payment. Don't pay it again with a new `idempotency_key`, or the vendor can be paid twice.
+</Warning>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST "https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46/pay?connection_id=3f7b9d21-6c48-4e0a-9b52-1d8e4a7c6f03" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "wallet_id": "0c7d5b2e-84f1-4a36-b9e0-6d1f3c8a7e52",
+    "product_id": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+    "payee_destination_id": "7e4a1c95-0b38-4d62-9f57-c8d2e6b13a04",
+    "idempotency_key": "bill-nw-1041"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46/pay?connection_id=3f7b9d21-6c48-4e0a-9b52-1d8e4a7c6f03",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      wallet_id: "0c7d5b2e-84f1-4a36-b9e0-6d1f3c8a7e52",
+      product_id: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+      payee_destination_id: "7e4a1c95-0b38-4d62-9f57-c8d2e6b13a04",
+      idempotency_key: "bill-nw-1041",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46/pay",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    params={
+        "connection_id": "3f7b9d21-6c48-4e0a-9b52-1d8e4a7c6f03",
+    },
+    json={
+        "wallet_id": "0c7d5b2e-84f1-4a36-b9e0-6d1f3c8a7e52",
+        "product_id": "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
+        "payee_destination_id": "7e4a1c95-0b38-4d62-9f57-c8d2e6b13a04",
+        "idempotency_key": "bill-nw-1041",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "bill_id": "a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46",
+    "payment_id": "51c8e0f2-7d46-4a9b-8e13-2f6b0d9c7a85",
+    "amount_minor": 22875,
+    "currency": "USD",
+    "write_back_status": "pending"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "That bill has nothing outstanding to pay",
+    "code": "accounting_bill_nothing_outstanding"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **Bank account:** always send `payee_destination_id`. Use a bank account of the vendor's payee.
+- **Wallet:** `wallet_id` must belong to the user who owns the connection.
+- **Product:** `product_id` is the payout product to use. Get its ID from [List Products](/api-reference/catalog/list-products).
+- **Account:** `account_id` is the account in the user's books to record the payment against. Leave it out to use the default account.
+- **Amount:** we pay the full balance. `amount_minor` is an optional check, and it must equal `balance_amount_minor`.
+- **Retry:** send the same `idempotency_key` again to get the same payment back.
+
+</div>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="bill_id" type="string">
+  The bill you paid.
+</ResponseField>
+
+<ResponseField name="payment_id" type="string">
+  The payment's ID.
+</ResponseField>
+
+<ResponseField name="amount_minor" type="integer">
+  The amount, in the smallest unit of the currency.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The payment's currency.
+</ResponseField>
+
+<ResponseField name="write_back_status" type="string">
+  Whether we recorded the payment in the accounting system. Always `pending` here.
+</ResponseField>
+
+## After you pay
+
+Follow the payment with [Get a Payment](/api-reference/payments/get-payment). We also send an event when we update the accounting system:
+
+- `accounting.bill.paid`: we recorded the payment.
+- `accounting.bill.write_back_failed`: the money moved, but we could not record the payment. Don't pay the bill again.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `accounting_bill_not_found` | Check the `bill_id`. |
+| 404 | `accounting_connection_not_found` | Check the `connection_id`. |
+| 404 | `accounting_payment_account_not_found` | Check the `account_id`. |
+| 409 | `accounting_connection_reauth_required` | The connection is not `active`. Send the user a new [connect link](/api-reference/accounting/create-connect-session). |
+| 409 | `accounting_bill_nothing_outstanding` | The bill is already paid or cancelled. You don't need to pay it. |
+| 409 | Idempotency key already used with a different request | Use a new `idempotency_key` for a different payment. |
+| 422 | `accounting_payout_destination_required` | Send `payee_destination_id`. |
+| 422 | `accounting_payment_account_required` | Send `account_id`, or [set a default account](/api-reference/accounting/set-default-account). |
+| 422 | `accounting_partial_payment_unsupported` | Leave out `amount_minor`, or send the full balance. |
+| 422 | `accounting_currency_unsupported` | Pay this bill outside Finogates. Its currency is not the company's currency. |
+| 422 | The payment is refused | Correct the wallet, product or bank account named in the message. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

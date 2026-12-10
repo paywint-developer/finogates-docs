@@ -1,0 +1,146 @@
+---
+title: 'Crypto Deposit Events'
+description: 'Know when coins arrive at a wallet.'
+icon: 'coins'
+---
+
+We send these events when coins arrive at a wallet's deposit address.
+
+## Events
+
+| Event | When we send it | `status` |
+| --- | --- | --- |
+| `crypto_deposit.detected` | We see a new deposit that isn't final yet. It needs more confirmations, or we are still checking it. | `incoming` |
+| `crypto_deposit.credited` | The deposit is added to the wallet. | `credited` |
+| `crypto_deposit.held` | The deposit is final, but it isn't added to the wallet. It waits for our review. | `held` |
+| `crypto_deposit.failed` | The network failed the transaction. Nothing is added to the wallet. | `failed` |
+
+Most deposits send `detected`, then `credited`.
+
+- **Detected:** we send it only once. If a deposit is already final when we first see it, you get `credited` or `held` right away.
+- **Held:** we don't send the coins back on our own. If we approve the deposit after review, you get `credited`.
+
+These endpoints help you with deposits:
+
+| To do this | Use |
+| --- | --- |
+| Get the address to send coins to | [Get a Deposit Address](/api-reference/digital-assets/get-deposit-address) |
+| Read a deposit at any time | [Get a Crypto Deposit](/api-reference/digital-assets/get-crypto-deposit) |
+| Test these events in the sandbox | [Simulate a Crypto Deposit](/api-reference/digital-assets/simulate-crypto-deposit) |
+
+## Example
+
+```json
+{
+  "id": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d",
+  "type": "crypto_deposit.credited",
+  "event_type": "crypto_deposit.credited",
+  "created_at": "2026-11-25T14:02:18.552903+00:00",
+  "data": {
+    "deposit_id": "6d7e8f9a-0b1c-4d2e-8f3a-4b5c6d7e8f9a",
+    "wallet_id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "currency": "USDC",
+    "network": "ethereum",
+    "amount": "250.5",
+    "credited_amount": "250.5",
+    "fee": null,
+    "fee_usd": null,
+    "status": "credited",
+    "hold_reason": null,
+    "confirmations": 12,
+    "required_confirmations": 12,
+    "tx_hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+    "source_address": "0x8ba1f109551bD432803012645Ac136ddd64DBA72",
+    "address": "0x2f4a6c8e0b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a",
+    "detected_at": "2026-11-25T13:58:40.118204+00:00",
+    "credited_at": "2026-11-25T14:02:18.497611+00:00"
+  }
+}
+```
+
+## Data fields
+
+All four events have the same fields.
+
+<ResponseField name="deposit_id" type="string">
+  The deposit's ID. Use it with [Get a Crypto Deposit](/api-reference/digital-assets/get-crypto-deposit).
+</ResponseField>
+
+<ResponseField name="wallet_id" type="string or null">
+  The wallet the deposit is for. `null` if we found no wallet for it.
+</ResponseField>
+
+<ResponseField name="user_id" type="string or null">
+  The user who owns the wallet. `null` when `wallet_id` is `null`.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The coin's code, such as `USDC`.
+</ResponseField>
+
+<ResponseField name="network" type="string">
+  The network the coins were sent on, such as `ethereum`, `tron` or `bitcoin`.
+</ResponseField>
+
+<ResponseField name="amount" type="string">
+  How many coins arrived, as a decimal.
+</ResponseField>
+
+<ResponseField name="credited_amount" type="string or null">
+  How many coins we added to the wallet, as a decimal. `null` until the deposit is credited. It can be a little less than `amount`. We take off any deposit fee paid in the coin. We also leave out digits past the coin's last decimal place.
+</ResponseField>
+
+<ResponseField name="fee" type="string or null">
+  The deposit fee, if we took it in the coin. `null` if we didn't.
+</ResponseField>
+
+<ResponseField name="fee_usd" type="string or null">
+  The deposit fee in US dollars. `null` if there was no fee.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  `incoming`, `credited`, `held` or `failed`. See [Events](#events).
+</ResponseField>
+
+<ResponseField name="hold_reason" type="string or null">
+  Why the deposit is held. `null` if it isn't held.
+
+  | Value | Meaning |
+  | --- | --- |
+  | `under_review` | We are doing a compliance review. |
+  | `below_minimum` | The amount is under the network's minimum deposit. |
+  | `not_enabled` | Your platform doesn't have deposits of this coin on this network. |
+  | `no_wallet` | There is no active wallet to add the coins to. |
+  | `wallet_unavailable` | The wallet isn't active, or it's frozen. |
+  | `master_short` | Your master wallet doesn't have enough to pay the deposit fee. |
+  | `fee_too_large` | The deposit fee is equal to the deposit, or more. |
+</ResponseField>
+
+<ResponseField name="confirmations" type="integer or null">
+  How many times the network has confirmed the transaction. `null` if we don't know.
+</ResponseField>
+
+<ResponseField name="required_confirmations" type="integer">
+  How many confirmations we need before we credit the deposit.
+</ResponseField>
+
+<ResponseField name="tx_hash" type="string or null">
+  The transaction's hash on the network. It can be `null` while the deposit is new.
+</ResponseField>
+
+<ResponseField name="source_address" type="string or null">
+  The address the coins came from.
+</ResponseField>
+
+<ResponseField name="address" type="string">
+  The deposit address the coins went to.
+</ResponseField>
+
+<ResponseField name="detected_at" type="string">
+  When we first saw the deposit, in UTC (ISO 8601).
+</ResponseField>
+
+<ResponseField name="credited_at" type="string or null">
+  When we added the deposit to the wallet. `null` until then.
+</ResponseField>
