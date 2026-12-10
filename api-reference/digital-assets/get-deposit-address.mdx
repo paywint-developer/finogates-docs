@@ -1,5 +1,176 @@
 ---
 title: 'Get a Deposit Address'
-description: "Returns a digital-asset wallet's deposit address on one network, creating it on the first request."
+description: "Get the address where a wallet receives coins on one network."
 openapi: 'POST /v2/platform/wallets/{wallet_id}/deposit-addresses'
 ---
+
+The first call for a network opens the address and returns `201`. After that, you get the same address with `200`. You can safely repeat the call.
+
+Coins sent to the address are added to this wallet after enough network confirmations. We send [events](/webhooks/events/crypto-deposit) as each deposit arrives.
+
+<Warning>
+  Send only this wallet's coin, and only on this network. A coin we don't support is never added to a wallet.
+</Warning>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v2/platform/wallets/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b/deposit-addresses \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "network": "ethereum"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/wallets/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b/deposit-addresses",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      network: "ethereum",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v2/platform/wallets/7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b/deposit-addresses",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "network": "ethereum",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "id": "8a9b0c1d-2e3f-4a5b-8c6d-7e8f9a0b1c2d",
+    "wallet_id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+    "currency": "USDC",
+    "network": "ethereum",
+    "network_name": "Ethereum",
+    "address": "0x2f4a6c8e0b1d3f5a7c9e1b3d5f7a9c1e3b5d7f9a",
+    "tag": null,
+    "min_deposit": "10",
+    "confirmations": 12,
+    "status": "active",
+    "created_at": "2025-06-12T13:40:05Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "This user's USDC address on Ethereum belongs to \"Savings\"; deposits there credit that wallet.",
+    "code": "deposit_address_in_use",
+    "details": {
+      "wallet_id": "6c7d8e9f-0a1b-4c2d-8e3f-4a5b6c7d8e9f"
+    }
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="id" type="string">
+  The deposit address's ID.
+</ResponseField>
+
+<ResponseField name="wallet_id" type="string">
+  The wallet that gets the coins.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The coin to send, such as `USDC`.
+</ResponseField>
+
+<ResponseField name="network" type="string">
+  The network to send it on: `bitcoin`, `ethereum`, `tron` or `solana`.
+</ResponseField>
+
+<ResponseField name="network_name" type="string">
+  The network's name to show your user.
+</ResponseField>
+
+<ResponseField name="address" type="string">
+  The address to send coins to.
+</ResponseField>
+
+<ResponseField name="tag" type="string or null">
+  A tag to send with the coins, if the network needs one.
+</ResponseField>
+
+<ResponseField name="min_deposit" type="string or null">
+  The smallest deposit we credit. A smaller one is held for review.
+</ResponseField>
+
+<ResponseField name="confirmations" type="integer or null">
+  How many network confirmations a deposit needs.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Always `active`.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  When the wallet got the address.
+</ResponseField>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | `digital_assets_not_enabled` | Contact support to turn on digital assets. |
+| 404 | `wallet_not_found` | Check the `wallet_id`. |
+| 409 | `deposit_address_in_use` | Another wallet of this user has the address. Its ID is in `data.details.wallet_id`. |
+| 422 | `crypto_network_not_enabled` | Choose a network from [List a Wallet's Deposit Networks](/api-reference/digital-assets/list-deposit-networks). |
+| 422 | `currency_not_enabled` | Contact support to turn on this coin. |
+| 422 | `deposit_address_unavailable` | Use an active digital asset wallet. If it is one, new addresses are paused. Try again later. |
+| 503 | `custody_unavailable` | Try again later. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Follow the deposit" icon="coins" href="/api-reference/digital-assets/list-crypto-deposits">
+    See coins as they arrive.
+  </Card>
+  <Card title="Test it in sandbox" icon="flask" href="/api-reference/digital-assets/simulate-crypto-deposit">
+    Send test coins to the address.
+  </Card>
+</Columns>
+
+</div>

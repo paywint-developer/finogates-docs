@@ -1,35 +1,167 @@
 ---
-title: 'Exchange Client Token'
-description: "Returns the Bearer token required by every other Platform API call."
+title: 'Exchange a Client Token'
+description: "Get the access token you need to call the Finogates API."
 openapi: 'POST /v1/platform/auth/token'
 boost: 2
 ---
 
-Exchange `client_id` + `client_secret` for an access token (OAuth2 client-credentials grant). Every other endpoint requires `Authorization: Bearer <access_token>`.
+Every request to the Finogates API needs an access token. To get one, send your `client_id` and `client_secret` to this endpoint. It is the only endpoint you can call without a token.
 
-## Auth
+You can find both values in the [Developer Panel](https://app.finogates.com/developer-panel). Sandbox and production each have their own credentials and their own URL.
 
-- `client_secret` is shown once at creation or rotation. Keep it server-side only.
-- Rotating the secret invalidates all previously issued tokens immediately. A request with an invalidated token gets `401` `token_revoked`.
-- Sandbox and production are separate. Credentials work only on their own host.
-- Requests from non-allowlisted IPs are rejected.
-- Repeated failures are rate-limited and may lock the client. Back off, don't loop.
+<RequestExample>
 
-{/* TODO(docs): the page says rotation invalidates earlier tokens immediately; the spec says each token stops working on its next request (within about a minute), and that tokens issued before tokens were tied to their client keep working after a rotation. Confirm. */}
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{
+    "client_id": "YOUR_CLIENT_ID",
+    "client_secret": "YOUR_CLIENT_SECRET"
+  }'
+```
 
-{/* TODO(docs): give the status and code for invalid credentials, a non-allowlisted IP and a rate-limited or locked client, plus the failure threshold and lock duration. The spec says repeated failures may block the calling address rather than lock the client; confirm which. */}
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/auth/token",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_id: process.env.FINOGATES_CLIENT_ID,
+      client_secret: process.env.FINOGATES_CLIENT_SECRET,
+    }),
+  }
+);
+
+const { data } = await response.json();
+const accessToken = data.access_token;
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/auth/token",
+    json={
+        "client_id": os.environ["FINOGATES_CLIENT_ID"],
+        "client_secret": os.environ["FINOGATES_CLIENT_SECRET"],
+    },
+)
+
+access_token = response.json()["data"]["access_token"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIs...",
+    "token_type": "bearer",
+    "expires_in": null,
+    "mode": "sandbox"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 401
+{
+  "status_code": 401,
+  "data": {
+    "detail": "Invalid client credentials"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 403
+{
+  "status_code": 403,
+  "data": {
+    "detail": "This platform is suspended. Contact Finogates support to restore access.",
+    "code": "platform_suspended"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
 
 ## Response
 
-| Field | Description |
-| --- | --- |
-| `data.access_token` | Signed JWT |
-| `data.expires_in` | `null` = never expires (until secret rotation); number = lifetime in seconds, refresh before expiry |
+The access token and its details are inside `data`.
+
+<ResponseField name="access_token" type="string">
+  The token to send with every other request.
+</ResponseField>
+
+<ResponseField name="token_type" type="string">
+  Always `bearer`.
+</ResponseField>
+
+<ResponseField name="expires_in" type="integer or null">
+  How long the token lasts, in seconds. `null` means it does not expire.
+</ResponseField>
+
+<ResponseField name="mode" type="string">
+  The environment the token works in: `sandbox` or `production`.
+</ResponseField>
+
+## Use your token
+
+Send the token in the `Authorization` header of each request.
+
+```bash
+curl https://api-sandbox.finogates.com/v1/platform/users \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+You can use the same token for many requests. You don't need a new one each time.
+
+## When a token stops working
+
+A token stops working when:
+
+- Its `expires_in` time has passed.
+- You rotate the client secret.
+- Your API client is turned off.
+
+The last two can take up to one minute. After that, requests with the old token return `401`. Call this endpoint again to get a new token.
+
+<Warning>
+  Keep your client secret and access tokens on your server. Never put them in a web page, a mobile app or a code repository. We show the secret only once, so store it safely.
+</Warning>
 
 ## Errors
 
-| Status | `data.code` | Condition |
+| Status | Error | What to do |
 | --- | --- | --- |
-| 403 | `platform_suspended` | The platform is suspended. |
-| 403 | `platform_closed` | The platform is closed. |
-| 422 | — | Body fails schema validation. |
+| 401 | Invalid client credentials | Check your `client_id` and `client_secret`. |
+| 403 | IP address not allowed | Call from an IP address on your client's allowed list. |
+| 403 | Client is scoped to another environment | Use the URL that matches your credentials. |
+| 403 | `platform_suspended` | Contact Finogates support. |
+| 403 | `platform_closed` | Contact Finogates support. |
+| 422 | A field is missing or wrong | Correct the field named in the message. |
+| 429 | Rate limit exceeded | Wait, then try again. |
+
+To learn how errors are returned, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Create a webhook" icon="webhook" href="/api-reference/webhooks/create-webhook">
+    Get a message when something changes.
+  </Card>
+  <Card title="Create a user" icon="user-plus" href="/api-reference/users/create-user">
+    Add the first person or business.
+  </Card>
+</Columns>
+
+</div>

@@ -1,0 +1,207 @@
+---
+title: 'Errors and Pagination'
+description: 'Read responses, handle errors and page through lists.'
+---
+
+Every endpoint answers in the same way. Learn it once, then use it for every call.
+
+## The response envelope
+
+Every response uses the same wrapper:
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `status_code` | integer | The status of the result. |
+| `data` | object, list or null | The result. On an error, the error details. |
+| `query_generated_time` | integer | When we made the response, in milliseconds since 1 January 1970 (UTC). |
+
+Lists add page fields to this wrapper. See [Pagination](#pagination).
+
+### HTTP status and `status_code`
+
+On an error, the HTTP status and `status_code` in the body are the same.
+
+On a success, they can differ. Some create calls answer HTTP `200` with `201` in the body. [Create a User](/api-reference/users/create-user) is one of them.
+
+A few calls use `status_code` to tell you if something is new. `201` means we created it. `200` means you already had it, and we returned the existing one.
+
+- Treat any HTTP `2xx` as success.
+- Read `status_code` when you need to know if something new was created.
+
+## Errors
+
+An error puts its details in `data`:
+
+| Field | When you get it | What it is |
+| --- | --- | --- |
+| `detail` | Always | What went wrong. Usually text. The other forms are below. |
+| `code` | When the error has one | A fixed word, such as `payment_request_expired`. Use this in your code. |
+| `error_code` | When the error has a number | A fixed number, such as `1108`. See [Numbered error codes](#numbered-error-codes). |
+| `fields` | On some payment errors | Which fields are missing or wrong. |
+
+Some errors add their own field. For example, a payment cool-off adds `remaining_time`, in seconds.
+
+```json Example error (HTTP 409)
+{
+  "status_code": 409,
+  "data": {
+    "detail": "This payment request has expired. Request a new payload and use the new reference.",
+    "code": "payment_request_expired",
+    "error_code": 1108
+  },
+  "query_generated_time": 1765372800000
+}
+```
+
+<Tip>
+  In your code, check `data.code` or `data.error_code`, not `data.detail`. We may change the text.
+</Tip>
+
+### Forms of `data.detail`
+
+| Form | When you get it |
+| --- | --- |
+| Text | The usual form. |
+| An object with `code` and `message` | On some sign-in errors, such as `token_revoked`. Read `data.detail.code`. |
+| A list | On a few form uploads with a `payload` part, such as [Mail a Document to a Saved Payee](/api-reference/document-mailing/ship-document). Each item has `type`, `loc` (the path to the wrong field) and `msg`. |
+
+When a field is wrong (`422`), the text is `Field: message`. For example: `Limit: Input should be less than or equal to 200`. If several fields are wrong, the messages are joined with `; `.
+
+If we can't show you the message, the text is `Unable to process request`.
+
+### HTTP statuses
+
+| Status | What it means |
+| --- | --- |
+| `400` | The request isn't valid for this call. For example, the call can't use a value you sent. |
+| `401` | The token is missing or not valid. A missing token gives `session_expired` in `data.detail.code`. A bad token gives `Could not validate credentials`. |
+| `401` `token_revoked` | The client secret was changed, the client was turned off, or the token is for the other environment. Get a new token with [Exchange a Client Token](/api-reference/auth/exchange-client-token). |
+| `403` | The token can't do this. For example, `Platform credentials required`, or your platform doesn't have the product (`product_not_enabled`). |
+| `404` | The item doesn't exist, or it isn't on your platform. |
+| `409` | The request conflicts with the current state. For example, the item exists already, or you already used the payment request reference. |
+| `413` | The request body is too large. This answer has no envelope: `detail`, `max_bytes` and `received_bytes` are at the top level. |
+| `422` | A field is missing or wrong, or a business rule refused the request. Read `data.detail` and `data.code`. |
+| `429` | You sent too many requests. See [Rate limits](#rate-limits). |
+| `500` | Something failed on our side. `data.detail` is `Internal server error`. |
+| `502`, `503` | A service we depend on failed or isn't available. Try again later. |
+
+Every response has an `X-Request-ID` header. Send it to us when you report a problem.
+
+### Rate limits
+
+By default, your platform can send 120 requests every 60 seconds in each environment. All your calls count together. Your platform's limit can be different.
+
+If you go over the limit, you get `429` with `Rate limit exceeded` in `data.detail`. There is no `Retry-After` header. The count starts again every window, so wait for the next one and try again.
+
+[Exchange a Client Token](/api-reference/auth/exchange-client-token) is different. We count its calls for each IP address.
+
+Some `429` errors are not the rate limit. They have a `code` and an `error_code`. For example, a user who just paid gets `payment_cooldown` (`1000`). That answer has a `Retry-After` header and `data.remaining_time`, both in seconds.
+
+### Numbered error codes
+
+Some errors have a number in `data.error_code` as well as a `data.code`. Numbers start at 1000, so they never look like an HTTP status. We never change a number or use it again.
+
+| Numbers | Group |
+| --- | --- |
+| 1000 to 1099 | Rate limits and cool-offs |
+| 1100 to 1199 | Wrong fields and business rules |
+| 1200 to 1299 | Sign-in and access |
+
+These are the ones you are most likely to meet:
+
+| `error_code` | `code` | HTTP | What to do |
+| --- | --- | --- | --- |
+| 1000 | `payment_cooldown` | 429 | The user just made a payment. Wait `remaining_time` seconds. |
+| 1105 | `product_not_enabled` | 403 | Your platform doesn't have the product this payment needs. Contact us. |
+| 1106 | `payment_not_available` | 422 | We can't make this payment now. Check the amount and currency, or try later. |
+| 1107 | `payment_request_unavailable` | 503 | We can't prepare this payment now. Try again later. |
+| 1108 | `payment_request_expired` | 409 | The payment request expired. Create a new one. |
+| 1109 | `payment_request_consumed` | 409 | You already made a payment with this reference. Create a new payment request. |
+| 1110 | `payment_request_stale` | 409 | The terms changed. Create a new payment request and use its reference. |
+| 1111 | `payload_incomplete` | 422 | Something is missing. Read `data.fields` and send it. |
+| 1112 | `field_not_allowed` | 422 | Remove the field this payment doesn't take. |
+| 1119 | `not_owned_by_user` | 422 | Something in the payment doesn't belong to `user_id`. Check the IDs. |
+| 1124 | `invalid_routing_number` | 422 | Check the routing number. It must have nine digits and a valid check digit. |
+| 1136 | `limit_reached` | 409 | The user already has the most accounts allowed. |
+| 1143 | `bank_relink_required` | 422 | The bank connection expired. Ask the user to link the bank again. |
+| 1145 | `kyc_kyb_required` | 422 | Get the user's KYC approved first, and the KYB for a business. |
+| 1148 | `bank_account_blocked` | 422 | The bank account was returned as closed or invalid. Use another one. |
+
+Many errors have a `code` but no number. For those, check the `code`.
+
+## Pagination
+
+Most lists come in pages. You choose the page with two query parameters:
+
+| Parameter | Default | Allowed | What it does |
+| --- | --- | --- | --- |
+| `limit` | 50 | 1 to 200 | How many items to return. |
+| `offset` | 0 | 0 or more | How many items to skip before this page. |
+
+If `limit` is too high, you get `422`. A few lists have their own default or maximum, which you find on the endpoint's page.
+
+Most lists show the newest items first. If a list uses another order, its page says so.
+
+### The list response
+
+A list adds these fields to the envelope:
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `data` | list | The items on this page. |
+| `row_count` | integer | How many items there are on all pages. |
+| `limit` | integer or null | The page size. |
+| `current_page` | integer or null | The number of this page. The first page is 1. |
+| `total_page_number` | integer or null | How many pages there are. |
+| `next_cursor` | string or null | Used only by [List Email Templates](/api-reference/emails/list-email-templates). On other lists it is `null`. |
+
+A list that doesn't take `limit` returns all its items at once. Then `limit`, `current_page` and `total_page_number` are `null`.
+
+To read every page, add `limit` to `offset` each time. Stop when `current_page` equals `total_page_number`, or when `data` has fewer items than `limit`.
+
+```bash cURL
+curl "https://api-sandbox.finogates.com/v1/platform/users?limit=2&offset=0" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```json Example list response
+{
+  "status_code": 200,
+  "data": [
+    {
+      "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+      "name": "John Doe",
+      "email": "john.doe@example.com",
+      "is_active": true,
+      "created_at": "2025-06-10T18:10:42.000Z"
+    },
+    {
+      "user_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "name": "Jane Smith",
+      "email": "jane.smith@example.com",
+      "is_active": true,
+      "created_at": "2025-06-09T09:21:05.000Z"
+    }
+  ],
+  "query_generated_time": 1765372800000,
+  "row_count": 7,
+  "limit": 2,
+  "current_page": 1,
+  "total_page_number": 4,
+  "next_cursor": null
+}
+```
+
+### Statements
+
+Statement calls, such as [Get a User's Statement](/api-reference/users/get-user-statement), take the same `limit` and `offset`. They put the page inside `data`. The lines are in `data.items`, next to `data.row_count`, `data.limit` and `data.offset`.
+
+Need help? Email [support@finogates.com](mailto:support@finogates.com).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="File Links" icon="link" href="/get-started/file-links">
+    Send a document or image as a link.
+  </Card>
+</Columns>

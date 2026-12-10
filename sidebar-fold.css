@@ -1,0 +1,11 @@
+/* Sidebar groups: turn the chevron at the same pace as the slide (sidebar-fold.js). */
+li[data-title] > button[aria-expanded] svg {
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  li[data-title] > button[aria-expanded] svg {
+    transition-duration: 0ms;
+  }
+}

@@ -1,0 +1,178 @@
+---
+title: 'Wallet and Vault Events'
+description: 'Know when a wallet is opened, changed or closed.'
+icon: 'wallet'
+---
+
+A vault is a group of a user's wallets. We send these events when a wallet or a vault changes.
+
+## Events
+
+| Event | When we send it | Extra fields |
+| --- | --- | --- |
+| `wallet.created` | A wallet is opened. This includes a new user's first wallet. | `is_primary` |
+| `wallet.renamed` | A wallet gets a new name. | `old_name`, `new_name` |
+| `wallet.primary_changed` | A wallet becomes the default wallet for its currency. | `previous_primary_wallet_id` |
+| `wallet.closed` | A wallet is closed. | None |
+| `vault.primary_changed` | Another wallet becomes the vault's primary wallet, in any currency. | See [Vault event](#vault-event) |
+
+More about each event:
+
+- **`wallet.created`:** a wallet is opened when you call [Create a Wallet](/api-reference/wallets/create-a-wallet), when you create a user, or when we approve a wallet request.
+- **`wallet.renamed`:** we don't send it if the new name is the same as the old one.
+- **`wallet.primary_changed`:** we send it when [Rename or Promote a Wallet](/api-reference/wallets/rename-or-promote-wallet) makes a wallet the default. The first wallet in a currency is the default from the start, so it has `is_primary: true` on `wallet.created` instead.
+- **`vault.primary_changed`:** we send it when you call [Set a Vault's Primary Wallet](/api-reference/wallets/set-primary-wallet). If a new wallet is created as the primary, you may not get this event. Check `is_vault_primary` on `wallet.created`.
+
+## Example
+
+```json
+{
+  "id": "3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f",
+  "type": "wallet.created",
+  "event_type": "wallet.created",
+  "created_at": "2026-11-20T10:04:51.118320+00:00",
+  "data": {
+    "id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+    "wallet_id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "vault_id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c",
+    "currency": "USDC",
+    "currency_kind": "digital_asset",
+    "name": "Savings",
+    "wallet_type": "user",
+    "is_vault_primary": false,
+    "is_primary": true
+  }
+}
+```
+
+## Data fields
+
+Every `wallet.*` event has these fields.
+
+<ResponseField name="id" type="string">
+  The wallet's ID. Same as `wallet_id`.
+</ResponseField>
+
+<ResponseField name="wallet_id" type="string">
+  The wallet's ID.
+</ResponseField>
+
+<ResponseField name="user_id" type="string or null">
+  The user who owns the wallet. `null` if the wallet has no user.
+</ResponseField>
+
+<ResponseField name="vault_id" type="string or null">
+  The vault the wallet is in. `null` if it isn't in a vault.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The currency code, such as `USD` or `USDC`.
+</ResponseField>
+
+<ResponseField name="currency_kind" type="string">
+  `fiat` or `digital_asset`.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The wallet's name.
+</ResponseField>
+
+<ResponseField name="wallet_type" type="string">
+  `user` for a user's wallet. `master` for your platform's master wallet in a currency.
+</ResponseField>
+
+<ResponseField name="is_vault_primary" type="boolean">
+  `true` if this is the vault's primary wallet.
+</ResponseField>
+
+Some events add fields:
+
+| Field | Type | Event | What it is |
+| --- | --- | --- | --- |
+| `is_primary` | boolean | `wallet.created` | `true` if the wallet is the default for its currency. |
+| `old_name` | string | `wallet.renamed` | The name before the change. |
+| `new_name` | string | `wallet.renamed` | The new name. |
+| `previous_primary_wallet_id` | string or null | `wallet.primary_changed` | The wallet that was the default before. `null` if there was none. |
+
+## Vault event
+
+`vault.primary_changed` has its own fields:
+
+```json
+{
+  "id": "5a6b7c8d-9e0f-4a1b-8c2d-3e4f5a6b7c8d",
+  "type": "vault.primary_changed",
+  "event_type": "vault.primary_changed",
+  "created_at": "2026-11-20T10:09:12.402118+00:00",
+  "data": {
+    "id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c",
+    "vault_id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "wallet_id": "7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b",
+    "currency": "USDC",
+    "previous_wallet_id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `id` | string | The vault's ID. Same as `vault_id`. |
+| `vault_id` | string | The vault's ID. |
+| `user_id` | string | The user who owns the vault. |
+| `wallet_id` | string | The new primary wallet. |
+| `currency` | string | The currency of the new primary wallet. |
+| `previous_wallet_id` | string or null | The wallet that was primary before. `null` if there was none. |
+
+## Wallet request events
+
+On some platforms, we must approve new wallets of one kind (fiat or digital asset). Then [Create a Wallet](/api-reference/wallets/create-a-wallet) answers `202` and makes a wallet request. The wallet opens only after we approve the request.
+
+| Event | When we send it |
+| --- | --- |
+| `wallet_request.created` | A wallet request is made. Its `status` is `pending`. |
+| `wallet_request.approved` | We approved the request and the wallet is open. You also get `wallet.created` for the new wallet. |
+| `wallet_request.rejected` | We rejected the request, or you took it back with [Withdraw a Wallet Request](/api-reference/wallets/withdraw-wallet-request). |
+
+```json
+{
+  "id": "8b9c0d1e-2f3a-4b4c-9d5e-6f7a8b9c0d1e",
+  "type": "wallet_request.approved",
+  "event_type": "wallet_request.approved",
+  "created_at": "2026-11-20T11:30:02.771904+00:00",
+  "data": {
+    "request_id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a",
+    "status": "approved",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "vault_id": "4f5a6b7c-8d9e-4f0a-9b1c-2d3e4f5a6b7c",
+    "currency": "BTC",
+    "currency_kind": "digital_asset",
+    "name": null,
+    "make_primary": false,
+    "make_currency_default": false,
+    "wallet_id": "9c0d1e2f-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+    "rejection_reason": null,
+    "created_at": "2026-11-20T10:15:44.019233+00:00",
+    "decided_at": "2026-11-20T11:30:02.701455+00:00"
+  }
+}
+```
+
+You get the same `data` from [Get a Wallet Request](/api-reference/wallets/get-wallet-request).
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `request_id` | string | The wallet request's ID. |
+| `status` | string | `pending`, `approved` or `rejected`. |
+| `user_id` | string | The user the wallet is for. |
+| `vault_id` | string | The user's vault. |
+| `currency` | string | The currency code you asked for. |
+| `currency_kind` | string | `fiat` or `digital_asset`. |
+| `name` | string or null | The wallet name you asked for. `null` if you gave none. |
+| `make_primary` | boolean | `true` if you asked for this to be the vault's primary wallet. |
+| `make_currency_default` | boolean | `true` if you asked for this to be the default wallet for its currency. |
+| `wallet_id` | string or null | The new wallet, on `wallet_request.approved`. `null` before that. |
+| `rejection_reason` | string or null | Why the request was rejected. If you withdrew it, the text starts with `Cancelled by submitter:`. |
+| `created_at` | string | When the request was made, in UTC (ISO 8601). |
+| `decided_at` | string or null | When the request was approved, rejected or withdrawn. `null` while it's pending. |

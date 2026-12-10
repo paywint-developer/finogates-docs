@@ -1,29 +1,35 @@
 ---
 title: "Payment Events"
-description: "Lists the payment_intent events sent at each stage of a payment, and their data fields."
+description: "Follow a payment from start to finish."
 icon: "money-bill-transfer"
 ---
 
-Every payment sends `payment_intent.*` events, including wallet funding, withdrawals, transfers and card charges.
+Every payment sends `payment_intent.*` events. This includes adding money to a wallet, withdrawals, transfers and card charges.
+
+<Note>
+  Use `event_type` to see which event you got, not `type`. On payment events, the two can be different. See [How the two event fields differ](#how-the-two-event-fields-differ).
+</Note>
 
 ## Events
 
-| Event                              | Sent when                                                        |
-|------------------------------------|------------------------------------------------------------------|
-| `payment_intent.created`           | The payment is created.                                          |
-| `payment_intent.validated`         | A card payment is submitted and held for review.                 |
-| `payment_intent.approved`          | The payment is approved.                                         |
-| `payment_intent.rejected`          | The payment is rejected during review.                           |
-| `payment_intent.executing`         | The payment is sent for processing.                              |
-| `payment_intent.succeeded`         | The payment completed.                                           |
-| `payment_intent.settled`           | The funds settled.                                               |
-| `payment_intent.failed`            | The payment failed. `failure_reason` says why.                   |
-| `payment_intent.voided`            | The payment was cancelled before it settled.                     |
-| `payment_intent.refunded`          | The payment was refunded.                                        |
-| `payment_intent.charged_back`      | A chargeback reversed the payment.                               |
-| `payment_intent.document_scanned`  | A document attached to the payment was scanned.                  |
+| Event | When we send it |
+| --- | --- |
+| `payment_intent.created` | The payment was created. |
+| `payment_intent.validated` | A card payment was sent and is waiting for review. |
+| `payment_intent.approved` | The payment was approved. |
+| `payment_intent.rejected` | The payment was rejected in review. |
+| `payment_intent.executing` | The payment is being processed. |
+| `payment_intent.succeeded` | The payment is complete. |
+| `payment_intent.settled` | The money has settled. |
+| `payment_intent.failed` | The payment failed. `failure_reason` says why. |
+| `payment_intent.voided` | The payment was cancelled before it settled. |
+| `payment_intent.refunded` | The payment was refunded. |
+| `payment_intent.charged_back` | A chargeback reversed the payment. |
+| `payment_intent.document_scanned` | We scanned a document attached to the payment. |
 
-{/* TODO(docs): the API's `payment` event group also has `payment_intent.reserved`, `payment_intent.refund_pending` and `payment_intent.partially_refunded`. Document them or confirm they are never sent. */}
+A transfer between two wallets usually ends with `payment_intent.approved`. A transfer of digital assets can also send `payment_intent.settled` later.
+
+[List Webhook Event Types](/api-reference/webhooks/list-webhook-event-types) also shows `payment_intent.reserved`, `payment_intent.refund_pending` and `payment_intent.partially_refunded`. We don't send these three as an `event_type`.
 
 ## Example
 
@@ -52,71 +58,78 @@ Every payment sends `payment_intent.*` events, including wallet funding, withdra
 }
 ```
 
-## Data Fields
+## Data fields
 
-Fields that don't apply to a payment are `null` or omitted.
+A field that a payment doesn't use is `null` or left out.
 
 <ResponseField name="intent_id" type="string">
-  Payment ID. Sent as `payment_id` on some rejection and cancellation events.
+  The payment's ID. On some rejected and cancelled payments, this field is named `payment_id`.
 </ResponseField>
 
 <ResponseField name="transaction_id" type="string">
-  ID of the transaction that moved the money, once one exists.
+  The ID of the transaction that moved the money, once there is one.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  ID of the user the payment belongs to.
+  The ID of the user the payment belongs to.
 </ResponseField>
 
 <ResponseField name="source_wallet_id" type="string">
-  Debited wallet. `wallet_id` is also sent when it differs from `source_wallet_id`.
+  The wallet the money came from. If a different wallet is also involved, you get `wallet_id` too.
 </ResponseField>
 
 <ResponseField name="destination_wallet_id" type="string">
-  Credited wallet.
+  The wallet the money went to.
 </ResponseField>
 
 <ResponseField name="payer_user_id" type="string">
-  Paying user.
+  The user who paid.
 </ResponseField>
 
 <ResponseField name="payee_user_id" type="string">
-  Receiving user.
+  The user who received the money.
 </ResponseField>
 
 <ResponseField name="amount" type="number">
-  Amount in major units, e.g. `100.0` for $100.
+  The amount in full units. For example, `100.0` means $100.
 </ResponseField>
 
 <ResponseField name="currency" type="string">
-  ISO 4217 currency code.
+  The currency code, such as `USD` (ISO 4217).
 </ResponseField>
 
-<ResponseField name="status" type="integer | string">
-  Payment status. An integer, with `status_code` and `status_name` added (see Status Codes); a string, e.g. `approved`, on approval and review events.
+<ResponseField name="status" type="integer or string">
+  The payment's status. Usually a number, with `status_code` and `status_name` next to it. See [Status codes](#status-codes). On card payments, and on approved, rejected and cancelled events, it can be a word, such as `approved`. On `document_scanned`, it's the result of the scan.
 </ResponseField>
 
 <ResponseField name="failure_reason" type="string">
-  Reason the payment failed, was rejected or was cancelled.
+  Why the payment failed, was rejected or was cancelled.
 </ResponseField>
 
 <ResponseField name="reference" type="string">
-  Payment request `reference`, for payments created from a payment request. Sent with `source_type`, `destination_type` and `destinations`.
+  The payment request's `reference`, if the payment came from one. You also get `source_type`, `destination_type` and `destinations`.
 </ResponseField>
 
-## Status Codes
+## Status codes
 
-| `status_code` | `status_name`    |
-|---------------|------------------|
-| 1             | `pending`        |
-| 2             | `pending_review` |
-| 3             | `processing`     |
-| 4             | `succeeded`      |
-| 5             | `settled`        |
-| 6             | `failed`         |
-| 7             | `rejected`       |
-| 8             | `voided`         |
-| 9             | `refund_pending` |
-| 10            | `refunded`       |
+| `status_code` | `status_name` |
+| --- | --- |
+| 1 | `pending` |
+| 2 | `pending_review` |
+| 3 | `processing` |
+| 4 | `succeeded` |
+| 5 | `settled` |
+| 6 | `failed` |
+| 7 | `rejected` |
+| 8 | `voided` |
+| 9 | `refund_pending` |
+| 10 | `refunded` |
 
-**Note:** when `status` is an integer, the envelope's `type` is `payment_intent.<status_name>` (e.g. `payment_intent.created` arrives with `type` set to `payment_intent.pending`), so route on `event_type`.
+## How the two event fields differ
+
+Every event has both fields:
+
+- **`event_type`** is the event from the list above.
+- **`type`** is the same, unless `status` is a number. Then it is `payment_intent.` and the `status_name`.
+
+For example, a new payment has `event_type` set to `payment_intent.created`. Its `type` is `payment_intent.pending`.

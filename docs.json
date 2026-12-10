@@ -17,7 +17,9 @@
           "get-started/overview",
           "get-started/quickstart",
           "get-started/environments",
-          "get-started/authentication"
+          "get-started/authentication",
+          "get-started/errors-and-pagination",
+          "get-started/file-links"
         ]
       },
       {
@@ -25,467 +27,426 @@
         "icon": "square-terminal",
         "groups": [
           {
-            "group": "Auth",
-            "expanded": false,
+            "group": "Setup",
             "pages": [
-              "api-reference/auth/exchange-client-token"
+              "api-reference/auth/exchange-client-token",
+              {
+                "group": "Webhooks",
+                "expanded": false,
+                "pages": [
+                  "api-reference/webhooks/list-webhook-event-types",
+                  "api-reference/webhooks/create-webhook",
+                  "api-reference/webhooks/list-webhooks",
+                  "api-reference/webhooks/replay-failed-webhook-deliveries"
+                ]
+              },
+              {
+                "group": "Redirect URLs",
+                "expanded": false,
+                "pages": [
+                  "api-reference/redirect-urls/set-redirect-url",
+                  "api-reference/redirect-urls/list-redirect-urls",
+                  "api-reference/redirect-urls/add-additional-redirect-url",
+                  "api-reference/redirect-urls/remove-additional-redirect-url",
+                  "api-reference/redirect-urls/remove-redirect-url"
+                ]
+              },
+              {
+                "group": "Your Products",
+                "expanded": false,
+                "pages": [
+                  "api-reference/catalog/list-products",
+                  "api-reference/catalog/get-product"
+                ]
+              }
             ]
           },
           {
-            "group": "Users",
-            "expanded": false,
+            "group": "Users and Verification",
             "pages": [
-              "api-reference/users/create-user",
-              "api-reference/users/list-users",
-              "api-reference/users/get-user",
-              "api-reference/users/find-user",
-              "api-reference/users/activate-or-deactivate-user",
-              "api-reference/users/deactivate-user",
-              "api-reference/users/update-user-details",
-              "api-reference/users/set-user-mailing-address",
-              "api-reference/users/list-user-transactions",
-              "api-reference/users/get-user-statement",
-              "api-reference/users/list-user-documents",
-              "api-reference/users/upload-user-document",
-              "api-reference/users/add-user-document-from-link",
-              "api-reference/users/get-user-document-file",
-              "api-reference/users/classify-user-document",
-              "api-reference/users/get-beneficial-owners",
-              "api-reference/users/replace-beneficial-owners",
-              "api-reference/users/report-verification-verdict"
+              {
+                "group": "Users",
+                "expanded": false,
+                "pages": [
+                  "api-reference/users/create-user",
+                  "api-reference/users/get-user",
+                  "api-reference/users/list-users",
+                  "api-reference/users/find-user",
+                  "api-reference/users/update-user-details",
+                  "api-reference/users/set-user-mailing-address",
+                  {
+                    "group": "User Documents",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/users/upload-user-document",
+                      "api-reference/users/add-user-document-from-link",
+                      "api-reference/users/list-user-documents",
+                      "api-reference/users/get-user-document-file",
+                      "api-reference/users/classify-user-document"
+                    ]
+                  },
+                  "api-reference/users/list-user-transactions",
+                  "api-reference/users/get-user-statement",
+                  "api-reference/users/activate-or-deactivate-user",
+                  "api-reference/users/deactivate-user"
+                ]
+              },
+              {
+                "group": "Verification",
+                "expanded": false,
+                "pages": [
+                  "api-reference/verification/submit-user-kyc-kyb",
+                  "api-reference/verification/start-user-kyc",
+                  "api-reference/verification/get-user-verification-summary",
+                  "api-reference/verification/get-user-verification",
+                  "api-reference/verification/list-user-kyb-records",
+                  "api-reference/verification/list-kyb-review-items",
+                  {
+                    "group": "Document Requests",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/verification/list-document-requests",
+                      "api-reference/verification/get-check-document-requests",
+                      "api-reference/verification/submit-document-request-response"
+                    ]
+                  },
+                  "api-reference/verification/update-user-kyc-record",
+                  "api-reference/verification/update-user-kyb-record",
+                  {
+                    "group": "Beneficial Owners",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/verification/list-kyb-beneficial-owners",
+                      "api-reference/verification/replace-kyb-beneficial-owners"
+                    ]
+                  },
+                  {
+                    "group": "Lists and Lookups",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/verification/list-kyc-document-types",
+                      "api-reference/verification/list-kyb-document-types",
+                      "api-reference/verification/list-kyc-records",
+                      "api-reference/verification/list-kyb-records",
+                      "api-reference/verification/get-platform-verification-status-only"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Screening",
+                "expanded": false,
+                "pages": [
+                  "api-reference/screening/create-screening-check",
+                  "api-reference/screening/get-screening-check",
+                  "api-reference/screening/list-screening-checks"
+                ]
+              }
             ]
           },
           {
-            "group": "Payees",
-            "expanded": false,
+            "group": "Accounts",
             "pages": [
-              "api-reference/payees/create-payee",
-              "api-reference/payees/list-payees",
-              "api-reference/payees/get-payee",
-              "api-reference/payees/update-payee",
-              "api-reference/payees/archive-payee",
-              "api-reference/payees/create-destination",
-              "api-reference/payees/list-destinations",
-              "api-reference/payees/revoke-destination",
-              "api-reference/payees/update-payee-bank-account",
-              "api-reference/payees/reveal-payee-bank-account",
-              "api-reference/payees/list-address-purposes",
-              "api-reference/payees/create-payee-address",
-              "api-reference/payees/list-payee-addresses",
-              "api-reference/payees/get-payee-address",
-              "api-reference/payees/update-payee-address",
-              "api-reference/payees/delete-payee-address"
+              {
+                "group": "Vaults and Wallets",
+                "expanded": false,
+                "pages": [
+                  {
+                    "group": "Vaults",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/wallets/get-user-vault",
+                      "api-reference/wallets/get-vault",
+                      "api-reference/wallets/list-vaults",
+                      "api-reference/wallets/set-primary-wallet",
+                      "api-reference/wallets/get-vault-statement",
+                      "api-reference/wallets/get-master-vault",
+                      "api-reference/wallets/get-platform-totals"
+                    ]
+                  },
+                  {
+                    "group": "Wallets",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/wallets/list-currencies",
+                      "api-reference/wallets/create-a-wallet",
+                      "api-reference/wallets/list-wallet-requests",
+                      "api-reference/wallets/get-wallet-request",
+                      "api-reference/wallets/withdraw-wallet-request",
+                      "api-reference/wallets/get-wallet-by-id",
+                      "api-reference/wallets/list-all-wallets",
+                      "api-reference/wallets/get-wallet-activity-by-id",
+                      "api-reference/wallets/list-wallet-pending-incoming-transfers",
+                      "api-reference/wallets/get-wallet-statement",
+                      "api-reference/wallets/rename-or-promote-wallet",
+                      "api-reference/wallets/close-wallet"
+                    ]
+                  },
+                  {
+                    "group": "Digital Assets",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/digital-assets/list-digital-asset-networks",
+                      "api-reference/digital-assets/list-deposit-networks",
+                      "api-reference/digital-assets/get-deposit-address",
+                      "api-reference/digital-assets/list-deposit-addresses",
+                      "api-reference/digital-assets/simulate-crypto-deposit",
+                      "api-reference/digital-assets/list-crypto-deposits",
+                      "api-reference/digital-assets/get-crypto-deposit",
+                      "api-reference/digital-assets/save-withdrawal-address",
+                      "api-reference/digital-assets/list-withdrawal-addresses",
+                      "api-reference/digital-assets/get-withdrawal-address",
+                      "api-reference/digital-assets/remove-withdrawal-address"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Bank Accounts",
+                "expanded": false,
+                "pages": [
+                  "api-reference/bank-accounts/add-account-instantly",
+                  "api-reference/bank-accounts/get-manual-bank-requirements",
+                  "api-reference/bank-accounts/lookup-bank-by-routing-number",
+                  "api-reference/bank-accounts/lookup-bank-by-numbers",
+                  "api-reference/bank-accounts/add-bank-account",
+                  "api-reference/bank-accounts/list-bank-accounts",
+                  "api-reference/bank-accounts/list-all-bank-accounts",
+                  "api-reference/bank-accounts/get-manual-bank-account-for-edit",
+                  "api-reference/bank-accounts/edit-manual-bank-account",
+                  "api-reference/bank-accounts/set-default-bank-account",
+                  "api-reference/bank-accounts/get-bank-account-relink-link",
+                  "api-reference/bank-accounts/remove-bank-account"
+                ]
+              },
+              {
+                "group": "Virtual Bank Accounts",
+                "root": "api-reference/products/overview",
+                "expanded": false,
+                "pages": [
+                  "api-reference/bank-accounts/list-virtual-bank-account-options",
+                  "api-reference/products/list-application-options",
+                  "api-reference/products/request-application-payload",
+                  "api-reference/products/list-documents-to-classify",
+                  "api-reference/products/get-application-payload",
+                  "api-reference/products/create-application",
+                  "api-reference/bank-accounts/get-virtual-bank-account",
+                  "api-reference/bank-accounts/list-virtual-bank-accounts",
+                  "api-reference/bank-accounts/get-virtual-bank-account-verification-link",
+                  "api-reference/bank-accounts/activate-virtual-bank-account"
+                ]
+              },
+              {
+                "group": "Card Transfers",
+                "root": "api-reference/card-transfers/overview",
+                "expanded": false,
+                "pages": [
+                  "api-reference/card-transfers/enable-card-transfer",
+                  "api-reference/card-transfers/get-card-transfer-status",
+                  "api-reference/card-transfers/set-card-page-appearance",
+                  "api-reference/card-transfers/get-card-page-appearance",
+                  "api-reference/card-transfers/create-card-session",
+                  "api-reference/card-transfers/get-card-session",
+                  "api-reference/card-transfers/list-transfer-cards",
+                  "api-reference/card-transfers/get-transfer-card"
+                ]
+              },
+              {
+                "group": "Payees",
+                "expanded": false,
+                "pages": [
+                  "api-reference/payees/create-payee",
+                  "api-reference/payees/get-payee",
+                  "api-reference/payees/list-payees",
+                  "api-reference/payees/update-payee",
+                  {
+                    "group": "Payee Bank Accounts",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/payees/create-destination",
+                      "api-reference/payees/list-destinations",
+                      "api-reference/payees/update-payee-bank-account",
+                      "api-reference/payees/revoke-destination"
+                    ]
+                  },
+                  {
+                    "group": "International Payee Lookups",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/international/list-reference-data",
+                      "api-reference/international/payers",
+                      "api-reference/international/payer-rules",
+                      "api-reference/international/branches"
+                    ]
+                  },
+                  {
+                    "group": "Payee Addresses",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/payees/list-address-purposes",
+                      "api-reference/payees/create-payee-address",
+                      "api-reference/payees/list-payee-addresses",
+                      "api-reference/payees/get-payee-address",
+                      "api-reference/payees/update-payee-address",
+                      "api-reference/payees/delete-payee-address"
+                    ]
+                  },
+                  "api-reference/payees/archive-payee"
+                ]
+              }
             ]
           },
           {
-            "group": "Verification",
-            "expanded": false,
+            "group": "Move Money",
             "pages": [
-              "api-reference/verification/get-platform-verification",
-              "api-reference/verification/list-kyc-records",
-              "api-reference/verification/list-kyb-records",
-              "api-reference/verification/get-platform-verification-status-only",
-              "api-reference/verification/get-user-verification-summary",
-              "api-reference/verification/get-user-verification",
-              "api-reference/verification/list-user-kyb-records",
-              "api-reference/verification/start-user-kyc",
-              "api-reference/verification/sync-user-kyc",
-              "api-reference/verification/create-user-kyb-record",
-              "api-reference/verification/list-kyb-document-types",
-              "api-reference/verification/list-kyc-document-types",
-              "api-reference/verification/list-required-kyb-documents",
-              "api-reference/verification/submit-kyb-record-typed-documents",
-              "api-reference/verification/get-kyb-record-typed-documents",
-              "api-reference/verification/update-user-kyb-record",
-              "api-reference/verification/update-user-kyc-record",
-              "api-reference/verification/replace-kyb-beneficial-owners",
-              "api-reference/verification/list-kyb-beneficial-owners",
-              "api-reference/verification/add-kyb-beneficial-owners",
-              "api-reference/verification/list-kyb-review-items",
-              "api-reference/verification/list-document-requests",
-              "api-reference/verification/get-check-document-requests",
-              "api-reference/verification/submit-document-request-response",
-              "api-reference/verification/submit-user-kyc-kyb"
+              {
+                "group": "Payments",
+                "root": "api-reference/payments/overview",
+                "expanded": false,
+                "pages": [
+                  "api-reference/payments/request-payment-payload",
+                  "api-reference/payments/get-payment-request",
+                  "api-reference/payments/create-payment-from-request",
+                  "api-reference/payments/get-payment",
+                  "api-reference/payments/international-payouts",
+                  {
+                    "group": "Others",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/payments/list-payments",
+                      "api-reference/payments/cancel-payment",
+                      "api-reference/payments/attach-payment-documents",
+                      "api-reference/payments/list-payment-documents"
+                    ]
+                  },
+                  {
+                    "group": "Lookups",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/catalog/list-payment-categories",
+                      "api-reference/payments/check-rtp-eligibility",
+                      "api-reference/payments/get-banking-calendar",
+                      "api-reference/payments/list-delivery-speeds",
+                      "api-reference/payments/get-payment-delivery-windows",
+                      "api-reference/international/rates"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Document Mailing",
+                "expanded": false,
+                "pages": [
+                  "api-reference/document-mailing/ship-document",
+                  "api-reference/document-mailing/list-shipped-documents",
+                  "api-reference/document-mailing/ship-document-full-payload",
+                  "api-reference/document-mailing/list-document-mailing-methods",
+                  "api-reference/document-mailing/get-shipped-document",
+                  "api-reference/document-mailing/track-shipped-document",
+                  "api-reference/document-mailing/refresh-shipped-document-tracking",
+                  "api-reference/document-mailing/void-shipped-document"
+                ]
+              },
+              {
+                "group": "Card Payments",
+                "expanded": false,
+                "pages": [
+                  "api-reference/merchant-onboarding/onboard-merchant-typed-documents",
+                  "api-reference/card-processing/create-card-processing-application",
+                  "api-reference/merchant-onboarding/update-merchant-onboarding-typed-documents",
+                  "api-reference/card-processing/get-card-processing-application",
+                  "api-reference/card-processing/get-card-processing-record-s",
+                  "api-reference/card-processing/get-card-processing-merchant-info",
+                  {
+                    "group": "Saved Cards",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/card-processing/add-card",
+                      "api-reference/card-processing/verify-card",
+                      "api-reference/card-processing/list-cards",
+                      "api-reference/card-processing/get-one-card-details",
+                      "api-reference/card-processing/list-all-cards",
+                      "api-reference/card-processing/remove-card"
+                    ]
+                  },
+                  "api-reference/card-processing/get-card-payment-link",
+                  "api-reference/payments/get-charge-attempt"
+                ]
+              }
             ]
           },
           {
-            "group": "Screening",
-            "expanded": false,
+            "group": "Accounting and Email",
             "pages": [
-              "api-reference/screening/create-screening-check",
-              "api-reference/screening/list-screening-checks",
-              "api-reference/screening/get-screening-check"
-            ]
-          },
-          {
-            "group": "Bank Accounts",
-            "expanded": false,
-            "pages": [
-              "api-reference/bank-accounts/get-manual-bank-requirements",
-              "api-reference/bank-accounts/lookup-bank-by-numbers",
-              "api-reference/bank-accounts/lookup-bank-by-routing-number",
-              "api-reference/bank-accounts/add-bank-account",
-              "api-reference/bank-accounts/list-bank-accounts",
-              "api-reference/bank-accounts/add-account-instantly",
-              "api-reference/bank-accounts/add-account-from-connection",
-              "api-reference/bank-accounts/get-manual-bank-account-for-edit",
-              "api-reference/bank-accounts/edit-manual-bank-account",
-              "api-reference/bank-accounts/set-bank-account-holder-address",
-              "api-reference/bank-accounts/set-default-bank-account",
-              "api-reference/bank-accounts/remove-bank-account",
-              "api-reference/bank-accounts/list-virtual-bank-account-options",
-              "api-reference/bank-accounts/apply-for-virtual-bank-account",
-              "api-reference/bank-accounts/list-virtual-bank-accounts",
-              "api-reference/bank-accounts/refresh-virtual-bank-account-balance",
-              "api-reference/bank-accounts/get-virtual-bank-account",
-              "api-reference/bank-accounts/list-all-bank-accounts",
-              "api-reference/bank-accounts/get-bank-account-relink-link",
-              "api-reference/bank-accounts/sync-virtual-bank-account",
-              "api-reference/bank-accounts/get-virtual-bank-account-verification-link",
-              "api-reference/bank-accounts/activate-virtual-bank-account"
-            ]
-          },
-          {
-            "group": "Products",
-            "expanded": false,
-            "pages": [
-              "api-reference/products/overview",
-              "api-reference/products/request-application-payload",
-              "api-reference/products/get-application-payload",
-              "api-reference/products/list-documents-to-classify",
-              "api-reference/products/create-application",
-              "api-reference/products/list-application-options"
-            ]
-          },
-          {
-            "group": "Card Processing",
-            "expanded": false,
-            "pages": [
-              "api-reference/card-processing/list-cards",
-              "api-reference/card-processing/get-one-card-details",
-              "api-reference/card-processing/add-card",
-              "api-reference/card-processing/remove-card",
-              "api-reference/card-processing/create-card-processing-application",
-              "api-reference/card-processing/get-card-payment-link",
-              "api-reference/card-processing/get-card-processing-record-s",
-              "api-reference/card-processing/list-all-cards",
-              "api-reference/card-processing/verify-card",
-              "api-reference/card-processing/verify-saved-card",
-              "api-reference/card-processing/get-card-processing-by-kyb",
-              "api-reference/card-processing/get-card-processing-mid-config",
-              "api-reference/card-processing/get-card-processing-application",
-              "api-reference/card-processing/get-card-processing-merchant-info",
-              "api-reference/card-processing/submit-card-processing-merchant-info"
-            ]
-          },
-          {
-            "group": "Merchant Onboarding",
-            "expanded": false,
-            "pages": [
-              "api-reference/merchant-onboarding/onboard-merchant",
-              "api-reference/merchant-onboarding/update-merchant-onboarding",
-              "api-reference/merchant-onboarding/onboard-merchant-typed-documents",
-              "api-reference/merchant-onboarding/update-merchant-onboarding-typed-documents"
-            ]
-          },
-          {
-            "group": "Card Transfers",
-            "expanded": false,
-            "pages": [
-              "api-reference/card-transfers/overview",
-              "api-reference/card-transfers/enable-card-transfer",
-              "api-reference/card-transfers/get-card-transfer-status",
-              "api-reference/card-transfers/create-card-session",
-              "api-reference/card-transfers/get-card-session",
-              "api-reference/card-transfers/get-transfer-card",
-              "api-reference/card-transfers/list-transfer-cards",
-              "api-reference/card-transfers/get-card-page-appearance",
-              "api-reference/card-transfers/set-card-page-appearance"
-            ]
-          },
-          {
-            "group": "Digital Assets",
-            "expanded": false,
-            "pages": [
-              "api-reference/digital-assets/list-digital-asset-networks",
-              "api-reference/digital-assets/get-deposit-address",
-              "api-reference/digital-assets/list-deposit-addresses",
-              "api-reference/digital-assets/list-crypto-deposits",
-              "api-reference/digital-assets/get-crypto-deposit",
-              "api-reference/digital-assets/simulate-crypto-deposit",
-              "api-reference/digital-assets/save-withdrawal-address",
-              "api-reference/digital-assets/list-withdrawal-addresses",
-              "api-reference/digital-assets/get-withdrawal-address",
-              "api-reference/digital-assets/remove-withdrawal-address"
-            ]
-          },
-          {
-            "group": "International",
-            "expanded": false,
-            "pages": [
-              "api-reference/international/list-reference-data",
-              "api-reference/international/payers",
-              "api-reference/international/payer-rules",
-              "api-reference/international/branches",
-              "api-reference/international/rates",
-              "api-reference/international/create-an-international-payout",
-              "api-reference/international/platform-retry-payout",
-              "api-reference/international/platform-payout-status",
-              "api-reference/international/send-an-international-payout-full-payload"
-            ]
-          },
-          {
-            "group": "Pending Applications",
-            "expanded": false,
-            "pages": [
-              "api-reference/pending-applications/list-pending-applications",
-              "api-reference/pending-applications/get-pending-application"
-            ]
-          },
-          {
-            "group": "Vaults and Wallets",
-            "expanded": false,
-            "pages": [
-              "api-reference/wallets/get-the-master-wallet",
-              "api-reference/wallets/get-platform-totals",
-              "api-reference/wallets/list-vaults",
-              "api-reference/wallets/get-vault",
-              "api-reference/wallets/list-user-wallets",
-              "api-reference/wallets/set-primary-wallet",
-              "api-reference/wallets/get-vault-statement",
-              "api-reference/wallets/list-currencies",
-              "api-reference/wallets/create-a-wallet",
-              "api-reference/wallets/list-all-wallets",
-              "api-reference/wallets/get-wallet-by-id",
-              "api-reference/wallets/get-wallet-activity-by-id",
-              "api-reference/wallets/get-wallet-statement",
-              "api-reference/wallets/list-wallet-pending-incoming-transfers",
-              "api-reference/wallets/rename-or-promote-wallet",
-              "api-reference/wallets/close-wallet",
-              "api-reference/digital-assets/list-digital-asset-vault-requests",
-              "api-reference/digital-assets/get-digital-asset-vault-request",
-              "api-reference/wallets/withdraw-wallet-request",
-              "api-reference/wallets/create-wallet-hold",
-              "api-reference/wallets/list-wallet-holds",
-              "api-reference/wallets/release-wallet-hold"
-            ]
-          },
-          {
-            "group": "Payments",
-            "expanded": false,
-            "pages": [
-              "api-reference/payments/request-payment-payload",
-              "api-reference/payments/get-payment-request",
-              "api-reference/payments/create-payment-from-request",
-              "api-reference/payments/attach-payment-documents",
-              "api-reference/payments/list-payment-documents",
-              "api-reference/payments/list-payments",
-              "api-reference/payments/get-payment",
-              "api-reference/payments/cancel-payment",
-              "api-reference/payments/list-delivery-speeds",
-              "api-reference/payments/check-rtp-eligibility",
-              "api-reference/payments/get-payment-delivery-windows",
-              "api-reference/payments/get-banking-calendar",
-              "api-reference/payments/get-charge-attempt"
-            ]
-          },
-          {
-            "group": "Document Mailing",
-            "expanded": false,
-            "pages": [
-              "api-reference/document-mailing/ship-document",
-              "api-reference/document-mailing/list-shipped-documents",
-              "api-reference/document-mailing/ship-document-full-payload",
-              "api-reference/document-mailing/list-document-mailing-methods",
-              "api-reference/document-mailing/get-shipped-document",
-              "api-reference/document-mailing/track-shipped-document",
-              "api-reference/document-mailing/refresh-shipped-document-tracking",
-              "api-reference/document-mailing/void-shipped-document"
-            ]
-          },
-          {
-            "group": "Accounting and Integrations",
-            "expanded": false,
-            "pages": [
-              "api-reference/accounting/overview",
-              "api-reference/integrations/list-integration-apps",
-              "api-reference/integrations/get-integration-app",
-              "api-reference/integrations/list-app-types",
-              "api-reference/integrations/create-feature-request",
-              "api-reference/integrations/list-feature-requests",
-              "api-reference/integrations/get-feature-request",
-              "api-reference/accounting/get-oauth-app",
-              "api-reference/accounting/set-oauth-app",
-              "api-reference/accounting/remove-oauth-app",
-              "api-reference/accounting/create-connect-session",
-              "api-reference/accounting/create-connect-session-full-payload",
-              "api-reference/accounting/list-connections",
-              "api-reference/accounting/get-connection",
-              "api-reference/accounting/sync-connection",
-              "api-reference/accounting/disconnect-connection",
-              "api-reference/accounting/list-connection-accounts",
-              "api-reference/accounting/set-default-account",
-              "api-reference/accounting/list-vendors",
-              "api-reference/accounting/create-vendor-payee",
-              "api-reference/accounting/link-vendor-to-payee",
-              "api-reference/accounting/link-vendors-to-payees",
-              "api-reference/accounting/list-payee-accounting-links",
-              "api-reference/accounting/list-bills",
-              "api-reference/accounting/get-bill",
-              "api-reference/accounting/list-bill-payments",
-              "api-reference/accounting/pay-bill"
-            ]
-          },
-          {
-            "group": "Fees",
-            "expanded": false,
-            "pages": [
-              "api-reference/fees/list-fee-catalog",
-              "api-reference/fees/get-fee-catalog-entry",
-              "api-reference/fees/quote-fee"
-            ]
-          },
-          {
-            "group": "Catalog",
-            "expanded": false,
-            "pages": [
-              "api-reference/catalog/list-products",
-              "api-reference/catalog/get-product",
-              "api-reference/catalog/list-product-catalog",
-              "api-reference/catalog/list-payment-categories"
-            ]
-          },
-          {
-            "group": "Coverage",
-            "expanded": false,
-            "pages": [
-              "api-reference/coverage/overview",
-              "api-reference/coverage/get-coverage-summary",
-              "api-reference/coverage/list-covered-countries",
-              "api-reference/coverage/get-country-coverage",
-              "api-reference/coverage/get-transfer-methods"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "expanded": false,
-            "pages": [
-              "api-reference/webhooks/list-webhook-event-types",
-              "api-reference/webhooks/create-webhook",
-              "api-reference/webhooks/list-webhooks",
-              "api-reference/webhooks/delete-webhook",
-              "api-reference/webhooks/replay-failed-webhook-deliveries"
-            ]
-          },
-          {
-            "group": "Phone Numbers",
-            "expanded": false,
-            "pages": [
-              "api-reference/phone-numbers/list-all-phone-numbers",
-              "api-reference/phone-numbers/issue-voice-access-token",
-              "api-reference/phone-numbers/list-available-numbers",
-              "api-reference/phone-numbers/get-user-phone-numbers",
-              "api-reference/phone-numbers/list-user-devices",
-              "api-reference/phone-numbers/register-device-for-notifications",
-              "api-reference/phone-numbers/remove-device",
-              "api-reference/phone-numbers/request-phone-number-for-user",
-              "api-reference/phone-numbers/issue-voice-access-token-for-user",
-              "api-reference/phone-numbers/get-call-status",
-              "api-reference/phone-numbers/update-phone-number-status",
-              "api-reference/phone-numbers/delete-phone-number",
-              "api-reference/phone-numbers/update-device-notifications",
-              "api-reference/phone-numbers/list-messaging-services",
-              "api-reference/phone-numbers/list-phone-number-messaging-services",
-              "api-reference/phone-numbers/link-messaging-service",
-              "api-reference/phone-numbers/request-messaging-service-removal",
-              "api-reference/phone-numbers/update-messaging-service"
-            ]
-          },
-          {
-            "group": "Sms",
-            "expanded": false,
-            "pages": [
-              "api-reference/sms/send-sms-to-number",
-              "api-reference/sms/list-phone-sms-messages",
-              "api-reference/sms/list-sms-conversations",
-              "api-reference/sms/list-sms-thread"
-            ]
-          },
-          {
-            "group": "Calls",
-            "expanded": false,
-            "pages": [
-              "api-reference/calls/list-phone-calls"
-            ]
-          },
-          {
-            "group": "Email",
-            "expanded": false,
-            "pages": [
-              "api-reference/emails/overview",
-              "api-reference/emails/activate-email",
-              "api-reference/emails/get-sending-domain",
-              "api-reference/emails/apply-for-sending-domain",
-              "api-reference/emails/list-sending-addresses",
-              "api-reference/emails/add-sending-address",
-              "api-reference/emails/remove-sending-address",
-              "api-reference/emails/send-email",
-              "api-reference/emails/get-email-status",
-              "api-reference/emails/list-email-templates",
-              "api-reference/emails/create-email-template",
-              "api-reference/emails/get-email-template",
-              "api-reference/emails/save-email-template-draft",
-              "api-reference/emails/preview-email-template",
-              "api-reference/emails/send-test-email",
-              "api-reference/emails/publish-email-template",
-              "api-reference/emails/list-email-template-versions",
-              "api-reference/emails/get-email-template-version",
-              "api-reference/emails/restore-email-template-version",
-              "api-reference/emails/archive-email-template",
-              "api-reference/emails/list-merge-fields",
-              "api-reference/emails/list-email-layouts",
-              "api-reference/emails/create-email-layout",
-              "api-reference/emails/get-email-layout",
-              "api-reference/emails/update-email-layout",
-              "api-reference/emails/delete-email-layout",
-              "api-reference/emails/upload-email-image",
-              "api-reference/emails/list-email-images",
-              "api-reference/emails/get-email-image",
-              "api-reference/emails/delete-email-image"
-            ]
-          },
-          {
-            "group": "Listings",
-            "expanded": false,
-            "pages": [
-              "api-reference/listings/list-model"
-            ]
-          },
-          {
-            "group": "Embed Tokens",
-            "expanded": false,
-            "pages": [
-              "api-reference/embed-tokens/mint-embed-token"
-            ]
-          },
-          {
-            "group": "File Scanning",
-            "expanded": false,
-            "pages": [
-              "api-reference/file-scans/submit-files-for-scanning",
-              "api-reference/file-scans/list-submitted-files",
-              "api-reference/file-scans/get-submitted-file"
-            ]
-          },
-          {
-            "group": "Redirect URLs",
-            "expanded": false,
-            "pages": [
-              "api-reference/redirect-urls/list-redirect-urls",
-              "api-reference/redirect-urls/set-redirect-url",
-              "api-reference/redirect-urls/remove-redirect-url",
-              "api-reference/redirect-urls/add-additional-redirect-url",
-              "api-reference/redirect-urls/remove-additional-redirect-url"
+              {
+                "group": "Accounting",
+                "root": "api-reference/accounting/overview",
+                "expanded": false,
+                "pages": [
+                  {
+                    "group": "Setup",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/integrations/list-integration-apps",
+                      "api-reference/integrations/get-integration-app",
+                      "api-reference/accounting/get-oauth-app",
+                      "api-reference/accounting/set-oauth-app",
+                      "api-reference/accounting/remove-oauth-app"
+                    ]
+                  },
+                  {
+                    "group": "Connections",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/accounting/create-connect-session",
+                      "api-reference/accounting/list-connections",
+                      "api-reference/accounting/get-connection",
+                      "api-reference/accounting/list-connection-accounts",
+                      "api-reference/accounting/set-default-account",
+                      "api-reference/accounting/sync-connection",
+                      "api-reference/accounting/disconnect-connection"
+                    ]
+                  },
+                  {
+                    "group": "Vendors and Payees",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/accounting/list-vendors",
+                      "api-reference/accounting/create-vendor-payee",
+                      "api-reference/accounting/link-vendor-to-payee",
+                      "api-reference/accounting/link-vendors-to-payees",
+                      "api-reference/accounting/list-payee-accounting-links"
+                    ]
+                  },
+                  {
+                    "group": "Bills",
+                    "expanded": false,
+                    "pages": [
+                      "api-reference/accounting/list-bills",
+                      "api-reference/accounting/get-bill",
+                      "api-reference/accounting/pay-bill",
+                      "api-reference/accounting/list-bill-payments"
+                    ]
+                  }
+                ]
+              },
+              {
+                "group": "Email",
+                "root": "api-reference/emails/overview",
+                "expanded": false,
+                "pages": [
+                  "api-reference/emails/activate-email",
+                  "api-reference/emails/apply-for-sending-domain",
+                  "api-reference/emails/get-sending-domain",
+                  "api-reference/emails/add-sending-address",
+                  "api-reference/emails/list-sending-addresses",
+                  "api-reference/emails/list-email-templates",
+                  "api-reference/emails/get-email-template",
+                  "api-reference/emails/send-email",
+                  "api-reference/emails/get-email-status",
+                  "api-reference/emails/remove-sending-address"
+                ]
+              }
             ]
           }
         ]
@@ -496,9 +457,9 @@
         "pages": [
           "webhooks/overview",
           "webhooks/setup",
-          "webhooks/signature-verification",
           "webhooks/events",
           "webhooks/event-types",
+          "webhooks/signature-verification",
           "webhooks/retry-behavior",
           {
             "group": "Event Reference",
@@ -507,27 +468,11 @@
               "webhooks/events/payment",
               "webhooks/events/kyc",
               "webhooks/events/kyb",
+              "webhooks/events/wallet",
+              "webhooks/events/crypto-deposit",
               "webhooks/events/card",
               "webhooks/events/bank",
               "webhooks/events/virtual-bank-account"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Guidelines",
-        "icon": "list-check",
-        "groups": [
-          {
-            "group": "URL Standards",
-            "pages": [
-              "guidelines/url-standards/overview",
-              "guidelines/url-standards/basic-requirements",
-              "guidelines/url-standards/security-rules",
-              "guidelines/url-standards/file-rules",
-              "guidelines/url-standards/cloud-storage",
-              "guidelines/url-standards/troubleshooting",
-              "guidelines/url-standards/examples"
             ]
           }
         ]
@@ -608,7 +553,7 @@
     },
     {
       "source": "/api-reference/wallets/get-wallet",
-      "destination": "/api-reference/wallets/list-user-wallets"
+      "destination": "/api-reference/wallets/get-user-vault"
     },
     {
       "source": "/api-reference/wallets/get-wallet-activity",
@@ -653,6 +598,430 @@
     {
       "source": "/api-reference/payments/card-to-merchant-payment",
       "destination": "/api-reference/payments/request-payment-payload"
+    },
+    {
+      "source": "/api-reference/digital-assets/list-digital-asset-vault-requests",
+      "destination": "/api-reference/wallets/list-wallet-requests"
+    },
+    {
+      "source": "/api-reference/digital-assets/get-digital-asset-vault-request",
+      "destination": "/api-reference/wallets/get-wallet-request"
+    },
+    {
+      "source": "/api-reference/wallets/get-the-master-wallet",
+      "destination": "/api-reference/wallets/get-master-vault"
+    },
+    {
+      "source": "/api-reference/wallets/list-user-wallets",
+      "destination": "/api-reference/wallets/get-user-vault"
+    },
+    {
+      "source": "/api-reference/users/get-beneficial-owners",
+      "destination": "/api-reference/verification/list-kyb-beneficial-owners"
+    },
+    {
+      "source": "/api-reference/users/replace-beneficial-owners",
+      "destination": "/api-reference/verification/replace-kyb-beneficial-owners"
+    },
+    {
+      "source": "/api-reference/users/report-verification-verdict",
+      "destination": "/api-reference/verification/get-user-verification"
+    },
+    {
+      "source": "/api-reference/payees/reveal-payee-bank-account",
+      "destination": "/api-reference/payees/list-destinations"
+    },
+    {
+      "source": "/api-reference/verification/get-platform-verification",
+      "destination": "/api-reference/verification/get-platform-verification-status-only"
+    },
+    {
+      "source": "/api-reference/verification/sync-user-kyc",
+      "destination": "/api-reference/verification/get-user-verification"
+    },
+    {
+      "source": "/api-reference/verification/create-user-kyb-record",
+      "destination": "/api-reference/verification/submit-user-kyc-kyb"
+    },
+    {
+      "source": "/api-reference/verification/list-required-kyb-documents",
+      "destination": "/api-reference/verification/submit-user-kyc-kyb"
+    },
+    {
+      "source": "/api-reference/verification/submit-kyb-record-typed-documents",
+      "destination": "/api-reference/verification/submit-user-kyc-kyb"
+    },
+    {
+      "source": "/api-reference/verification/get-kyb-record-typed-documents",
+      "destination": "/api-reference/verification/list-user-kyb-records"
+    },
+    {
+      "source": "/api-reference/verification/add-kyb-beneficial-owners",
+      "destination": "/api-reference/verification/replace-kyb-beneficial-owners"
+    },
+    {
+      "source": "/api-reference/card-processing/verify-saved-card",
+      "destination": "/api-reference/card-processing/verify-card"
+    },
+    {
+      "source": "/api-reference/card-processing/get-card-processing-by-kyb",
+      "destination": "/api-reference/card-processing/get-card-processing-record-s"
+    },
+    {
+      "source": "/api-reference/card-processing/get-card-processing-mid-config",
+      "destination": "/api-reference/card-processing/get-card-processing-record-s"
+    },
+    {
+      "source": "/api-reference/card-processing/submit-card-processing-merchant-info",
+      "destination": "/api-reference/card-processing/get-card-processing-merchant-info"
+    },
+    {
+      "source": "/api-reference/merchant-onboarding/onboard-merchant",
+      "destination": "/api-reference/merchant-onboarding/onboard-merchant-typed-documents"
+    },
+    {
+      "source": "/api-reference/merchant-onboarding/update-merchant-onboarding",
+      "destination": "/api-reference/merchant-onboarding/update-merchant-onboarding-typed-documents"
+    },
+    {
+      "source": "/api-reference/pending-applications/list-pending-applications",
+      "destination": "/api-reference/products/overview"
+    },
+    {
+      "source": "/api-reference/pending-applications/get-pending-application",
+      "destination": "/api-reference/products/overview"
+    },
+    {
+      "source": "/api-reference/bank-accounts/add-account-from-connection",
+      "destination": "/api-reference/bank-accounts/add-account-instantly"
+    },
+    {
+      "source": "/api-reference/bank-accounts/set-bank-account-holder-address",
+      "destination": "/api-reference/bank-accounts/edit-manual-bank-account"
+    },
+    {
+      "source": "/api-reference/bank-accounts/refresh-virtual-bank-account-balance",
+      "destination": "/api-reference/bank-accounts/get-virtual-bank-account"
+    },
+    {
+      "source": "/api-reference/bank-accounts/sync-virtual-bank-account",
+      "destination": "/api-reference/bank-accounts/get-virtual-bank-account"
+    },
+    {
+      "source": "/api-reference/bank-accounts/apply-for-virtual-bank-account",
+      "destination": "/api-reference/products/overview"
+    },
+    {
+      "source": "/api-reference/listings/list-model",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/embed-tokens/mint-embed-token",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/catalog/list-product-catalog",
+      "destination": "/api-reference/catalog/list-products"
+    },
+    {
+      "source": "/api-reference/international/create-an-international-payout",
+      "destination": "/api-reference/payments/international-payouts"
+    },
+    {
+      "source": "/api-reference/international/send-an-international-payout-full-payload",
+      "destination": "/api-reference/payments/international-payouts"
+    },
+    {
+      "source": "/api-reference/international/platform-retry-payout",
+      "destination": "/api-reference/payments/international-payouts"
+    },
+    {
+      "source": "/api-reference/international/platform-payout-status",
+      "destination": "/api-reference/payments/get-payment"
+    },
+    {
+      "source": "/api-reference/integrations/list-app-types",
+      "destination": "/api-reference/integrations/list-integration-apps"
+    },
+    {
+      "source": "/api-reference/integrations/create-feature-request",
+      "destination": "/api-reference/integrations/list-integration-apps"
+    },
+    {
+      "source": "/api-reference/integrations/list-feature-requests",
+      "destination": "/api-reference/integrations/list-integration-apps"
+    },
+    {
+      "source": "/api-reference/integrations/get-feature-request",
+      "destination": "/api-reference/integrations/list-integration-apps"
+    },
+    {
+      "source": "/api-reference/accounting/create-connect-session-full-payload",
+      "destination": "/api-reference/accounting/create-connect-session"
+    },
+    {
+      "source": "/api-reference/coverage/get-coverage-summary",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/calls/list-phone-calls",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/issue-voice-access-token",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/list-user-devices",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/register-device-for-notifications",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/remove-device",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/issue-voice-access-token-for-user",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/get-call-status",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/update-device-notifications",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/list-messaging-services",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/list-phone-number-messaging-services",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/link-messaging-service",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/request-messaging-service-removal",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/update-messaging-service",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/emails/create-email-template",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/save-email-template-draft",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/preview-email-template",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/send-test-email",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/publish-email-template",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/list-email-template-versions",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/get-email-template-version",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/restore-email-template-version",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/archive-email-template",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/list-merge-fields",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/list-email-layouts",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/create-email-layout",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/get-email-layout",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/update-email-layout",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/delete-email-layout",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/upload-email-image",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/list-email-images",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/get-email-image",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/api-reference/emails/delete-email-image",
+      "destination": "/api-reference/emails/list-email-templates"
+    },
+    {
+      "source": "/get-started/dashboards",
+      "destination": "/get-started/environments"
+    },
+    {
+      "source": "/guidelines/url-standards/overview",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/basic-requirements",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/security-rules",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/file-rules",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/cloud-storage",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/troubleshooting",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards/examples",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/guidelines/url-standards",
+      "destination": "/get-started/file-links"
+    },
+    {
+      "source": "/api-reference/phone-numbers/list-all-phone-numbers",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/list-available-numbers",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/get-user-phone-numbers",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/request-phone-number-for-user",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/update-phone-number-status",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/phone-numbers/delete-phone-number",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/sms/send-sms-to-number",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/sms/list-phone-sms-messages",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/sms/list-sms-conversations",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/sms/list-sms-thread",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/fees/list-fee-catalog",
+      "destination": "/api-reference/payments/overview"
+    },
+    {
+      "source": "/api-reference/fees/get-fee-catalog-entry",
+      "destination": "/api-reference/payments/overview"
+    },
+    {
+      "source": "/api-reference/fees/quote-fee",
+      "destination": "/api-reference/payments/overview"
+    },
+    {
+      "source": "/api-reference/coverage/overview",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/coverage/list-covered-countries",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/coverage/get-country-coverage",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/coverage/get-transfer-methods",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/file-scans/submit-files-for-scanning",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/file-scans/list-submitted-files",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/file-scans/get-submitted-file",
+      "destination": "/get-started/overview"
+    },
+    {
+      "source": "/api-reference/wallets/create-wallet-hold",
+      "destination": "/api-reference/wallets/get-wallet-by-id"
+    },
+    {
+      "source": "/api-reference/wallets/list-wallet-holds",
+      "destination": "/api-reference/wallets/get-wallet-by-id"
+    },
+    {
+      "source": "/api-reference/wallets/release-wallet-hold",
+      "destination": "/api-reference/wallets/get-wallet-by-id"
+    },
+    {
+      "source": "/api-reference/webhooks/delete-webhook",
+      "destination": "/api-reference/webhooks/create-webhook"
     }
   ],
   "api": {

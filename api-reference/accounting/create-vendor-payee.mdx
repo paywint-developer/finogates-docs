@@ -1,5 +1,178 @@
 ---
 title: 'Create a Payee From a Vendor'
-description: "Creates the payee for an imported vendor and starts its sanctions screening; repeat calls return the existing payee."
+description: "Create a payee from an imported vendor."
 openapi: 'POST /v1/platform/accounting/vendors/{vendor_id}/payee'
 ---
+
+To pay a vendor's bills, the vendor needs a payee. This call creates one from the vendor's details, as a business. It also starts a sanctions check on the payee.
+
+You can safely repeat it. If the vendor already has a payee, you get the same one. If you already have a payee for this company, use [Link a Vendor to a Payee](/api-reference/accounting/link-vendor-to-payee) instead.
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/accounting/vendors/8c1e5a90-2d37-4f6b-a8e4-7b9c0d1e2f34/payee \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/vendors/8c1e5a90-2d37-4f6b-a8e4-7b9c0d1e2f34/payee",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/vendors/8c1e5a90-2d37-4f6b-a8e4-7b9c0d1e2f34/payee",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "id": "8c1e5a90-2d37-4f6b-a8e4-7b9c0d1e2f34",
+    "connection_id": "3f7b9d21-6c48-4e0a-9b52-1d8e4a7c6f03",
+    "provider": "quickbooks",
+    "display_name": "Northwind Office Supplies",
+    "company_name": "Northwind Office Supplies",
+    "email": "accounts@northwind.example",
+    "phone": "+14155550142",
+    "address_line1": "100 Main Street",
+    "address_city": "Denver",
+    "address_region": "CO",
+    "address_postal_code": "80202",
+    "address_country": "US",
+    "payee_id": "d4e5f6a7-b8c9-0123-4567-890abcdef012",
+    "has_mailing_address": true,
+    "suggested_payee_id": null
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Vendor not found",
+    "code": "accounting_vendor_not_found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="id" type="string">
+  The vendor's ID.
+</ResponseField>
+
+<ResponseField name="connection_id" type="string">
+  The connection we imported the vendor from.
+</ResponseField>
+
+<ResponseField name="provider" type="string">
+  The accounting system the vendor came from: `quickbooks` or `xero`.
+</ResponseField>
+
+<ResponseField name="display_name" type="string">
+  The vendor's name in the accounting system.
+</ResponseField>
+
+<ResponseField name="company_name" type="string or null">
+  The vendor's company name.
+</ResponseField>
+
+<ResponseField name="email" type="string or null">
+  The vendor's email.
+</ResponseField>
+
+<ResponseField name="phone" type="string or null">
+  The vendor's phone number.
+</ResponseField>
+
+<ResponseField name="payee_id" type="string or null">
+  The payee linked to this vendor. `null` when there is none yet.
+</ResponseField>
+
+<ResponseField name="suggested_payee_id" type="string or null">
+  A payee that looks like the same company in another accounting system of this user. Only [List Vendors](/api-reference/accounting/list-vendors) returns a value.
+</ResponseField>
+
+<Expandable title="address fields">
+  <ResponseField name="address_line1" type="string or null">
+    Street address.
+  </ResponseField>
+
+  <ResponseField name="address_city" type="string or null">
+    City.
+  </ResponseField>
+
+  <ResponseField name="address_region" type="string or null">
+    State or region.
+  </ResponseField>
+
+  <ResponseField name="address_postal_code" type="string or null">
+    Postal code.
+  </ResponseField>
+
+  <ResponseField name="address_country" type="string or null">
+    Country, as written in the accounting system.
+  </ResponseField>
+
+  <ResponseField name="has_mailing_address" type="boolean">
+    Whether the address is complete.
+  </ResponseField>
+</Expandable>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 400 | Payee email is already used by another payee for this customer | [Link the vendor](/api-reference/accounting/link-vendor-to-payee) to that payee. |
+| 400 | Payee email cannot match the customer's email | Change the vendor's email in the accounting system. Then [sync the connection](/api-reference/accounting/sync-connection). |
+| 404 | `accounting_vendor_not_found` | Check the `vendor_id`. |
+| 422 | `accounting_vendor_name_unusable` | Add a name for the vendor in the accounting system. Then [sync the connection](/api-reference/accounting/sync-connection). |
+| 422 | `accounting_payee_not_created` | Try again. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Add a bank account" icon="building-columns" href="/api-reference/payees/create-destination">
+    Add the bank account the vendor gets paid into.
+  </Card>
+  <Card title="Pay a bill" icon="money-bill" href="/api-reference/accounting/pay-bill">
+    Pay one of the vendor's bills.
+  </Card>
+</Columns>
+
+</div>

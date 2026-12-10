@@ -1,41 +1,150 @@
 ---
-title: 'Add Card'
-description: "Creates a single-use link to a hosted page where a user adds a payment card."
+title: 'Add a Card'
+description: "Get a link to a page where a user adds a card."
 openapi: 'POST /v1/platform/card/add-card'
 ---
 
-Load `add_card_url` in an iframe. The user enters the card details on the hosted page, and the API stores the card. The link carries no information about the card processor; treat it as an opaque string.
+Use this to save a user's card. Show the link in an iframe on your site. The user types the card details on our page, and we store the card.
 
-## Body constraints
+The link works once, for about 10 minutes. You can't renew it. To get a new one, call this again.
 
-- `metadata`: optional object of platform-defined keys and values; the API does not read it. Stored with the card and returned unchanged on card reads and in the `payment_method.card.added` and `payment_method.card.add_failed` events. Use it to map a card to a user in the platform's own system when many such users share one Finogates user.
+<RequestExample>
 
-{/* TODO(docs): the spec's request schema (HostedAddCardCreate) has no `metadata` property, although its description mentions one, and it declares a required `card_holder_id` that this page does not document. Confirm the body fields. */}
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/card/add-card \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+    "card_holder_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/card/add-card",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      user_id: "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+      card_holder_id: "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/card/add-card",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+        "card_holder_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+    "card_acquiring_id": "07f78e86-b3c6-4761-84ae-22176ca015c1",
+    "add_card_url": "https://app.example.com/payment-methods/add-card/session/LINK_TOKEN",
+    "expires_at": "2026-04-01T10:40:00Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 403
+{
+  "status_code": 403,
+  "data": {
+    "detail": "card_processing_pending: This card-processing account is not yet approved. Wait for approval or pick an approved one."
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **Merchant:** `user_id` is the user with approved card processing.
+- **Card owner:** `card_holder_id` is the user who owns the card. It can be the same user. Use it when many of your customers add cards under one merchant.
+- **Account:** send `card_processing_id` to choose one of the merchant's card-processing accounts. If you leave it out, we choose.
+
+</div>
+
+<div className="after-fields own-returns">
 
 ## Response
 
-| Field | Description |
-| --- | --- |
-| `user_id` | User the link is for. |
-| `add_card_url` | Hosted add-card page to load in an iframe. Single use. |
-| `expires_at` | Link expiry, about 10 minutes after creation. |
+The fields below are inside `data`.
 
-## Async result
+<ResponseField name="add_card_url" type="string">
+  The link to show in an iframe. Don't read anything from it. Its format can change.
+</ResponseField>
 
-When the card is saved, the API sends a `payment_method.card.added` event with the card details, `user_id` and any `metadata`. This event is the authoritative signal that the card exists. Check its `status` before charging the card:
+<ResponseField name="expires_at" type="string">
+  When the link stops working, in UTC.
+</ResponseField>
+
+<ResponseField name="user_id" type="string">
+  The user the link is for.
+</ResponseField>
+
+<ResponseField name="card_acquiring_id" type="string">
+  The card-processing account the card is saved under.
+</ResponseField>
+
+## Know when the card is saved
+
+We send a `payment_method.card.added` webhook once for each card. It has the card's details and the `user_id`. Read its `status` before you charge the card:
 
 | `status` | Meaning |
 | --- | --- |
-| `active` | Card is ready to charge. |
-| `pending` | Sent with `requires_manual_review`. Card is saved; Finogates reviews it before it can be charged. |
+| `active` | You can charge the card now. |
+| `pending` | We need to review the card first. It comes with `requires_manual_review`. |
 
-`payment_method.card.added` is sent once per card. The review decision on a `pending` card arrives as a separate event with the same `payment_method_id`:
+When the review ends, we send one of these, with the same `payment_method_id`:
 
 | Event | Meaning |
 | --- | --- |
-| `payment_method.card.review_approved` | Finogates accepted the card; it can be charged from then on. |
-| `payment_method.card.review_rejected` | Finogates rejected the card. |
+| `payment_method.card.review_approved` | You can charge the card now. |
+| `payment_method.card.review_rejected` | You can't use the card. |
 
-If the hosted page fails (expired or tampered link, or card details that fail Finogates' checks), nothing is saved and no `payment_method.card.added` event is sent. Links can't be renewed; call this endpoint again for a new one.
+If the card fails our checks, nothing is saved and we send `payment_method.card.add_failed`. If the link expired or was changed, nothing is saved and we send no event.
 
-{/* TODO(docs): state whether `payment_method.card.add_failed` is sent for these failures. */}
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | The message starts with `card_processing_missing` | Apply for card processing for this user first. |
+| 403 | The message starts with `card_processing_pending` | Wait until the account is approved, or choose another. |
+| 404 | User or account not found | Check `user_id`, `card_holder_id` and `card_processing_id`. |
+| 422 | The message starts with `kyc_` or `kyb_` | Get the user's KYC and KYB approved. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

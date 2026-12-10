@@ -1,55 +1,267 @@
 ---
 title: 'Request an Application Payload'
-description: "Returns what an application still needs, with a reference to create it."
+description: "Find out what an application still needs, and get a reference for it."
 openapi: 'POST /v1/platform/products/request-payload'
 ---
 
-First of two calls; see [Products Overview](/api-reference/products/overview). Names the product, the account kind and the user, and returns the items still needed and a `reference`.
+This is the first of two calls that open a virtual bank account. [Virtual Bank Accounts Overview](/api-reference/products/overview) explains the whole flow.
 
-- The `reference` lasts 24 hours and files one application.
-- Call again after each update. `ready: true` means only what [Create an Application](/api-reference/products/create-application) itself carries is left (`send_via: create_application`); send it next.
-- A change to an approved KYB or KYC waits for Finogates review, and the record stays approved. `user_kyb.update_approved` / `user_kyc.update_approved` signal when the change takes effect.
-- One account per currency per KYB (and per currency for an individual), unless the platform's limit says otherwise.
+We leave out everything we already have. Send each item where its `send_via` says, then call this again. When only the application's own answers are left, send them with [Create an Application](/api-reference/products/create-application).
 
-{/* TODO(docs): this page (and the request-payload spec) says a change to an approved KYB or KYC always waits for review. The specs of the KYB and KYC record PATCH endpoints say it is written at once and reopens the record (`user_kyb.reopened` / `user_kyc.reopened`), and waits for review only when the platform's own verification decides. Confirm which applies. */}
+A `reference` lasts 24 hours and files one application.
 
-## Body constraints
+<RequestExample>
 
-- `kyb_id`: required for `business` and `sole_proprietor`, refused for `individual`. The KYB's entity type must match `account_kind` (`account_kind_mismatch`).
-- `user_id` omitted: only for platforms set up to create users from applications. The response then asks for `user`, `kyc` and, for a business, `kyb` as whole objects; they are sent in Create an Application and decided as the platform's verification says. Without that setup `user_id` is required (`user_id_required`): first create the user and file their KYC and KYB with `POST /v2/platform/users/kyc-kyb/{user_id}`.
-- `application_id`: answers a bank's request for further information. It comes from the account or the `virtual_bank_account.information_required` event. `account_kind` can then be omitted, and every item the bank asked for comes back required, with its `send_via`.
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/products/request-payload \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "product": "virtual_bank_account",
+    "account_kind": "business",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "kyb_id": "7c1e5f2a-3b4d-4c6e-9a8b-1d2e3f4a5b6c",
+    "idempotency_key": "vba-request-1001"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/products/request-payload",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      product: "virtual_bank_account",
+      account_kind: "business",
+      user_id: "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+      kyb_id: "7c1e5f2a-3b4d-4c6e-9a8b-1d2e3f4a5b6c",
+      idempotency_key: "vba-request-1001",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/products/request-payload",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "product": "virtual_bank_account",
+        "account_kind": "business",
+        "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+        "kyb_id": "7c1e5f2a-3b4d-4c6e-9a8b-1d2e3f4a5b6c",
+        "idempotency_key": "vba-request-1001",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "reference": "5d0f7a52-6a53-4c6a-9b7c-2f1d8e3a4b60",
+    "status": "open",
+    "expires_at": "2026-04-02T10:30:00Z",
+    "product": "virtual_bank_account",
+    "account_kind": "business",
+    "ready": false,
+    "fields": {
+      "application.purpose_of_account": {
+        "required": true,
+        "status": "missing",
+        "label": "Purpose of the account",
+        "send_via": "create_application",
+        "type": "string",
+        "options_ref": "purposes_of_account"
+      },
+      "documents.business_registration": {
+        "required": true,
+        "status": "missing",
+        "label": "Business registration certificate",
+        "send_via": "kyb_update",
+        "type": "document"
+      }
+    }
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "Idempotency key already used with a different request",
+    "code": "idempotency_key_reused"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **Business or sole proprietor:** `kyb_id` is required. The KYB's entity type must match `account_kind`.
+- **Individual:** don't send `kyb_id`.
+- **User:** send `user_id`. You can leave it out only if your platform is set up to create users from applications. `fields` then asks for `user`, `kyc` and, for a business, `kyb`.
+- **More information:** when the bank asks for more, send `application_id` and `user_id`. You can leave out `account_kind`.
+- **Safe to repeat:** the same `idempotency_key` with the same body returns the same reference.
+- **How many accounts:** one per currency for each KYB, or per currency for an individual. Your platform can have a different limit.
+
+</div>
+
+<div className="after-fields own-returns">
 
 ## Response
 
-Lists only what still needs something: every field, document or beneficial owner the application needs that is not on file yet. Each item has `required`, a `status` and a `send_via`.
+The fields below are inside `data`.
+
+<ResponseField name="reference" type="string">
+  The ID to send to [Create an Application](/api-reference/products/create-application).
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  `open`, `consumed` or `expired`.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string">
+  When the reference stops working.
+</ResponseField>
+
+<ResponseField name="product" type="string">
+  `virtual_bank_account`.
+</ResponseField>
+
+<ResponseField name="account_kind" type="string">
+  `business`, `sole_proprietor` or `individual`.
+</ResponseField>
+
+<ResponseField name="ready" type="boolean">
+  `true` when only the application's own answers are left.
+</ResponseField>
+
+<ResponseField name="fields" type="object">
+  What the application still needs. Each key is the name of one item, such as `application.purpose_of_account`.
+
+  <Expandable title="properties">
+    <ResponseField name="required" type="boolean">
+      `true` if the application can't go ahead without it.
+    </ResponseField>
+
+    <ResponseField name="status" type="string">
+      Why it's on the list.
+    </ResponseField>
+
+    <ResponseField name="label" type="string">
+      A name you can show.
+    </ResponseField>
+
+    <ResponseField name="type" type="string">
+      `string`, `number`, `boolean`, `array`, `object`, `document` or `verification`.
+    </ResponseField>
+
+    <ResponseField name="send_via" type="string">
+      Where to send it.
+    </ResponseField>
+
+    <ResponseField name="reason" type="string">
+      A short explanation, when there is one.
+    </ResponseField>
+
+    <ResponseField name="options_ref" type="string">
+      The list in [List Application Options](/api-reference/products/list-application-options) to take a code from.
+    </ResponseField>
+
+    <ResponseField name="candidates" type="array of objects">
+      Files we hold that may be this document. Each has a `document_id`, `file_name` and `uploaded_at`.
+    </ResponseField>
+
+    <ResponseField name="ownership" type="object">
+      On `beneficial_owners` only. How the beneficial owners stand in review.
+    </ResponseField>
+
+    <ResponseField name="control_person_choices" type="array of objects">
+      Who can be the control person. Each has a `kind`, a `name`, a `title` and a `kyc_id` or `beneficial_owner_id`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## What each status means
 
 | `status` | Meaning |
 | --- | --- |
-| `missing` | Not on file. |
-| `invalid` | A value on file is not one of the options. |
-| `needs_classification` | Classify one of the `candidates`; see [List the Documents to Classify](/api-reference/products/list-documents-to-classify). |
-| `pending_review` | Sent in a KYB or KYC update that awaits Finogates review. |
-| `needs_verification` | The user's KYC or KYB is not approved yet; it must be approved before the account is. |
-| `optional` | Optional. |
+| `missing` | We don't have it. |
+| `invalid` | We have a value, but it isn't one of the options. |
+| `needs_classification` | We may already have the file. Choose it with [List the Documents to Classify](/api-reference/products/list-documents-to-classify). |
+| `pending_review` | You sent it in a KYB or KYC change that we're reviewing. |
+| `needs_verification` | The user's KYC or KYB isn't approved yet. |
+| `optional` | You can leave it out. |
 
-A KYC or KYB that is filed and still in review does not block the request: it shows as `needs_verification`, and `ready` can still be `true`. A rejected or missing KYC or KYB blocks the request.
+A KYC or KYB still in review doesn't stop you. You can create the application when that and the `create_application` items are all that's left. We open the account only after both are approved. A missing or rejected one does stop you.
+
+## Where to send each item
 
 | `send_via` | Where to send it |
 | --- | --- |
-| `kyb_update` | `PATCH /v1/platform/users/kyb-records/{user_id}/{kyb_id}`: the KYB's data and files. |
-| `kyc_update` | `PATCH /v1/platform/users/kyc-records/{user_id}/{kyc_id}`: the address, the phone and the person's own files, including a sole proprietor's ID. |
-| `beneficial_owners` | `PUT /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners`. |
-| `create_application` | The second call: the application's own answers. |
-| `identity_check` | The user's KYC, with `POST /v1/platform/users/kyc/start/{user_id}`: the name and date of birth, which `kyc_update` can't change. |
-| `verification` | Nothing to send. The KYC or KYB must be approved first; `reason` says where it stands. Start a missing one with `POST /v1/platform/users/kyc/start/{user_id}` or `POST /v1/platform/users/kyb/start/{user_id}`. On a platform that verifies its own users, `reason` names the endpoint to use. |
-| `user` | `PATCH /v1/platform/users/{user_id}/details`: the email and phone on the user record. See [Update a User's Details](/api-reference/users/update-user-details). |
+| `create_application` | [Create an Application](/api-reference/products/create-application). These are the application's own answers. |
+| `kyb_update` | [Update a User's KYB Record](/api-reference/verification/update-user-kyb-record). This is the business's data and files. |
+| `kyc_update` | [Update a User's KYC Record](/api-reference/verification/update-user-kyc-record). This is the address, the phone and the person's own files. A sole proprietor's ID goes here too. |
+| `beneficial_owners` | [Replace a KYB Record's Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners). |
+| `identity_check` | [Start a User's KYC](/api-reference/verification/start-user-kyc). This is the name and date of birth, which a KYC update can't change. |
+| `verification` | Nothing to send: wait for the KYC or KYB to be approved. If it's missing, use [Submit a User's KYC and KYB](/api-reference/verification/submit-user-kyc-kyb). |
+| `user` | [Update a User's Details](/api-reference/users/update-user-details). This is the email or phone. |
+
+When you change an approved KYC or KYB, we save the change at once. The record goes back to `in_review`, and we send `user_kyc.reopened` or `user_kyb.reopened`.
+
+If your platform makes its own KYC and KYB decisions, the record stays approved and only the change is reviewed. We send `user_kyc.update_approved` or `user_kyb.update_approved` when it takes effect.
 
 ## Errors
 
-| Status | `data.code` | Condition |
+| Status | Error | What to do |
 | --- | --- | --- |
-| 422 | `account_kind_mismatch` | The KYB's entity type doesn't match `account_kind`. |
-| 422 | `user_id_required` | `user_id` is omitted, but the platform is not set up to create users from applications. |
-| 422 | — | Body fails schema validation, e.g. `business` or `sole_proprietor` without `kyb_id`. |
+| 403 | Virtual bank accounts are not turned on | Contact Finogates support. |
+| 404 | User not found | Check the `user_id`. |
+| 404 | `verification_record_not_found` | Check the `kyc_id` or `kyb_id`. |
+| 404 | `application_not_found` | Check the `application_id`. |
+| 409 | `application_not_awaiting_information` | Leave out `application_id`. The bank isn't waiting for information. |
+| 409 | `idempotency_key_reused` | Use a new `idempotency_key`. You used this one with other data. |
+| 409 | `kyb_rejected` | Use another KYB. |
+| 409 | `limit_reached` | Use an account the user already has in that currency. |
+| 422 | `account_kind_mismatch` | Use the `account_kind` that matches the KYB's entity type. |
+| 422 | `entity_type_not_supported` | Change the entity type on the KYB. |
+| 422 | `user_id_required` | Create the user first, then send their `user_id`. |
+| 422 | `product_unsupported` | Send only `USD` in `currencies`. |
+| 422 | `product_not_available` | Contact Finogates support. Your platform can't open this kind of account. |
+| 422 | A field is missing or wrong | Correct the field named in the message. |
 
-The other errors of the flow are listed in [Products Overview](/api-reference/products/overview).
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Create the application" icon="file-signature" href="/api-reference/products/create-application">
+    Send the last answers and file it.
+  </Card>
+</Columns>
+
+</div>

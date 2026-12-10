@@ -1,24 +1,57 @@
 ---
 title: "Environments"
-description: "Describes the sandbox and production environments, their base URLs and how to obtain credentials for each."
+description: "Get the base URL and credentials for sandbox and production."
 icon: "split"
 ---
 
-Sandbox and production have separate credentials and base URLs.
+Finogates has two environments. Each one has its own base URL and its own credentials.
+
+| Environment | Base URL | Use it to |
+| --- | --- | --- |
+| Sandbox | `https://api-sandbox.finogates.com` | Build and test your app. |
+| Production | `https://api.finogates.com` | Make real payments. |
+
+Sandbox credentials don't work in production, and production credentials don't work in the sandbox.
 
 ## Sandbox
-1. Sign up at [app.finogates.com/signup](https://app.finogates.com/signup). Sandbox access is granted immediately.
-2. Get the `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel). They authenticate all sandbox APIs; see [Authentication](/get-started/authentication).
-3. Base URL: `https://api-sandbox.finogates.com`
+
+<Steps>
+  <Step title="Sign up">
+    Create an account at [app.finogates.com/signup](https://app.finogates.com/signup). You get sandbox access right away.
+  </Step>
+  <Step title="Copy your credentials">
+    Get your `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel). They work for every sandbox API.
+  </Step>
+  <Step title="Call the sandbox">
+    Send your requests to `https://api-sandbox.finogates.com`.
+  </Step>
+</Steps>
 
 ## Production
-Production access requires onboarding after sandbox sign-up.
 
-1. Complete onboarding in the [Dashboard](https://app.finogates.com/dashboard).
-2. Finogates reviews and approves production access.
-3. Get the production `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel).
-4. Base URL: `https://api.finogates.com`
+Sign up for the sandbox first. We then need to approve your production access.
 
----
+<Steps>
+  <Step title="Complete onboarding">
+    Open the [Dashboard](https://app.finogates.com/dashboard) and complete the onboarding steps.
+  </Step>
+  <Step title="Wait for approval">
+    We review your details and approve your access.
+  </Step>
+  <Step title="Copy your credentials">
+    Get your production `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel).
+  </Step>
+  <Step title="Call production">
+    Send your requests to `https://api.finogates.com`.
+  </Step>
+</Steps>
 
-Need help? Contact [support@finogates.com](mailto:support@finogates.com)
+Need help? Email [support@finogates.com](mailto:support@finogates.com).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Authentication" icon="key" href="/get-started/authentication">
+    Get an access token and send it with your calls.
+  </Card>
+</Columns>

@@ -1,68 +1,337 @@
 ---
 title: 'Submit a User''s KYC and KYB'
-description: "Files a user's KYC and KYB in one call, with the business documents by type and the beneficial owners."
+description: "Send a user's identity (KYC) and business (KYB) details for review in one call."
 openapi: 'POST /v2/platform/users/kyc-kyb/{user_id}'
 boost: 2
 ---
 
-For a user already created with [Create User](/api-reference/users/create-user). Plain JSON: every file is a link.
+KYC checks a person's identity. KYB checks a business. For an individual, send the KYC only.
 
-A payment from the user's bank requires the user's KYC to be approved, and for a business user the KYB too; otherwise the payment is refused with `kyc_kyb_required`.
+You need a user first. See [Create a User](/api-reference/users/create-user). The request is plain JSON, and every file is a link.
+
+<Note>
+  A payment from the user's bank needs an approved KYC. For a business user, it needs an approved KYB too. Without them, the payment fails with `kyc_kyb_required`.
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v2/platform/users/kyc-kyb/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "kyc": {
+      "first_name": "John",
+      "last_name": "Doe",
+      "email": "john.doe@example.com",
+      "dob": "1990-01-01",
+      "phone_country_code": "+1",
+      "phone_no": "4155550142",
+      "ssn": "000-12-3456",
+      "address": "123 Main Street",
+      "city": "San Francisco",
+      "state": "CA",
+      "zip": "94105",
+      "country": "US",
+      "id_type": "drivers_license",
+      "id_no": "D0000000",
+      "selfie": "https://example.com/files/selfie.jpg",
+      "id_front_img": "https://example.com/files/id-front.jpg",
+      "id_back_img": "https://example.com/files/id-back.jpg"
+    },
+    "kyb": {
+      "business_legal_name": "Acme Corporation",
+      "business_ein": "12-3456789",
+      "business_data": {
+        "business_type": "corporation",
+        "formation_date": "2021-04-12",
+        "mcc": "7372",
+        "business_phone": "4155550142",
+        "phone_country_code": "+1",
+        "business_address": {
+          "line1": "123 Main Street",
+          "city": "San Francisco",
+          "state": "CA",
+          "postal_code": "94105",
+          "country": "US"
+        }
+      },
+      "documents": {
+        "1": {
+          "url": "https://example.com/files/registration.pdf"
+        },
+        "4": {
+          "url": "https://example.com/files/utility-bill.pdf"
+        }
+      }
+    }
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/users/kyc-kyb/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      kyc: {
+        first_name: "John",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        dob: "1990-01-01",
+        phone_country_code: "+1",
+        phone_no: "4155550142",
+        ssn: "000-12-3456",
+        address: "123 Main Street",
+        city: "San Francisco",
+        state: "CA",
+        zip: "94105",
+        country: "US",
+        id_type: "drivers_license",
+        id_no: "D0000000",
+        selfie: "https://example.com/files/selfie.jpg",
+        id_front_img: "https://example.com/files/id-front.jpg",
+        id_back_img: "https://example.com/files/id-back.jpg",
+      },
+      kyb: {
+        business_legal_name: "Acme Corporation",
+        business_ein: "12-3456789",
+        business_data: {
+          business_type: "corporation",
+          formation_date: "2021-04-12",
+          mcc: "7372",
+          business_phone: "4155550142",
+          phone_country_code: "+1",
+          business_address: {
+            line1: "123 Main Street",
+            city: "San Francisco",
+            state: "CA",
+            postal_code: "94105",
+            country: "US",
+          },
+        },
+        documents: {
+          "1": {
+            url: "https://example.com/files/registration.pdf",
+          },
+          "4": {
+            url: "https://example.com/files/utility-bill.pdf",
+          },
+        },
+      },
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v2/platform/users/kyc-kyb/b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "kyc": {
+            "first_name": "John",
+            "last_name": "Doe",
+            "email": "john.doe@example.com",
+            "dob": "1990-01-01",
+            "phone_country_code": "+1",
+            "phone_no": "4155550142",
+            "ssn": "000-12-3456",
+            "address": "123 Main Street",
+            "city": "San Francisco",
+            "state": "CA",
+            "zip": "94105",
+            "country": "US",
+            "id_type": "drivers_license",
+            "id_no": "D0000000",
+            "selfie": "https://example.com/files/selfie.jpg",
+            "id_front_img": "https://example.com/files/id-front.jpg",
+            "id_back_img": "https://example.com/files/id-back.jpg",
+        },
+        "kyb": {
+            "business_legal_name": "Acme Corporation",
+            "business_ein": "12-3456789",
+            "business_data": {
+                "business_type": "corporation",
+                "formation_date": "2021-04-12",
+                "mcc": "7372",
+                "business_phone": "4155550142",
+                "phone_country_code": "+1",
+                "business_address": {
+                    "line1": "123 Main Street",
+                    "city": "San Francisco",
+                    "state": "CA",
+                    "postal_code": "94105",
+                    "country": "US",
+                },
+            },
+            "documents": {
+                "1": {
+                    "url": "https://example.com/files/registration.pdf",
+                },
+                "4": {
+                    "url": "https://example.com/files/utility-bill.pdf",
+                },
+            },
+        },
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "kyc_id": "c1d2e3f4-a5b6-7890-1234-567890abcdef",
+    "kyb_id": "d2e3f4a5-b6c7-8901-2345-67890abcdef0",
+    "kyc_status": "pending",
+    "kyb_status": "in_review",
+    "documents": [
+      {
+        "document_id": "7a1c2d3e-4f50-4617-8293-a4b5c6d7e8f9",
+        "type_id": 1,
+        "type": "business_registration"
+      },
+      {
+        "document_id": "8b2d3e4f-5061-4728-93a4-b5c6d7e8f90a",
+        "type_id": 4,
+        "type": "proof_of_address"
+      }
+    ],
+    "beneficial_owners": []
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "This account already has a business verification (KYB) in review. Wait until it is approved or rejected before submitting another."
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+### KYC
+
+- **One source:** send `kyc` or `inquiry_id`, not both.
+- **`kyc`:** the person's details. Every field inside it is required.
+- **`inquiry_id`:** an identity check that this person already has.
+
+### KYB
+
+- **KYC first:** a user needs a KYC before a KYB. You can send both in one call.
+- **Details:** send `business_legal_name`, `business_ein` and `business_data`.
+- **Documents:** put 2 to 5 links in `kyb.documents`. Don't put files in `business_data`.
+- **Document keys:** each key is the `id` of a document type. Get the IDs, and see which types are required, from [List KYB Document Types](/api-reference/verification/list-kyb-document-types).
+- **Document values:** send `{ "url": "https://..." }`. If the type has `multiple: true`, you can send a list of them.
+
+### Beneficial owners
+
+Put them in `kyb.business_data.beneficial_owners`.
+
+- **Who to send:** everyone who owns 25% or more of the business, and the control person.
+- **Control person:** one person who manages the business. Send at most one, with a `title`. A business virtual bank account needs one.
+- **Each person:** full name, date of birth, citizenship, home address, tax ID, email, ownership percentage and a government ID.
+- **Government ID:** send each side as `{ "url": "https://..." }` or `{ "document_id": "..." }`.
+- **The user is an owner:** set `from_kyc` to `true`. We copy their details and ID from their KYC, which must already be approved.
+- **No one owns 25%:** set `has_beneficial_owners` to `false`.
+
+### Links
+
+- **Address:** use an `https` link that anyone can open.
+- **File:** send a PNG, JPG, WebP, HEIC, AVIF or PDF. KYC images and business documents can be up to 7 MB.
+- **No repeats:** each KYC image and business document must be a different file.
+
+</div>
+
+<div className="after-fields">
 
 ## Review
 
-Finogates reviews the KYC and KYB filed. The KYB stays `in_review` until none of its documents and beneficial owners is `pending`. Statuses arrive in `kyc_status` and `kyb_status` in the response, and in the `user_kyc.*` and `user_kyb.*` webhooks.
+Finogates reviews what you send. A KYB stays `in_review` while any document or beneficial owner is `pending`. See what is left with [List a KYB Record's Review Items](/api-reference/verification/list-kyb-review-items).
 
-If the platform runs its own KYC/KYB programme by arrangement with Finogates, the API queries the platform's verification about a minute after responding; by then the platform holds the IDs from the response.
+You get each result in a `user_kyc.*` or `user_kyb.*` webhook.
 
-## Later beneficial owners
+Some platforms make their own KYC and KYB decisions, by arrangement with Finogates. In that case, we ask your platform for its decision about one minute after this call. By then, you have the IDs from the response.
 
-Call this endpoint again for the same business (same legal name and EIN) with the beneficial owners, or use [Add Beneficial Owners to a KYB Record](/api-reference/verification/add-kyb-beneficial-owners).
+`kyb_id` and `kyb_status` are `null` until you send a KYB with this endpoint.
 
-- Owners not yet on file are added, up to 25 in total.
-- An approved KYB returns to review until the new owners are decided, unless the platform's own verification decides its checks.
-- Owners already on file stay as they are; change them with [Replace KYB Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners) (`PUT` on the same path).
+## Add beneficial owners later
 
-## Body constraints
+Call this endpoint again with the new owners and the same legal name and EIN. You can also use [Replace a KYB Record's Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners).
 
-KYC: at most one of these.
+- We add the owners that are not on file yet, up to 25 in total.
+- Owners already on file don't change here. To change them, replace the full list.
+- An approved KYB goes back to review until the new owners are decided. This doesn't apply if your platform makes its own decisions.
 
-- `inquiry_id`: an existing KYC inquiry for this person.
-- `kyc`: the details keyed in. Every field is required.
+## Send the call again
 
-KYB: `kyb` with `business_legal_name`, `business_ein` and `business_data`. `business_data` holds no files; they go in `kyb.documents`, by type:
+You can safely repeat this call.
 
-- 2 to 5 links in total.
-- Each link sits under its document type's `id` from [List KYB Document Types](/api-reference/verification/list-kyb-document-types). That list holds the types the platform can use, including any added only for it, and marks the required ones.
-- Each value is `{ "url": "https://…" }`, or a list of them for a type with `multiple: true`.
-- A missing required type, or an `id` not on the list, returns `422`.
-
-Beneficial owners: in `kyb.business_data.beneficial_owners`, everyone who owns at least 25%, plus the control person.
-
-- Each person needs full name, date of birth, citizenship, home address, tax ID, email, ownership % and a government ID. The ID's sides are each `{ "url": "https://…" }` or `{ "document_id": "…" }`.
-- `from_kyc` on the owner who is this user takes their details and ID from their KYC.
-- At most one control person, with a `title`; a business virtual bank account needs one.
-- If no one owns 25% or more, send `has_beneficial_owners: false`.
-
-## Response
-
-Omit `kyb` to file only the KYC. `kyb_id` and `kyb_status` are `null` until a KYB is filed through this endpoint.
-
-Retries are safe:
-
-| Request | Result |
+| What you send | Result |
 | --- | --- |
-| A KYC that is already approved | Kept as is; `200`, nothing filed twice. |
-| A KYB for the same business (same legal name and EIN) that is approved or in review | Kept as is; `200`, nothing filed twice. |
-| Anything new, including later beneficial owners | `201`. |
-| A KYB for a different business while one is still in review | Refused with `409`. |
+| A KYC that is approved, or still in review from this endpoint | `200`. We keep it as it is. |
+| A KYB for the same business (same legal name and EIN) that is approved or in review | `200`. We keep it as it is. |
+| Anything new, including new beneficial owners | `201` |
+| A KYB for a different business while one is in review | `409` |
 
 ## Errors
 
-| Status | `data.code` | Condition |
-| --- | --- | --- |
-| 409 | — | `kyb` names a different business while the user's current KYB is still in review. |
-| 422 | — | A required document type is missing from `kyb.documents`, or a key is not an `id` on the list. |
-| 422 | — | Body fails schema validation. |
+These errors have no `code`. The reason is in `data.detail`.
 
-{/* TODO(docs): confirm the `data.code` of the 409 and of the document-type 422. */}
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | Verification is not turned on for your platform | Contact Finogates support. |
+| 404 | User not found | Check the `user_id`. |
+| 409 | Another business is still in review | Wait for a decision on that KYB, then send this one. |
+| 409 | The user reached the KYB limit | Contact Finogates support to raise it. |
+| 409 | The user's KYC uses a different inquiry | Send the `inquiry_id` of the user's own KYC. |
+| 422 | A required document is missing, or a document type is unknown | Use the types from [List KYB Document Types](/api-reference/verification/list-kyb-document-types). |
+| 422 | A link can't be downloaded, or two files are the same | Correct the link named in the message. We saved nothing. |
+| 422 | The KYB has no KYC | Send a KYC in the same call. |
+| 422 | The user's KYC was rejected | Start a new one with [Start a User's KYC](/api-reference/verification/start-user-kyc). |
+| 422 | `from_kyc` is used, but the KYC is not approved | Send the owner's details, or wait for the approval. |
+| 422 | The inquiry could not be found | Check the `inquiry_id`. It must come from the same environment. |
+| 422 | Another field is missing or wrong | Correct the field named in the message. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Follow the review" icon="list-check" href="/api-reference/verification/get-user-verification-summary">
+    Check the KYC and KYB status.
+  </Card>
+  <Card title="Add a bank account" icon="building-columns" href="/api-reference/bank-accounts/add-account-instantly">
+    Link a bank so the user can move money.
+  </Card>
+</Columns>
+
+</div>

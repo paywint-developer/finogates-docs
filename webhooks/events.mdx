@@ -1,11 +1,11 @@
 ---
-title: "Events"
-description: "Finogates wraps every event in the same JSON envelope, with event-specific fields in data."
+title: "Event Format"
+description: "See what an event contains and how we send it."
 icon: "calendar"
 boost: 0.3
 ---
 
-Each event is sent as a JSON `POST` to the platform's webhook endpoint. Every event has the same envelope; event-specific fields are in `data`.
+We send each event to your webhook URL as a JSON `POST` request. Every event has the same outer fields, called the envelope. The details of the event are in `data`.
 
 ## Example
 
@@ -27,36 +27,61 @@ Each event is sent as a JSON `POST` to the platform's webhook endpoint. Every ev
 }
 ```
 
-## Envelope Fields
+## Envelope fields
 
 <ResponseField name="id" type="string">
-  Event ID (UUID). Same on every retry and replay; use it to detect duplicates.
+  The event's ID (UUID). It stays the same each time we send the event, so use it to find duplicates.
 </ResponseField>
 
 <ResponseField name="event_type" type="string">
-  Event type, from [Event Types](/webhooks/event-types). Use it to route events.
+  What happened. Use this field to decide what to do. See [Event Types](/webhooks/event-types).
 </ResponseField>
 
 <ResponseField name="type" type="string">
-  Same as `event_type`, except on payment events, where it reflects the payment's current status. See [Payment Events](/webhooks/events/payment).
+  Usually the same as `event_type`. On payment events it can show the payment's status instead. See [Payment Events](/webhooks/events/payment).
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
-  Event creation time. ISO 8601, UTC.
+  When the event happened, in UTC (ISO 8601).
 </ResponseField>
 
 <ResponseField name="data" type="object">
-  Event-specific fields. Fields can be added over time; ignore unknown ones.
+  The details of the event. We can add new fields at any time, so ignore fields you don't know.
 </ResponseField>
 
 ## Naming
 
-Event types are dot-separated: `<resource>.<action>` or `<resource>.<sub-resource>.<action>`, e.g. `user_kyc.approved` and `payment_method.bank.added`.
+An event type has two or three parts, with a dot between them:
+
+| Form | Example |
+| --- | --- |
+| `<resource>.<action>` | `user_kyc.approved` |
+| `<resource>.<sub-resource>.<action>` | `payment_method.bank.added` |
 
 ## Delivery
 
-1. Finogates sends the event to the platform's active webhook, if the webhook subscribes to that event type.
-2. The endpoint verifies the signature; see [Webhook Signature Verification](/webhooks/signature-verification).
-3. The endpoint responds with a `2xx` status. Any other result is retried; see [Retry Behavior](/webhooks/retry-behavior).
+<Steps>
+  <Step title="We send the event">
+    It goes to your active webhook, if you chose that event type.
+  </Step>
+  <Step title="You check the signature">
+    See [Webhook Signature Verification](/webhooks/signature-verification).
+  </Step>
+  <Step title="You answer with a 2xx status">
+    If you don't, we send the event again. See [Retry Behavior](/webhooks/retry-behavior).
+  </Step>
+</Steps>
 
-An event raised while no webhook is active is never delivered. Events can arrive more than once and out of order: deduplicate on `id` and order by `created_at`.
+<Warning>
+  If an event happens while you have no active webhook, we never send it.
+</Warning>
+
+You can get an event more than once, and events can arrive in the wrong order. Use `id` to skip duplicates and `created_at` to sort events.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Event Types" icon="list" href="/webhooks/event-types">
+    Find the events you need.
+  </Card>
+</Columns>

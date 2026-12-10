@@ -1,5 +1,121 @@
 ---
 title: 'Use the Finogates OAuth App'
-description: "Switches new connections back to the Finogates OAuth app; existing connections keep the app that authorized them."
+description: "Stop using your own OAuth app for new accounting connections."
 openapi: 'DELETE /v1/platform/accounting/app'
 ---
+
+New connections go back to the Finogates OAuth app, and users see Finogates on the sign-in screen.
+
+Existing connections don't change. They keep using the app they were connected with.
+
+<RequestExample>
+
+```bash cURL
+curl -X DELETE "https://api-sandbox.finogates.com/v1/platform/accounting/app?provider=quickbooks" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/app?provider=quickbooks",
+  {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.delete(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/app",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    params={
+        "provider": "quickbooks",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "app": null,
+    "oauth_redirect_uri": "https://app.finogates.com/accounting-connect"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "No accounting app is registered",
+    "code": "accounting_app_not_registered"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="app" type="object or null">
+  Your own OAuth app. `null` when new connections use the Finogates app.
+
+  <Expandable title="properties">
+    <ResponseField name="id" type="string">
+      The ID we gave your app.
+    </ResponseField>
+
+    <ResponseField name="provider" type="string">
+      The accounting system: `quickbooks` or `xero`.
+    </ResponseField>
+
+    <ResponseField name="client_id" type="string">
+      Your app's client ID. We never return the client secret.
+    </ResponseField>
+
+    <ResponseField name="is_active" type="boolean">
+      Whether new connections use this app.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      When you added the app.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="oauth_redirect_uri" type="string">
+  The URI your own app must allow.
+</ResponseField>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `accounting_app_not_registered` | Check the `provider`. You have no OAuth app of your own for it. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

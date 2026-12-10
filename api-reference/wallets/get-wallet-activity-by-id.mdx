@@ -1,7 +1,170 @@
 ---
 title: "Get a Wallet's Activity"
-description: "Returns the money-in and money-out history of a wallet."
+description: "Get the payments that moved money in or out of a wallet."
 openapi: 'GET /v2/platform/wallets/{wallet_id}/activity'
 ---
 
-Works for any wallet: primary or not, in the master vault or a user's vault. `wallet_id` comes from [List All Wallets](/api-reference/wallets/list-all-wallets), [Get a User's Vault](/api-reference/wallets/list-user-wallets) or a payment.
+The newest activity comes first, all at once with no pages. It works for any wallet, in a user's vault or the master vault.
+
+Amounts here are rounded to two decimal places and count payments only. For exact amounts and every balance change, use [Get a Wallet Statement](/api-reference/wallets/get-wallet-statement).
+
+You get the `wallet_id` from [Get a User's Vault](/api-reference/wallets/get-user-vault), [List All Wallets](/api-reference/wallets/list-all-wallets) or a payment.
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890/activity \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890/activity",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890/activity",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "balances": {
+      "available": 1250.0,
+      "outbound_pending": 0.0,
+      "inbound_pending": 50.0,
+      "current": 1300.0
+    },
+    "rows": [
+      {
+        "intent_id": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+        "journey": "Wallet to Bank Settled",
+        "status": "settled",
+        "created_at": "2025-06-12T09:12:30Z",
+        "amount": 250.0,
+        "amount_sign": -1,
+        "available_balance_at_creation": 1500.0,
+        "last_event_at": "2025-06-12T09:30:00Z",
+        "currency": "USD"
+      }
+    ]
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Wallet not found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="rows" type="array of objects">
+  The payments, newest activity first.
+
+  <Expandable title="properties">
+    <ResponseField name="intent_id" type="string or null">
+      The payment's ID. Use it with [Get a Payment](/api-reference/payments/get-payment).
+    </ResponseField>
+
+    <ResponseField name="journey" type="string">
+      A short description, such as `Bank to Wallet Settled`.
+    </ResponseField>
+
+    <ResponseField name="status" type="string or null">
+      The payment's status, such as `pending_review`, `processing`, `settled` or `failed`.
+    </ResponseField>
+
+    <ResponseField name="amount" type="number">
+      The amount. It is always positive.
+    </ResponseField>
+
+    <ResponseField name="amount_sign" type="integer">
+      `1` when money comes in, `-1` when it goes out, `0` for neither.
+    </ResponseField>
+
+    <ResponseField name="currency" type="string">
+      The wallet's currency.
+    </ResponseField>
+
+    <ResponseField name="available_balance_at_creation" type="number or null">
+      The amount that could be spent when the payment started.
+    </ResponseField>
+
+    <ResponseField name="created_at" type="string">
+      When the payment started.
+    </ResponseField>
+
+    <ResponseField name="last_event_at" type="string">
+      When the payment last changed the wallet.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="balances" type="object">
+  Totals of the payments listed here.
+
+  <Expandable title="properties">
+    <ResponseField name="available" type="number">
+      Money that can be spent.
+    </ResponseField>
+
+    <ResponseField name="outbound_pending" type="number">
+      Money set aside to go out, or frozen.
+    </ResponseField>
+
+    <ResponseField name="inbound_pending" type="number">
+      Money on its way in.
+    </ResponseField>
+
+    <ResponseField name="current" type="number">
+      `available`, plus `inbound_pending`, minus `outbound_pending`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | Wallet does not belong to this platform | Use a wallet on your platform. |
+| 404 | Wallet not found | Check the `wallet_id`. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

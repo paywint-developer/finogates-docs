@@ -1,5 +1,131 @@
 ---
 title: 'Get an Email''s Delivery Status'
-description: "Returns the delivery status of a sent email."
+description: "Check whether an email was sent."
 openapi: 'GET /v1/platform/emails/{email_id}'
 ---
+
+Use the `email_id` from [Send an Email](/api-reference/emails/send-email).
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v1/platform/emails/f08b3a6d-1c57-4e92-b4a3-9d6e2f0c7815 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/emails/f08b3a6d-1c57-4e92-b4a3-9d6e2f0c7815",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v1/platform/emails/f08b3a6d-1c57-4e92-b4a3-9d6e2f0c7815",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "id": "f08b3a6d-1c57-4e92-b4a3-9d6e2f0c7815",
+    "to_email": "john.doe@example.com",
+    "subject": "Your receipt",
+    "status": "sent",
+    "failure_reason": null,
+    "attempt_count": 1,
+    "sent_at": "2026-04-12T15:25:03Z",
+    "created_at": "2026-04-12T15:25:01Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Email not found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="id" type="string">
+  The email's ID.
+</ResponseField>
+
+<ResponseField name="to_email" type="string">
+  The address you sent the email to.
+</ResponseField>
+
+<ResponseField name="subject" type="string">
+  The email's subject.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Where the email is now.
+</ResponseField>
+
+<ResponseField name="failure_reason" type="string or null">
+  Why the last try failed.
+</ResponseField>
+
+<ResponseField name="attempt_count" type="integer">
+  How many times we have tried to send the email.
+</ResponseField>
+
+<ResponseField name="sent_at" type="string or null">
+  When the email was sent.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  When you asked us to send the email.
+</ResponseField>
+
+## Email statuses
+
+| `status` | What it means |
+| --- | --- |
+| `queued` | The email is waiting to be sent. If a try fails, the email waits here for the next one. |
+| `sending` | We are sending the email. |
+| `sent` | We sent the email. This does not prove that it reached the inbox. |
+| `failed` | We could not send the email. We won't try again. |
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | Email not found | Check the `email_id`. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

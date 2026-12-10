@@ -1,5 +1,164 @@
 ---
 title: 'Get a Bill'
-description: "Returns one imported bill."
+description: "Get one imported bill."
 openapi: 'GET /v1/platform/accounting/bills/{bill_id}'
 ---
+
+Use this to check what is still owed before you [pay the bill](/api-reference/accounting/pay-bill).
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/bills/a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "id": "a72f4c18-9e05-4b3d-8c61-5f0e2d7b9a46",
+    "connection_id": "3f7b9d21-6c48-4e0a-9b52-1d8e4a7c6f03",
+    "vendor_id": "8c1e5a90-2d37-4f6b-a8e4-7b9c0d1e2f34",
+    "vendor_name": "Northwind Office Supplies",
+    "doc_number": "NW-1041",
+    "currency": "USD",
+    "total_amount_minor": 22875,
+    "balance_amount_minor": 22875,
+    "total_amount": "228.75",
+    "balance_amount": "228.75",
+    "txn_date": "2026-04-01",
+    "due_date": "2026-05-01",
+    "status": "open",
+    "last_synced_at": "2026-04-12T15:23:10Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Bill not found",
+    "code": "accounting_bill_not_found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="id" type="string">
+  The bill's ID.
+</ResponseField>
+
+<ResponseField name="connection_id" type="string">
+  The connection we imported the bill from.
+</ResponseField>
+
+<ResponseField name="vendor_id" type="string">
+  The vendor to pay.
+</ResponseField>
+
+<ResponseField name="vendor_name" type="string">
+  The vendor's name.
+</ResponseField>
+
+<ResponseField name="doc_number" type="string or null">
+  The bill number.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The bill's currency.
+</ResponseField>
+
+<ResponseField name="total_amount_minor" type="integer">
+  The bill's total, in the smallest unit of the currency. `22875` means $228.75.
+</ResponseField>
+
+<ResponseField name="balance_amount_minor" type="integer">
+  The amount still owed, in the smallest unit of the currency.
+</ResponseField>
+
+<ResponseField name="total_amount" type="string">
+  The total as a decimal, to show to users.
+</ResponseField>
+
+<ResponseField name="balance_amount" type="string">
+  The amount still owed as a decimal, to show to users.
+</ResponseField>
+
+<ResponseField name="txn_date" type="string or null">
+  The bill's date.
+</ResponseField>
+
+<ResponseField name="due_date" type="string or null">
+  The date the bill is due.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  The bill's status.
+</ResponseField>
+
+<ResponseField name="last_synced_at" type="string or null">
+  When we last updated the bill from the accounting system.
+</ResponseField>
+
+## Bill statuses
+
+| `status` | What it means |
+| --- | --- |
+| `open` | Nothing has been paid. |
+| `partially_paid` | Part of the bill has been paid. |
+| `paid` | Nothing is left to pay. |
+| `void` | The bill was cancelled in the accounting system. |
+
+Status and balance come from the accounting system. They can change when the user pays a bill outside Finogates.
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `accounting_bill_not_found` | Check the `bill_id`. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

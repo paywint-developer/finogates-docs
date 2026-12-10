@@ -1,5 +1,154 @@
 ---
 title: 'Create an Accounting Connect Link'
-description: "Creates a single-use URL, valid for about 10 minutes, that connects a user's accounting system."
+description: "Create a link where a user connects their accounting system."
 openapi: 'POST /v1/platform/accounting/connect-sessions'
 ---
+
+Send the user to this link so they can sign in to their accounting system. The link works once, for about 10 minutes.
+
+Before you start:
+
+- Get the `app_code` from [List Integration Apps](/api-reference/integrations/list-integration-apps). The app must have `integration_ready` set to `true`.
+- Set a redirect URL with the purpose `accounting_return`. See [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url).
+
+<Note>
+  Open the link in a popup or on the full page. It does not load in an iframe.
+</Note>
+
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/accounting/connect-sessions \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "app_code": "quickbooks-online",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4"
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/accounting/connect-sessions",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      app_code: "quickbooks-online",
+      user_id: "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/accounting/connect-sessions",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "app_code": "quickbooks-online",
+        "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "status_code": 201,
+  "data": {
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "app_code": "quickbooks-online",
+    "connect_url": "https://app.finogates.com/accounting-connect/start?state=eyJ0IjoiZXhhbXBsZSJ9",
+    "expires_at": "2026-04-12T15:30:00+00:00"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 422
+{
+  "status_code": 422,
+  "data": {
+    "detail": "Register a redirect URL with purpose 'accounting_return' before starting an accounting connection",
+    "code": "accounting_return_url_required"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="user_id" type="string">
+  The user this link is for.
+</ResponseField>
+
+<ResponseField name="app_code" type="string">
+  The app this link connects.
+</ResponseField>
+
+<ResponseField name="connect_url" type="string">
+  The link to send the user to.
+</ResponseField>
+
+<ResponseField name="expires_at" type="string">
+  When the link stops working.
+</ResponseField>
+
+## When the user finishes
+
+We send the user to your `accounting_return` URL. We add `status` and `connection_id` to it.
+
+| `status` | What it means |
+| --- | --- |
+| `connected` | The connection is ready. We have started to import the user's data. |
+| `declined` | The user did not connect. Create a new link to try again. |
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | `integration_app_not_active` | We removed this user's access to the app. Ask for access again, as the message says. |
+| 404 | `accounting_user_not_found` | Check the `user_id`. |
+| 404 | `integration_app_not_found` | Check the `app_code`. |
+| 422 | `integration_app_not_ready` | Choose an app with `integration_ready` set to `true`. |
+| 422 | `accounting_return_url_required` | Set the `accounting_return` [redirect URL](/api-reference/redirect-urls/set-redirect-url) first. |
+| 422 | `accounting_provider_unsupported` | Choose another app. |
+| 422 | `accounting_provider_disabled` | New connections are paused for this accounting system. Try again later. |
+| 422 | `accounting_not_available_here` | Accounting is turned off in this environment. Contact Finogates support. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Set the default account" icon="landmark" href="/api-reference/accounting/set-default-account">
+    Choose the account that payments are recorded against.
+  </Card>
+  <Card title="List bills" icon="file-invoice-dollar" href="/api-reference/accounting/list-bills">
+    See the bills we imported.
+  </Card>
+</Columns>
+
+</div>

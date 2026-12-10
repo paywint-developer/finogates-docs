@@ -1,0 +1,76 @@
+/* Endpoint page layout.
+
+   Mintlify puts the generated field tables after the page's own text. These rules
+   let a page choose the order instead:
+
+     intro text
+     generated request fields
+     <div className="field-rules">    rules that cover more than one field
+     generated response fields
+     <div className="after-fields">   errors, next steps and the rest
+
+   Add "own-returns" to "after-fields" on a page that lists its own response
+   fields. It hides the generated response table. */
+.mdx-content:has(> .after-fields) {
+  display: flex;
+  flex-direction: column;
+}
+
+.mdx-content:has(> .after-fields) > :is(p, span) {
+  margin: 0 0 1em !important;
+}
+
+.mdx-content:has(> .after-fields) > div:has(> .api-section) {
+  display: contents;
+}
+
+.mdx-content:has(> .after-fields) .api-section {
+  order: 1;
+}
+
+.mdx-content > .field-rules {
+  order: 2;
+}
+
+.mdx-content:has(> .after-fields) .api-section:has([id^="response-"]) {
+  order: 3;
+}
+
+.mdx-content > .after-fields {
+  order: 4;
+  margin-bottom: 3rem;
+}
+
+.mdx-content:has(> .own-returns) .api-section:has([id^="response-"]) {
+  display: none;
+}
+
+/* The same on every page. The examples already show the header. */
+.mdx-content:has(> .after-fields) .api-section:has(#authorization-authorization) {
+  display: none;
+}
+
+/* The generated headings match the page's own headings. */
+.mdx-content:has(> .after-fields) .api-section-heading-title {
+  font-size: 1.5rem;
+  line-height: 1.33;
+}
+
+/* The generated note under a heading repeats the page, in more technical words. */
+.mdx-content:has(> .after-fields) .api-section > .object-param-field > div > div > .prose:first-child:not(:only-child) {
+  display: none;
+}
+
+.after-fields table td[data-numeric]:first-child {
+  width: 4.5rem;
+  min-width: 4.5rem;
+}
+
+.after-fields table td {
+  vertical-align: top;
+}
+
+/* Keep a code or field name on one line in the first two columns. */
+:is(.after-fields, .field-rules) td:nth-child(-n + 2) code {
+  white-space: nowrap;
+}

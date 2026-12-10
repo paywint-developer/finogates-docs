@@ -1,41 +1,51 @@
 ---
 title: 'Card Transfers Overview'
-description: "Moves money between a user's wallet and the user's own card."
+description: "Move money between a user's wallet and the user's own card."
 ---
 
-Two transfer directions:
+There are two directions:
 
-| Transfer | Movement | Cards allowed | Minimum amount |
+| Direction | How money moves | Cards allowed | Minimum amount |
 | --- | --- | --- | --- |
-| Account to card (`account_to_card`) | User's wallet to the user's card | Debit only | $10.00 |
-| Card to account (`card_to_account`) | User's card to the user's wallet | Debit or credit | $10.00 |
+| Account to card (`account_to_card`) | From the user's wallet to the user's card | Debit only | $3.00 |
+| Card to account (`card_to_account`) | From the user's card to the user's wallet | Debit or credit | $10.00 |
 
-{/* TODO(docs): the description of POST /v2/platform/payments/request-payload gives a $3.00 minimum for account to card; this page keeps $10.00 from the backend code. Confirm the minimum. */}
+The minimum for your platform can be higher. A quote below it fails with `amount_below_minimum`.
 
-Adding a card requires the user's approved KYC. A business or sole proprietor also needs an approved KYB.
+To add a card, the user's KYC must be approved, or in review after they finished the identity check. A business or sole proprietor also needs a KYB that is pending, in review or approved.
+
+Money moves only after the KYC is approved. A business card also needs an approved KYB.
 
 ## Flow
 
 <Steps>
-  <Step title="Enable the direction">
-    Call [Enable a Card Transfer Direction](/api-reference/card-transfers/enable-card-transfer) for each direction. Sandbox enables it at once; in production, Finogates approves it first.
+  <Step title="Turn on the direction">
+    Call [Enable a Card Transfer Direction](/api-reference/card-transfers/enable-card-transfer) for each direction you need. In sandbox it is on at once. In production, Finogates approves it first.
   </Step>
   <Step title="Set the redirect URL">
-    Call [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url) with `card_transfer`. The card page works only on this website.
+    Call [Set a Redirect URL](/api-reference/redirect-urls/set-redirect-url) with `card_transfer`. The card page works only on websites you register.
   </Step>
   <Step title="Add the card">
-    Call [Open a Card Session](/api-reference/card-transfers/create-card-session) and show the user the returned `url`. For a business or sole proprietor, also send `account_kind` and `kyb_id`. When the user finishes, read `card_id` from [Get a Card Session](/api-reference/card-transfers/get-card-session).
+    Call [Open a Card Session](/api-reference/card-transfers/create-card-session) and show the user the `url`. For a business or sole proprietor, also send `account_kind` and `kyb_id`.
+
+    When the user finishes, read `card_id` from [Get a Card Session](/api-reference/card-transfers/get-card-session).
   </Step>
   <Step title="Create a payment request">
-    Call [Create a Payment Request](/api-reference/payments/request-payment-payload) with the transfer direction and amount. Keep the returned `reference`.
+    Call [Create a Payment Request](/api-reference/payments/request-payment-payload) with the direction and the amount. Keep the `reference` you get back.
   </Step>
   <Step title="Create the payment">
-    Call [Create a Payment from a Request](/api-reference/payments/create-payment-from-request) with the `reference`, user, card and wallet. With master wallet mode on for the platform, omitting `wallet_id` uses the master wallet.
+    Call [Create a Payment from a Request](/api-reference/payments/create-payment-from-request) with the `reference`, user, card and wallet. If master wallet mode is on and you leave out `wallet_id`, we use your master wallet.
   </Step>
   <Step title="Track the payment">
-    A new payment is `pending_review` while Finogates reviews it, or `pending` if approved automatically. It then moves to `processing` and ends as `settled` or `failed`. If a provider fails it, it stays `processing` while Finogates resolves it, and `payment_intent.failed` is sent only if it cannot be completed. Before it reaches `processing`, it can be cancelled with [Cancel a Payment](/api-reference/payments/cancel-payment).
+    A new payment is `pending_review` while Finogates reviews it, or `pending` if it was approved automatically. Next it is `processing`. It ends as `settled` or `failed`.
+
+    Before it is `processing`, you can stop it with [Cancel a Payment](/api-reference/payments/cancel-payment).
   </Step>
 </Steps>
+
+<Note>
+  If a transfer fails on the way, it stays `processing` while Finogates resolves it. You get `payment_intent.failed` only if we can't complete it.
+</Note>
 
 ## Example: account to card
 
@@ -55,7 +65,7 @@ Create the payment:
 
 ```json POST /v2/platform/payments/create-transaction
 {
-  "reference": "<reference from the quote>",
+  "reference": "<reference from the request>",
   "user_id": "<user_id>",
   "card_id": "<card_id>",
   "wallet_id": "<the user's wallet_id>",
@@ -63,36 +73,47 @@ Create the payment:
 }
 ```
 
-`idempotency_key` is any unique value. A request repeated with the same key takes effect once.
+`idempotency_key` is any unique value. If you repeat a request with the same key, it takes effect once.
 
 For card to account, swap the two types: `source_type` is `card` and `destination_type` is `account`.
 
 ## Events
 
-- **Cards:** `payment_method.card.added`, `.review_approved`, `.review_rejected`
-- **Payments:** `payment_intent.created`, `.approved`, `.processing`, `.settled`, `.failed`, `.rejected`, `.voided`
-
-{/* TODO(docs): the Payment Events page (/webhooks/events/payment) lists no payment_intent.processing event; it has payment_intent.executing. Confirm the event name. */}
+- **[Cards](/webhooks/events/card):** `payment_method.card.added`, `payment_method.card.review_approved`, `payment_method.card.review_rejected`.
+- **[Payments](/webhooks/events/payment):** `payment_intent.created`, `.approved`, `.executing`, `.settled`, `.failed`, `.rejected`, `.voided`.
 
 ## Sandbox testing
 
-The card page shows a test form. Any number of 12 to 19 digits works as a debit card, except these:
+In sandbox, the card page shows a test form. Any number with 12 to 19 digits works as a debit card, except these:
 
-| Card number | Behavior |
+| Card number | What happens |
 | --- | --- |
 | `4000000000000002` | Transfers are declined. |
-| `4000000000000010` | Credit card: can add money to a wallet, cannot receive money. |
+| `4000000000000010` | Works as a credit card. It can add money to a wallet, but can't receive money. |
+
+If you type the security code `000`, the card is not added.
 
 ## Errors
 
-Errors from the card page: see [Open a Card Session](/api-reference/card-transfers/create-card-session).
+These errors can come back when you create a card payment. For errors from the card page, see [Open a Card Session](/api-reference/card-transfers/create-card-session).
 
-| Status | `data.code` | Condition |
+| Status | Error | What to do |
 | --- | --- | --- |
-| 403 | `product_not_enabled` | The transfer direction is not enabled for the platform. |
-| 409 | `card_readd_required` | The user must add the card again. |
-| 409 | `card_account_pending_verification` | The user's card account is not ready yet. Retry later. |
-| 422 | `payload_incomplete` | The card cannot be used for this transfer, or the user's KYC is not approved; `missing` says what to fix. |
-| 422 | `not_owned_by_user` | The card or wallet belongs to another user. |
-| 422 | `payment_not_available` / `amount_below_minimum` | The amount is below the minimum. |
-| 429 | `payment_cooldown` | The user made a payment moments ago. Retry after a short wait. |
+| 403 | `product_not_enabled` | Turn on this direction for your platform. |
+| 409 | `card_readd_required` | Ask the user to add the card again. |
+| 409 | `card_account_pending_verification` | Try again later. The user's card account is not ready yet. |
+| 422 | `payload_incomplete` | Fix what `missing` lists. The card can't be used for this transfer, or the user's KYC is not approved. |
+| 422 | `not_owned_by_user` | Use a card and wallet that belong to this user. |
+| 422 | `payment_not_available` or `amount_below_minimum` | Send at least the minimum amount. |
+| 429 | `payment_cooldown` | Wait a moment, then try again. The user made a payment moments ago. |
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Turn on a direction" icon="toggle-on" href="/api-reference/card-transfers/enable-card-transfer">
+    Start with card to account or account to card.
+  </Card>
+  <Card title="Add a card" icon="credit-card" href="/api-reference/card-transfers/create-card-session">
+    Open the card page for a user.
+  </Card>
+</Columns>

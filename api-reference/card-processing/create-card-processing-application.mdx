@@ -1,44 +1,141 @@
 ---
 title: 'Apply for Card Processing'
-description: "Submits a card-processing application so a user can accept card payments."
+description: "Apply for card processing for a user you already have."
 openapi: 'POST /v1/platform/card-processing'
 ---
 
-Creates the application in review. The merchant can't accept card payments until Finogates approves it.
+Use this when the user already has a KYC and a KYB. They can still be in review, but not rejected. For a new business, use [Onboard a Merchant](/api-reference/merchant-onboarding/onboard-merchant-typed-documents).
 
-{/* TODO(docs): the spec documents the success response as HTTP 200, but its example body has "status_code": 201. Confirm which status the API returns. */}
+The application then waits for our review. The user can't accept card payments until we approve it.
 
-## Body constraints
+Keep the `card_acquiring_id` you get back. It's the application's ID in other calls and in webhooks.
 
-`multipart/form-data`. `payload` is a JSON string with the fields below; documents are separate file parts.
+<RequestExample>
 
-| `payload` field | Description |
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/card-processing \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F 'payload={"user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64", "kyb_id": "69b336da-331c-4ddf-8ac5-0a0557c7f279", "merchant_info": {"average_ticket": "50.00", "monthly_volume": "25000.00", "max_ticket": "500.00"}}' \
+  -F 'voided_check=@voided-check.pdf' \
+  -F 'bank_statements=@bank-statements.pdf'
+```
+
+```javascript Node.js
+import { openAsBlob } from "node:fs";
+
+const form = new FormData();
+form.append("payload", JSON.stringify({
+  user_id: "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+  kyb_id: "69b336da-331c-4ddf-8ac5-0a0557c7f279",
+  merchant_info: {
+    average_ticket: "50.00",
+    monthly_volume: "25000.00",
+    max_ticket: "500.00",
+  },
+}));
+form.append("voided_check", await openAsBlob("voided-check.pdf"), "voided-check.pdf");
+form.append("bank_statements", await openAsBlob("bank-statements.pdf"), "bank-statements.pdf");
+
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/card-processing",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+    body: form,
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import json
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/card-processing",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    data={
+        "payload": json.dumps({
+            "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+            "kyb_id": "69b336da-331c-4ddf-8ac5-0a0557c7f279",
+            "merchant_info": {
+                "average_ticket": "50.00",
+                "monthly_volume": "25000.00",
+                "max_ticket": "500.00",
+            },
+        }),
+    },
+    files={
+        "voided_check": open("voided-check.pdf", "rb"),
+        "bank_statements": open("bank-statements.pdf", "rb"),
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 201,
+  "data": {
+    "user_id": "228e4b03-6831-4b63-ad8e-2250d01f6d64",
+    "kyb_id": "69b336da-331c-4ddf-8ac5-0a0557c7f279",
+    "card_acquiring_id": "07f78e86-b3c6-4761-84ae-22176ca015c1"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 409
+{
+  "status_code": 409,
+  "data": {
+    "detail": "An application for this business is already under review. Wait for the current application to be resolved before applying again."
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+`payload` is JSON text with these fields. The files are separate parts.
+
+| Field in `payload` | What to send |
 | --- | --- |
-| `user_id` | User the application is for. |
-| `kyb_id` | KYB record to apply against. |
-| `merchant_info.average_ticket` | Average transaction amount. |
-| `merchant_info.monthly_volume` | Expected monthly processing volume. |
-| `merchant_info.max_ticket` | Largest expected transaction amount. Not lower than `average_ticket`. |
-| `merchant_info.website` | Merchant website. Defaults to the website on the `kyb_id` record; send it only when that record has none, in which case it is required. |
+| `user_id` | The user who applies. |
+| `kyb_id` | The user's KYB to apply with. |
+| `merchant_info.average_ticket` | The average payment. |
+| `merchant_info.monthly_volume` | How much you expect in a month. |
+| `merchant_info.max_ticket` | The largest payment you expect. It can't be lower than `average_ticket`. |
+| `merchant_info.website` | Only when the KYB has no website. We then need it. |
 
-- Amounts are in major units with at most two decimal places: `"50.00"`, not `5000`.
-- Each file: PNG, JPG, JPEG or PDF, max 10 MB. No two files may be identical.
+- **Amounts:** send dollars with at most two decimal places, such as `"50.00"`. Don't send cents.
+- **Files:** PNG, JPEG, HEIC, AVIF or PDF, up to 10 MB each. We save HEIC and AVIF files as JPEG.
+- **No copies:** every file must be different, and different from the KYB's documents.
 
-{/* TODO(docs): the spec also accepts HEIC and AVIF files (stored as JPEG); this page lists PNG, JPG, JPEG and PDF only. Confirm the accepted file types. */}
+</div>
 
-{/* TODO(docs): give the status and code returned for a missing required `merchant_info.website`, `max_ticket` below `average_ticket`, a file type that is not accepted, a file over 10 MB, and identical files. */}
+<div className="after-fields">
 
-## Response
+## Get the result
 
-Same shape as `POST /v1/platform/merchant-onboarding`. `card_acquiring_id` identifies the application in reads and in the events below.
+We send the result by webhook. Match each event by `card_acquiring_id`. An event can arrive more than once.
 
-## Webhooks
-
-The result arrives by webhook; subscribe to these events instead of polling. Both use the standard webhook envelope, signed with the endpoint secret. Deliveries are retried, so an event can arrive more than once; match events on `card_acquiring_id`.
-
-### `card_acquiring.application.status_changed`
-
-The application's status changed. This is the event to act on.
+`card_acquiring.application.status_changed` means the status changed:
 
 ```json
 {
@@ -49,13 +146,11 @@ The application's status changed. This is the event to act on.
 
 | `status` | Meaning |
 | --- | --- |
-| `processing` | Under review. No action needed. |
-| `approved` | Merchant can accept card payments. |
-| `rejected` | Rejected. The event includes a `rejection_reason` string when one was recorded. |
+| `processing` | We're reviewing it. You don't need to do anything. |
+| `approved` | The user can accept card payments. |
+| `rejected` | We turned it down. `rejection_reason` says why, if we gave a reason. |
 
-### `card_acquiring.application.updated`
-
-The application's details changed; its status did not.
+`card_acquiring.application.updated` means the details changed, but not the status. `updated_fields` has only what changed:
 
 ```json
 {
@@ -64,4 +159,32 @@ The application's details changed; its status did not.
 }
 ```
 
-`updated_fields` contains only the changed fields. It never signals approval or rejection.
+## Errors
+
+When an error has a code here, it's in `data.detail.code`.
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 403 | Card processing is not turned on | Contact support to turn it on. |
+| 403 | `kyb_not_owned` | Use a `kyb_id` that belongs to this user. |
+| 404 | User not found | Check the `user_id`. |
+| 409 | An application for this business already exists | Wait for its result, or use the approved one. |
+| 422 | `kyc_not_started` | Start the user's KYC first. |
+| 422 | `kyc_rejected`, `kyb_rejected` | Get the KYC or KYB approved first. |
+| 422 | `merchant_info.website` is required | Send it. The KYB has no website. |
+| 422 | A file is missing, too big, a copy or the wrong type | Replace the file named in the message. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Check the application" icon="magnifying-glass" href="/api-reference/card-processing/get-card-processing-application">
+    See if we approved it.
+  </Card>
+  <Card title="Add a card" icon="credit-card" href="/api-reference/card-processing/add-card">
+    Save a card once it's approved.
+  </Card>
+</Columns>
+
+</div>

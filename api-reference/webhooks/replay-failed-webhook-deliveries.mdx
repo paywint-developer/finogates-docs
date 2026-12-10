@@ -1,18 +1,107 @@
 ---
 title: 'Replay Failed Webhook Deliveries'
-description: "Resends failed webhook deliveries, optionally filtered by delivery, event or webhook."
+description: "Send your failed webhook messages again."
 openapi: 'POST /v1/platform/webhooks/deliveries/replay-failed'
 ---
 
-A delivery is failed once every attempt in [Retry Behavior](/webhooks/retry-behavior) has failed, or when its webhook was inactive at send time. This call queues the matching failed deliveries to send right away. Each gets one more attempt, with the same event `id` and `X-Finogate-Delivery-Id`; if that attempt fails, the delivery returns to failed and is not retried.
+A delivery is one message we send to your webhook. If every try fails, we mark the delivery as failed. See [Retry Behavior](/webhooks/retry-behavior).
 
-**Note:** a delivery stays bound to the webhook it was created for, so replaying a deleted webhook's deliveries fails them again without sending.
+Use this call when your server is working again. We send the failed deliveries again right away, and each one gets one more try. If that try fails too, the delivery goes back to failed.
 
-## Body constraints
+The event `id` and the `X-Finogate-Delivery-Id` header stay the same, so you can spot a message you already have.
 
-- Filters combine with AND. With no filter, the most recently failed deliveries are replayed, up to `limit`.
-- `endpoint_id` is a webhook `id` from [List Webhooks](/api-reference/webhooks/list-webhooks).
+<RequestExample>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/webhooks/deliveries/replay-failed \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "endpoint_id": "c4f2e8a1-3b7d-4e9f-a1c2-6d8e3f7a9b0c",
+    "limit": 100
+  }'
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/webhooks/deliveries/replay-failed",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      endpoint_id: "c4f2e8a1-3b7d-4e9f-a1c2-6d8e3f7a9b0c",
+      limit: 100,
+    }),
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/webhooks/deliveries/replay-failed",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "endpoint_id": "c4f2e8a1-3b7d-4e9f-a1c2-6d8e3f7a9b0c",
+        "limit": 100,
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 202,
+  "data": {
+    "replayed_count": 3
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="field-rules">
+
+## Field rules
+
+- **No filter:** we replay your most recent failed deliveries, up to `limit`.
+- **More than one filter:** we replay only deliveries that match all of them.
+- **`delivery_id`:** the `X-Finogate-Delivery-Id` header of the message we sent.
+- **`event_id`:** the event's `id`.
+- **`endpoint_id`:** the `id` of your active webhook, from [List Webhooks](/api-reference/webhooks/list-webhooks).
+- **`limit`:** from 1 to 500. The default is 100.
+
+</div>
+
+<div className="after-fields own-returns">
 
 ## Response
 
-The HTTP status is 200, but the body's `status_code` is 202. `data.replayed_count` is the number of deliveries queued.
+The HTTP status is `200`. The `status_code` in the body is `202`, because we send the messages after we answer you.
+
+The field below is inside `data`.
+
+<ResponseField name="replayed_count" type="integer">
+  How many deliveries we will send again.
+</ResponseField>
+
+## Errors
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

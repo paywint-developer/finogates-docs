@@ -1,0 +1,117 @@
+---
+title: 'File Links'
+description: 'Send a document or image as a link instead of uploading it.'
+---
+
+Some calls take a file as a link. During your call, we download the file once and keep our own copy. If you change the file later, our copy stays the same.
+
+If a link doesn't work, the call fails with `422`.
+
+## Calls that take a file link
+
+| Call | Link fields |
+| --- | --- |
+| [Add a User's Document From a Link](/api-reference/users/add-user-document-from-link) | `url` |
+| [Submit a User's KYC and KYB](/api-reference/verification/submit-user-kyc-kyb) | `kyc.selfie`, `kyc.id_front_img`, `kyc.id_back_img`; each `url` in `kyb.documents`; each beneficial owner's `id_document` `url` and `kyc.selfie` |
+| [Update a User's KYC Record](/api-reference/verification/update-user-kyc-record) | `documents[].url` |
+| [Update a User's KYB Record](/api-reference/verification/update-user-kyb-record) | `business_data.typed_documents[].url` |
+| [Replace a KYB Record's Beneficial Owners](/api-reference/verification/replace-kyb-beneficial-owners) | Each owner's `id_document` `url` and `kyc.selfie` |
+| [Create an Application](/api-reference/products/create-application) | `documents[].url`; the `kyc` image links; the links inside `kyb` |
+
+## The rules
+
+| Rule | Detail |
+| --- | --- |
+| Scheme | Use `https://`. You can also send an `s3://` location that we gave your platform. We don't download that one again. |
+| Public host | Your host must be on the public internet. See [Blocked addresses](#blocked-addresses). |
+| Direct file | The link must open the file itself, not a web page or a preview. It must open without a login or cookies. |
+| File type | PNG, JPEG, PDF, WebP, HEIC, HEIF or AVIF. We save a WebP as a PNG, and a HEIC, HEIF or AVIF as a JPEG. |
+| How we find the type | We read the `Content-Type` header. If that isn't a supported type, we use the extension at the end of the final link. |
+| Size | Up to 7 MB (7,340,032 bytes) or 10 MB (10,485,760 bytes). See [Size limits](#size-limits). |
+| Not empty | We refuse a file with no bytes. |
+| Not compressed | Send the file as it is. We refuse a response with a `Content-Encoding` such as `gzip`. |
+| Redirects | Up to 3. Each one must use `https://` and a public host. |
+| Host answer | We refuse an HTTP status of 400 or higher from your host. |
+| Time | 5 seconds to find the host and 5 seconds to connect. No single wait over 20 seconds. The whole download must finish in 60 seconds, redirects included. |
+| Link length | Up to 2,083 characters for `url` on Add a User's Document From a Link and `documents[].url` on Create an Application. |
+| Different files | If one call sends identity images and business documents, each must be a different file. We refuse the same link twice, or the same file at two links. |
+
+If your link expires, it must still work during your call.
+
+### Size limits
+
+| Limit | Applies to |
+| --- | --- |
+| 7 MB | The user's identity images in the top-level `kyc` block (`selfie`, `id_front_img`, `id_back_img`). Business documents sent with a new KYB in Submit a User's KYC and KYB. |
+| 10 MB | Add a User's Document From a Link. Document links in KYC and KYB record updates. Beneficial owners' ID files and selfies. `documents[].url` on Create an Application. |
+
+Not sure which limit applies? Keep each file under 7 MB.
+
+### Blocked addresses
+
+We refuse a link if its host, or any redirect, leads to one of these:
+
+| Address type | Examples |
+| --- | --- |
+| Private | `10.x.x.x`, `172.16.x.x` to `172.31.x.x`, `192.168.x.x` |
+| Loopback | `127.x.x.x`, `::1`, `localhost` |
+| Link-local (where cloud servers keep their metadata) | `169.254.x.x` |
+| Carrier-grade NAT | `100.64.x.x` to `100.127.x.x` |
+| IPv6 unique-local | `fc00::/7` |
+| Multicast, reserved or unspecified | Any |
+
+## Cloud storage
+
+Use a direct download link that anyone can open, not a share or preview page.
+
+- **Google Drive:** set sharing to "Anyone with the link". Then change `https://drive.google.com/file/d/FILE_ID/view` to `https://drive.google.com/uc?export=download&id=FILE_ID`.
+- **Dropbox:** in the share link, change `dl=0` to `dl=1`.
+
+These links redirect, often to an address with no file extension. They work only if the host sends a supported `Content-Type`. This doesn't work for every file, so test your link first.
+
+## What an error looks like
+
+If a link fails, you get HTTP `422`. `data.detail` shows the field that failed, then the reason: `<field>: <reason>`. There is no `data.code`. The message never shows which address the host led to.
+
+We make a few checks before we download anything. For example, the `url` on Add a User's Document From a Link must use `https://`. These errors use the usual format: `Url: url must use https`.
+
+```json Example (HTTP 422)
+{
+  "status_code": 422,
+  "data": {
+    "detail": "url: file at that link exceeds the 10485760 byte limit"
+  },
+  "query_generated_time": 1765372800000
+}
+```
+
+For the full error format, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+## Troubleshooting
+
+| Reason in `data.detail` | What to do |
+| --- | --- |
+| `link must be an https:// URL` | Use `https://`. |
+| `link host could not be resolved` | Check the host name. It must be on the public internet. |
+| `link must point at a publicly reachable host` | Put the file on a public server, not an internal one. |
+| `link could not be downloaded (HTTP 403)`, or another status | Make the file open without a login. Check that the link hasn't expired. |
+| `link could not be downloaded (timed out)` | Use a faster host. The whole download must finish in 60 seconds. |
+| `link redirected too many times` | Send the final link, or one with 3 redirects or fewer. |
+| `the file at that link was sent compressed; serve it uncompressed` | Turn off compression for this file on your server. |
+| `file at that link exceeds the … byte limit` | Make the file smaller, or use a lower-resolution image. |
+| `unsupported file type at that link. …` | Send a supported type. Your server must send the right `Content-Type`, or the link must end with `.pdf`, `.png`, `.jpg` or another supported extension. |
+| `link must be a file stored for your platform …` | Send an `https://` link, or an `s3://` location that we gave your platform. |
+| `… is the same file as …` | Send a different file for each image and document. |
+
+Need help? Email [support@finogates.com](mailto:support@finogates.com).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Webhooks Overview" icon="webhook" href="/webhooks/overview">
+    Get a message when something changes.
+  </Card>
+  <Card title="Create a User" icon="user-plus" href="/api-reference/users/create-user">
+    Add your first person or business.
+  </Card>
+</Columns>

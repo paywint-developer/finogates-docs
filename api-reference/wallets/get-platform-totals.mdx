@@ -1,5 +1,181 @@
 ---
 title: 'Get Platform Totals'
-description: "Returns what all wallets on the platform hold, per currency, with the master wallet's share and USD values."
+description: "Get how much money all the wallets on your platform hold."
 openapi: 'GET /v2/platform/vaults/totals'
 ---
+
+The totals are grouped by currency. They add your users' wallets and your own master wallets together. Your master wallet's share is also shown on its own.
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v2/platform/vaults/totals \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/vaults/totals",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v2/platform/vaults/totals",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "as_of": "2025-06-12T15:00:00Z",
+    "currencies": [
+      {
+        "currency": "USD",
+        "kind": "fiat",
+        "decimals": 2,
+        "wallets": 41,
+        "available": "72500.00",
+        "pending": "1200.00",
+        "on_hold": "0.00",
+        "in_escrow": "300.00",
+        "total": "74000.00",
+        "usd_value": "74000.00",
+        "master": {
+          "available": "50000.00",
+          "pending": "0.00",
+          "on_hold": "0.00",
+          "in_escrow": "0.00",
+          "total": "50000.00",
+          "usd_value": "50000.00"
+        }
+      }
+    ],
+    "usd_total": "74000.00",
+    "unpriced_currencies": []
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`.
+
+<ResponseField name="usd_total" type="string">
+  The value of all the currencies together, in US dollars.
+</ResponseField>
+
+<ResponseField name="unpriced_currencies" type="array of strings">
+  Currencies left out of `usd_total` because they have no price now.
+</ResponseField>
+
+<ResponseField name="as_of" type="string">
+  When the totals were read.
+</ResponseField>
+
+<ResponseField name="currencies" type="array of objects">
+  One item for each currency. US dollars come first.
+
+  <Expandable title="properties">
+    <ResponseField name="currency" type="string">
+      The currency code.
+    </ResponseField>
+
+    <ResponseField name="kind" type="string">
+      `fiat` or `digital_asset`.
+    </ResponseField>
+
+    <ResponseField name="decimals" type="integer">
+      How many decimal places the amounts have.
+    </ResponseField>
+
+    <ResponseField name="wallets" type="integer">
+      How many wallets are open in this currency.
+    </ResponseField>
+
+    <ResponseField name="available" type="string">
+      The amount that can be spent now.
+    </ResponseField>
+
+    <ResponseField name="pending" type="string">
+      Money on its way in.
+    </ResponseField>
+
+    <ResponseField name="on_hold" type="string">
+      Money that is frozen.
+    </ResponseField>
+
+    <ResponseField name="in_escrow" type="string">
+      Money set aside for payments.
+    </ResponseField>
+
+    <ResponseField name="total" type="string">
+      All four amounts together.
+    </ResponseField>
+
+    <ResponseField name="usd_value" type="string or null">
+      The total in US dollars. `null` if there is no price now.
+    </ResponseField>
+
+    <ResponseField name="master" type="object or null">
+      Your master wallet's share. `null` if you have no master wallet in this currency.
+
+      <Expandable title="properties">
+        <ResponseField name="available" type="string">
+          The amount that can be spent now.
+        </ResponseField>
+
+        <ResponseField name="pending" type="string">
+          Money on its way in.
+        </ResponseField>
+
+        <ResponseField name="on_hold" type="string">
+          Money that is frozen.
+        </ResponseField>
+
+        <ResponseField name="in_escrow" type="string">
+          Money set aside for payments.
+        </ResponseField>
+
+        <ResponseField name="total" type="string">
+          All four amounts together.
+        </ResponseField>
+
+        <ResponseField name="usd_value" type="string or null">
+          The share in US dollars. `null` if there is no price now.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Errors
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

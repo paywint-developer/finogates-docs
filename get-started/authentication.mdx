@@ -1,49 +1,144 @@
 ---
 title: "Authentication"
-description: "Describes how to obtain an access token and authenticate requests to the Finogates API."
+description: "Get an access token and send it with your API calls."
 icon: "key"
 ---
 
-Every request to the Finogates API must use HTTPS and carry an access token in the `Authorization` header: `Authorization: Bearer <access_token>`.
+Every call to the Finogates API needs two things:
+
+- An HTTPS URL.
+- An access token in the `Authorization` header: `Authorization: Bearer YOUR_ACCESS_TOKEN`.
 
 ## Get an access token
 
-Copy the `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel) and exchange them for a token with [Exchange Client Token](/api-reference/auth/exchange-client-token), the only endpoint that takes no token.
+Copy your `client_id` and `client_secret` from the [Developer Panel](https://app.finogates.com/developer-panel). Send them to [Exchange a Client Token](/api-reference/auth/exchange-client-token). It's the only endpoint you can call without a token.
 
-```curl Get an Access Token theme={null}
-curl -X POST "https://<environment>/v1/platform/auth/token" \
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/auth/token \
   -H "Content-Type: application/json" \
   -d '{
     "client_id": "YOUR_CLIENT_ID",
     "client_secret": "YOUR_CLIENT_SECRET"
   }'
-
 ```
 
-The token is returned in `data.access_token`. Token lifetime, secret rotation and IP allowlisting: see [Exchange Client Token](/api-reference/auth/exchange-client-token).
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/auth/token",
+  {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_id: process.env.FINOGATES_CLIENT_ID,
+      client_secret: process.env.FINOGATES_CLIENT_SECRET,
+    }),
+  }
+);
+
+const { data } = await response.json();
+const accessToken = data.access_token;
+```
+
+```python Python
+import os
+import requests
+
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/auth/token",
+    json={
+        "client_id": os.environ["FINOGATES_CLIENT_ID"],
+        "client_secret": os.environ["FINOGATES_CLIENT_SECRET"],
+    },
+)
+
+access_token = response.json()["data"]["access_token"]
+```
+
+</CodeGroup>
+
+The token is in `data.access_token`. To learn when a token stops working, see [Exchange a Client Token](/api-reference/auth/exchange-client-token).
 
 ## Call the API
 
-Send the token on every other request:
+Send the token with every other call. This example creates a user:
 
-```curl Example Api Call theme={null}
-curl -X POST "https://<environment>/v1/platform/users" \
-  -H "Content-Type: application/json" \
+<CodeGroup>
+
+```bash cURL
+curl -X POST https://api-sandbox.finogates.com/v1/platform/users \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
   -d '{
     "first_name": "John",
     "last_name": "Doe",
-    "phone": "+15551234567"
+    "phone": "+14155550142"
   }'
-
 ```
 
-The example creates a user with only a phone number. A user needs `email`, `phone` (E.164), or both; see [Create User](/api-reference/users/create-user).
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/users",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      first_name: "John",
+      last_name: "Doe",
+      phone: "+14155550142",
+    }),
+  }
+);
 
-Credentials are per environment; the wrong credentials or base URL cause authentication failures. See [Environments](/get-started/environments).
+const { data } = await response.json();
+```
 
-Keep `client_secret` and access tokens server-side; never expose them in client-side code.
+```python Python
+import os
+import requests
 
-***
+response = requests.post(
+    "https://api-sandbox.finogates.com/v1/platform/users",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+    json={
+        "first_name": "John",
+        "last_name": "Doe",
+        "phone": "+14155550142",
+    },
+)
 
-Need help? Contact [support@finogates.com](mailto:support@finogates.com)
+data = response.json()["data"]
+```
+
+</CodeGroup>
+
+The user here has only a phone number. A user needs an email, a phone number in international format, or both. See [Create a User](/api-reference/users/create-user).
+
+## If authentication fails
+
+Check two things:
+
+- **Credentials:** each environment has its own `client_id` and `client_secret`.
+- **Base URL:** it must match your credentials. See [Environments](/get-started/environments).
+
+## Keep your credentials safe
+
+<Warning>
+  Keep your `client_secret` and access tokens on your server. Never put them in a web page or a mobile app.
+</Warning>
+
+Need help? Email [support@finogates.com](mailto:support@finogates.com).
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Errors and Pagination" icon="triangle-exclamation" href="/get-started/errors-and-pagination">
+    Learn what a response and an error look like.
+  </Card>
+</Columns>

@@ -1,23 +1,25 @@
 ---
 title: "KYC Events"
-description: "Lists the user_kyc events sent as a user's KYC record changes status, and their data fields."
+description: "Follow a user's identity check (KYC)."
 icon: "id-card"
 ---
 
+We send these events when a user's KYC changes.
+
 ## Events
 
-| Event                     | Sent when                                         | Additional fields                                     |
-|---------------------------|---------------------------------------------------|-------------------------------------------------------|
-| `user_kyc.applied`        | The user submitted KYC.                           | `status`, `verified_fields`                           |
-| `user_kyc.in_review`      | KYC is under review.                              | `status`                                              |
-| `user_kyc.approved`       | KYC is approved.                                  | None                                                  |
-| `user_kyc.semi_approved`  | KYC is moved to semi-approved.                    | `status` (`semi_approved`), `previous_status`         |
-| `user_kyc.rejected`       | KYC is rejected.                                  | `reject_reason`                                       |
-| `user_kyc.reopened`       | KYC is reopened for the user to redo.             | `reopen_reason`, `previous_status`, `reopen_count`    |
-| `user_kyc.required`       | A payment needs the user to complete KYC first.   | `intent_id` or `payment_id`, `status` (`required`), `note` |
-| `user_kyc.deleted`        | The KYC record is deleted.                        | `delete_reason`                                       |
+| Event | When we send it | Extra fields |
+| --- | --- | --- |
+| `user_kyc.applied` | The user sent their KYC. | `status`, `verified_fields` |
+| `user_kyc.in_review` | The KYC is in review. | `status` |
+| `user_kyc.approved` | The KYC is approved. | None |
+| `user_kyc.semi_approved` | The KYC is moved to semi-approved. | `status` (`semi_approved`), `previous_status` |
+| `user_kyc.rejected` | The KYC is rejected. | `reject_reason` |
+| `user_kyc.reopened` | We opened a finished KYC to review it again. | `reopen_reason`, `previous_status`, `reopen_count` |
+| `user_kyc.required` | The user must complete KYC before a payment can continue. | `intent_id` or `payment_id`, `status` (`required`), `note` |
+| `user_kyc.deleted` | The KYC record was deleted. | `delete_reason` |
 
-{/* TODO(docs): the API's event types also include `user_kyc.failed`. Document it or confirm it is never sent. */}
+When you change an approved KYC, you can get other events. See [Update events](#update-events).
 
 ## Example
 
@@ -35,28 +37,38 @@ icon: "id-card"
 }
 ```
 
-## Data Fields
+## Data fields
 
 <ResponseField name="user_id" type="string">
-  ID of the user being verified.
+  The ID of the user.
 </ResponseField>
 
 <ResponseField name="kyc_record_id" type="string">
-  KYC record ID. Sent as `check_id` on status changes reported during verification: `applied`, `in_review`, and some `approved` and `rejected` events.
+  The ID of the KYC record. On `applied`, `in_review` and some `approved` and `rejected` events, this field is named `check_id`.
 </ResponseField>
 
-<ResponseField name="status" type="integer | string">
-  KYC status on `applied`, `in_review`, and on `approved` and `rejected` events reported by the KYC provider: `1` pending, `2` in review, `3` approved, `4` rejected, `5` semi-approved; repeated in `status_code`. A string on `semi_approved` and `required`.
+<ResponseField name="status" type="integer or string">
+  The KYC status. It's a word on `semi_approved` and `required`. It's a number on `applied`, `in_review` and some `approved` and `rejected` events, and you also get it in `status_code`:
+
+  | Number | Meaning |
+  | --- | --- |
+  | `1` | Pending |
+  | `2` | In review |
+  | `3` | Approved |
+  | `4` | Rejected |
+  | `5` | Semi-approved |
 </ResponseField>
 
 ## Update events
 
-A change sent to an **approved** KYC record with [Update User KYC Record](/api-reference/verification/update-user-kyc-record) waits for review by Finogates; the record stays approved meanwhile. One event is sent once every item is decided.
+You can change an **approved** KYC record with [Update a User's KYC Record](/api-reference/verification/update-user-kyc-record). We save the change right away, the KYC goes back to review, and you get `user_kyc.reopened`.
 
-| Event | Sent when |
+It works differently if your platform makes its own KYC decisions. Then the change waits for our review, and the KYC stays approved. When we have decided on every item, we send one of these events.
+
+| Event | When we send it |
 | --- | --- |
-| `user_kyc.update_approved` | At least one item was approved and applied to the KYC record. |
-| `user_kyc.update_rejected` | Every item was rejected; nothing changed. |
+| `user_kyc.update_approved` | We approved at least one item and added it to the KYC record. |
+| `user_kyc.update_rejected` | We rejected every item. Nothing changed. |
 
 ```json
 {
@@ -78,13 +90,27 @@ A change sent to an **approved** KYC record with [Update User KYC Record](/api-r
 ```
 
 <ResponseField name="update_id" type="string">
-  Update ID; matches the `pending_update.id` returned when the update was submitted.
+  The ID of the update. It matches the `pending_update.id` you got when you sent the update.
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `approved` (at least one item approved) or `rejected`.
+  `approved` if we approved at least one item. `rejected` if we approved none.
 </ResponseField>
 
-<ResponseField name="items" type="array">
-  Per-item decisions: `status` (`approved` or `rejected`), `reason` on rejected items, and `kind` (`field`, `document` or `classification`).
+<ResponseField name="items" type="array of objects">
+  Our decision on each item.
+
+  <Expandable title="properties">
+    <ResponseField name="status" type="string">
+      `approved` or `rejected`.
+    </ResponseField>
+
+    <ResponseField name="reason" type="string">
+      Why we rejected the item. Only on rejected items.
+    </ResponseField>
+
+    <ResponseField name="kind" type="string">
+      `field`, `document` or `classification`.
+    </ResponseField>
+  </Expandable>
 </ResponseField>

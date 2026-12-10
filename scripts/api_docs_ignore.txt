@@ -47,3 +47,100 @@ DELETE /v1/platform/wallets/{wallet_id}
 GET /v1/platform/wallets/{user_id}
 GET /v1/platform/wallets/{user_id}/activity
 * /v1/platform/digital-assets/*
+
+# Hidden after the public docs review (2026-12-10).
+# Users: Replaced by the KYB-record owner calls and the v2 KYC and KYB submit; verdicts are not open to platforms.
+GET /v1/platform/users/{user_id}/beneficial-owners
+PUT /v1/platform/users/{user_id}/beneficial-owners
+POST /v1/platform/users/{user_id}/verification-verdict
+# Payees: Full bank numbers are not shown through the public API.
+GET /v1/platform/payees/bank-accounts/{payee_id}/{bank_account_id}/reveal
+# Verification: Older KYB intake and internal sync calls; the v2 KYC and KYB submit replaces them.
+GET /v1/platform/me/verification
+POST /v1/platform/users/kyc/sync/{user_id}
+POST /v1/platform/users/kyb/start/{user_id}
+GET /v1/platform/users/kyb/required-documents
+POST /v1/platform/users/{user_id}/kyb-records
+GET /v1/platform/users/{user_id}/kyb-records/{kyb_id}
+POST /v1/platform/users/kyb-records/{user_id}/{kyb_id}/beneficial-owners
+# Card Processing: Internal or older card-processing calls; the MID call returns processor secrets.
+POST /v1/platform/card/verify-token/{payment_method_id}
+GET /v1/platform/card-processing/kybs/{kyb_id}
+GET /v1/platform/card-processing/mid
+PUT /v1/platform/card-processing/merchants/{card_acquiring_id}/merchant-info
+# Merchant Onboarding: The typed-document versions (/by-type) replace these.
+POST /v1/platform/merchant-onboarding
+PUT /v1/platform/merchant-onboarding
+# Pending Applications: Not offered to platforms.
+GET /v1/platform/pending-applications
+GET /v1/platform/pending-applications/{application_id}
+# Bank Accounts: On request only, or internal. Virtual bank accounts are applied for through the Products flow.
+POST /v1/platform/bank/add-account-connected
+PUT /v1/platform/bank/holder-address/{bank_account_id}
+POST /v1/platform/virtual-bank-accounts/{account_id}/refresh-balance
+POST /v1/platform/virtual-bank-accounts/{account_id}/sync
+POST /v1/platform/virtual-bank-accounts
+# Listings: Internal dashboard listing call.
+POST /v1/platform/listings/{model_key}
+# Embed Tokens: Internal dashboard call.
+POST /v1/platform/embed-tokens
+# Catalog: Onboarding-only product list; List Products replaces it.
+GET /v1/platform/onboarding/products/catalog
+# International: International payouts go through the v2 payment API (bank with a destination country).
+POST /v1/platform/international/payouts
+POST /v1/platform/international/payouts/{intent_id}/retry
+GET /v1/platform/international/payouts/status
+POST /v1/platform/international/payouts/global
+# Accounting and Integrations: App requests and the full-payload connect link are not public.
+GET /v1/platform/feature-requests/types
+POST /v1/platform/feature-requests
+GET /v1/platform/feature-requests
+GET /v1/platform/feature-requests/{request_id}
+POST /v1/platform/accounting/connect-sessions/global
+# Coverage: Summary call used only by our own coverage page.
+GET /v1/public/coverage/meta
+# Phone Numbers: Voice calling, device and messaging-service calls are not offered to platforms.
+GET /v1/platform/phone-numbers/access-token
+GET /v1/platform/phone-numbers/users/{user_id}/devices
+POST /v1/platform/phone-numbers/users/{user_id}/devices
+DELETE /v1/platform/phone-numbers/users/{user_id}/devices
+GET /v1/platform/phone-numbers/users/{user_id}/access-token
+GET /v1/platform/phone-numbers/calls/{call_id}/status
+PATCH /v1/platform/phone-numbers/devices/{device_id}
+GET /v1/platform/phone-numbers/messaging-services
+GET /v1/platform/phone-numbers/{phone_number_id}/messaging-services
+POST /v1/platform/phone-numbers/{phone_number_id}/messaging-services
+POST /v1/platform/phone-numbers/{phone_number_id}/messaging-services/{link_id}/removal
+POST /v1/platform/phone-numbers/{phone_number_id}/messaging-services/{link_id}/update
+# Calls: Voice calling is not offered to platforms.
+GET /v1/platform/phone-numbers/calls
+# Email: Email templates are written in the dashboard, not through the API.
+POST /v1/platform/email-templates
+PUT /v1/platform/email-templates/{template_id}
+POST /v1/platform/email-templates/preview
+POST /v1/platform/email-templates/{template_id}/test-send
+POST /v1/platform/email-templates/{template_id}/publish
+GET /v1/platform/email-templates/{template_id}/versions
+GET /v1/platform/email-templates/{template_id}/versions/{version}
+POST /v1/platform/email-templates/{template_id}/versions/{version}/restore
+POST /v1/platform/email-templates/{template_id}/archive
+GET /v1/platform/email-templates/merge-fields
+GET /v1/platform/email-templates/layouts
+POST /v1/platform/email-templates/layouts
+GET /v1/platform/email-templates/layouts/{layout_id}
+PUT /v1/platform/email-templates/layouts/{layout_id}
+DELETE /v1/platform/email-templates/layouts/{layout_id}
+POST /v1/platform/email-templates/images
+GET /v1/platform/email-templates/images
+GET /v1/platform/email-templates/images/{image_id}/content
+DELETE /v1/platform/email-templates/images/{image_id}
+
+# Removed from the public docs (2026-12-10, second pass): products not offered
+# through the public API for now.
+* /v1/platform/phone-numbers*
+* /v1/platform/fees/*
+* /v1/public/coverage/*
+* /v1/platform/file-scans*
+* /v2/platform/wallets/{wallet_id}/holds*
+# Webhooks: A platform changes its webhook with Create a Webhook; it does not delete it (2026-12-10).
+DELETE /v1/platform/webhooks/{webhook_id}

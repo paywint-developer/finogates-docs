@@ -1,5 +1,109 @@
 ---
-title: "Get a Card"
-description: "Returns one card added for card transfers."
-openapi: "GET /v1/platform/card-transfers/cards/{card_id}"
+title: 'Get a Transfer Card'
+description: "Get one card that a user added for card transfers."
+openapi: 'GET /v1/platform/card-transfers/cards/{card_id}'
 ---
+
+Use this to check a card before you create a payment with it. A debit card can send and receive money. A credit card can only send it.
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v1/platform/card-transfers/cards/7c9e6679-7425-40de-944b-e07fc1f90ae7 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v1/platform/card-transfers/cards/7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v1/platform/card-transfers/cards/7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "card_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "brand": "Visa",
+    "last4": "4242",
+    "name_on_card": "John Doe",
+    "card_type": "debit",
+    "oct_enabled": true,
+    "exp_month": 12,
+    "exp_year": 2028,
+    "status": "active",
+    "rejection_reason": null,
+    "application_id": null,
+    "created_at": "2025-06-10T18:14:03Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Card not found",
+    "code": "card_not_found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields">
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| `pending_approval` | Finogates is reviewing the card. |
+| `active` | The card is approved. |
+| `rejected` | The card was refused. See `rejection_reason`. |
+| `disabled` | The card is turned off. |
+
+## Rejection reasons
+
+| Reason | Meaning |
+| --- | --- |
+| `card_type_not_supported` | This type of card doesn't work for card transfers. |
+| `card_inactive` | The card is not active. |
+| `review_rejected` | Finogates reviewed the card and refused it. |
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `card_not_found` | Check the `card_id` with [List Transfer Cards](/api-reference/card-transfers/list-transfer-cards). |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

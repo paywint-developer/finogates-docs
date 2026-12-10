@@ -1,36 +1,52 @@
 ---
 title: "Overview"
-description: "Finogates sends events to the platform's HTTPS endpoint as signed JSON POST requests."
+description: "Get a message on your server when something changes."
 icon: "book-open"
 boost: 0.3
 ---
 
-Finogates sends a webhook to the platform's endpoint when an event occurs, e.g.:
+A webhook is a message we send to your server when something happens. You don't need to keep asking the API for changes.
 
-- `payment_intent.succeeded`: a payment succeeded.
-- `payment_method.bank.added`: a bank account was added.
-- `user_kyc.approved`: a user's KYC was approved.
+Each message is called an event. For example:
 
-[Event Types](/webhooks/event-types) lists the events.
+| Event | What happened |
+| --- | --- |
+| `payment_intent.succeeded` | A payment succeeded. |
+| `payment_method.bank.added` | A user's bank account was added. |
+| `user_kyc.approved` | A user's KYC was approved. |
 
-## Flow
+For the full list, see [Event Types](/webhooks/event-types).
 
-1. The platform registers one HTTPS endpoint and the events it subscribes to, in the dashboard ([Webhook Setup](/webhooks/setup)) or with [Create Webhook](/api-reference/webhooks/create-webhook).
-2. When an event occurs, Finogates sends it to the endpoint as a JSON `POST`.
-3. The endpoint verifies the signature and responds with a `2xx` status within 10 seconds.
-4. On any other result, Finogates retries the delivery.
+## How it works
 
-<CardGroup cols={2}>
+<Steps>
+  <Step title="Add your webhook URL">
+    Give us one HTTPS URL and choose the events you want. Use the [Developer Panel](/webhooks/setup) or [Create a Webhook](/api-reference/webhooks/create-webhook).
+  </Step>
+  <Step title="We send the event">
+    When something happens, we send a signed JSON `POST` request to your URL.
+  </Step>
+  <Step title="You check it and answer">
+    [Check the signature](/webhooks/signature-verification), then answer with a `2xx` status within 10 seconds.
+  </Step>
+  <Step title="We retry if needed">
+    If we get any other answer, or none, we [send the event again](/webhooks/retry-behavior).
+  </Step>
+</Steps>
+
+## Next steps
+
+<Columns cols={2}>
   <Card title="Webhook Setup" icon="cog" href="/webhooks/setup">
-    Endpoint registration in Sandbox and Production.
+    Add your webhook URL in sandbox and production.
   </Card>
-  <Card title="Events" icon="calendar" href="/webhooks/events">
-    Envelope shared by every event, and delivery guarantees.
+  <Card title="Event Format" icon="calendar" href="/webhooks/events">
+    See what an event contains.
   </Card>
   <Card title="Webhook Signature Verification" icon="shield" href="/webhooks/signature-verification">
-    HMAC-SHA256 signature check for each request.
+    Check that an event came from us.
   </Card>
   <Card title="Retry Behavior" icon="rotate" href="/webhooks/retry-behavior">
-    Success criteria and retry schedule.
+    See when we send an event again.
   </Card>
-</CardGroup>
+</Columns>

@@ -1,8 +1,181 @@
 ---
 title: 'Get a Wallet'
-description: "Returns one wallet's latest details by its ID."
+description: "Get one wallet and its balance."
 openapi: 'GET /v2/platform/wallets/{wallet_id}'
 boost: 2
 ---
 
-`wallet_id` comes from a payment or a vault.
+You get the `wallet_id` from [Get a User's Vault](/api-reference/wallets/get-user-vault), [List All Wallets](/api-reference/wallets/list-all-wallets) or a payment.
+
+<RequestExample>
+
+```bash cURL
+curl https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript Node.js
+const response = await fetch(
+  "https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  {
+    headers: {
+      Authorization: `Bearer ${process.env.FINOGATES_ACCESS_TOKEN}`,
+    },
+  }
+);
+
+const { data } = await response.json();
+```
+
+```python Python
+import os
+import requests
+
+response = requests.get(
+    "https://api-sandbox.finogates.com/v2/platform/wallets/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    headers={
+        "Authorization": f"Bearer {os.environ['FINOGATES_ACCESS_TOKEN']}",
+    },
+)
+
+data = response.json()["data"]
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "status_code": 200,
+  "data": {
+    "wallet_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "vault_id": "c1d2e3f4-a5b6-7890-abcd-ef1234567890",
+    "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
+    "name": "USD Wallet",
+    "currency": "USD",
+    "currency_kind": "fiat",
+    "decimals": 2,
+    "wallet_type": "user",
+    "status": "active",
+    "is_frozen": false,
+    "is_primary": true,
+    "is_currency_default": true,
+    "money_movement_enabled": true,
+    "available": "1250.00",
+    "current": "1300.00",
+    "held": "0.00",
+    "inbound_pending": "50.00",
+    "as_of": "2025-06-12T09:30:00Z",
+    "created_at": "2025-06-10T18:10:42Z"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+```json 404
+{
+  "status_code": 404,
+  "data": {
+    "detail": "Wallet not found.",
+    "code": "wallet_not_found"
+  },
+  "query_generated_time": 1712847600000
+}
+```
+
+</ResponseExample>
+
+<div className="after-fields own-returns">
+
+## Response
+
+The fields below are inside `data`. Amounts are decimal strings in the wallet's own currency.
+
+<ResponseField name="wallet_id" type="string">
+  The wallet's ID.
+</ResponseField>
+
+<ResponseField name="vault_id" type="string or null">
+  The vault the wallet is in.
+</ResponseField>
+
+<ResponseField name="user_id" type="string or null">
+  The user who owns the wallet.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The wallet's name.
+</ResponseField>
+
+<ResponseField name="currency" type="string">
+  The currency code, such as `USD` or `USDC`.
+</ResponseField>
+
+<ResponseField name="currency_kind" type="string">
+  `fiat` or `digital_asset`.
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  `active`, `restricted`, `suspended` or `closed`.
+</ResponseField>
+
+<ResponseField name="is_primary" type="boolean">
+  `true` if this is the vault's primary wallet. A vault has one.
+</ResponseField>
+
+<ResponseField name="is_currency_default" type="boolean">
+  `true` if a payment that names only the currency uses this wallet.
+</ResponseField>
+
+<ResponseField name="available" type="string">
+  The amount that can be spent now.
+</ResponseField>
+
+<ResponseField name="current" type="string">
+  The full balance: `available`, plus frozen money and money on its way in. A payment out that is still under review also counts, unless it goes to another wallet.
+</ResponseField>
+
+<ResponseField name="held" type="string">
+  Money that is frozen and can't be spent.
+</ResponseField>
+
+<ResponseField name="inbound_pending" type="string">
+  Money on its way in that can't be spent yet.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  When the wallet was opened.
+</ResponseField>
+
+<Expandable title="more fields">
+  <ResponseField name="decimals" type="integer">
+    How many decimal places the amounts have.
+  </ResponseField>
+
+  <ResponseField name="wallet_type" type="string">
+    `user`, or `master` for your platform's master wallet in this currency.
+  </ResponseField>
+
+  <ResponseField name="is_frozen" type="boolean">
+    `true` if the wallet is frozen.
+  </ResponseField>
+
+  <ResponseField name="money_movement_enabled" type="boolean">
+    `true` if money can move between this wallet and other wallets.
+  </ResponseField>
+
+  <ResponseField name="as_of" type="string or null">
+    When the balances last changed.
+  </ResponseField>
+</Expandable>
+
+## Errors
+
+| Status | Error | What to do |
+| --- | --- | --- |
+| 404 | `wallet_not_found` | Check the `wallet_id`. |
+
+For errors that any endpoint can return, see [Errors and Pagination](/get-started/errors-and-pagination).
+
+</div>

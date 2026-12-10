@@ -1,21 +1,33 @@
 ---
 title: "Bank Account Events"
-description: "Lists the payment_method.bank events sent when a user's bank account is added or needs relinking, and their data fields."
+description: "Know when a user's bank account is added or must be linked again."
 icon: "building-columns"
 ---
 
+We send these events when a user's bank account changes.
+
 ## Events
 
-| Event                                  | Sent when                                                                 | Additional fields                    |
-|----------------------------------------|---------------------------------------------------------------------------|--------------------------------------|
-| `payment_method.bank.added`            | A bank account is added, or a manually added one is connected instantly.  | `bank`, `status` (`active`)          |
-| `payment_method.bank.add_failed`       | The hosted add-bank page finished without adding a bank account.          | `failure_reason`, `failure_message`  |
-| `payment_method.bank.relink_required`  | The user must sign in to their bank again.                                | `status`, `reason`                   |
-| `payment_method.bank.relinked`         | The user reconnected the bank.                                            | `status` (`relinked`)                |
+| Event | When we send it | Extra fields |
+| --- | --- | --- |
+| `payment_method.bank.added` | A bank account was added, or one you added manually was connected instantly. | `bank`, `status` (`active`) |
+| `payment_method.bank.add_failed` | The user left the hosted add-bank page without adding a bank account. | `failure_reason`, `failure_message` |
+| `payment_method.bank.relink_required` | The user must sign in to their bank again. | `status`, `reason` |
+| `payment_method.bank.relinked` | The user connected the bank again. | `status` (`relinked`) |
 
-`payment_method.bank.added` is sent for bank accounts added with [Add account Instantly](/api-reference/bank-accounts/add-account-instantly) and [Add a Bank Account From an Existing Connection](/api-reference/bank-accounts/add-account-from-connection). A manually added bank account that is later connected instantly keeps its `payment_method_id`, and the event is sent again.
+### When an account is added
 
-After `relink_required`, payments from the bank account fail with `bank_relink_required` until the user reconnects through [Get a Bank Account Relink Link](/api-reference/bank-accounts/get-bank-account-relink-link). A bank account added from an existing connection is reconnected in the platform's app instead.
+You get `payment_method.bank.added` for accounts added with [Add a Bank Account Instantly](/api-reference/bank-accounts/add-account-instantly). If you add an account manually and it is connected instantly later, you get the event again. The `payment_method_id` stays the same.
+
+### When an account must be linked again
+
+After `relink_required`, payments from the account fail with `bank_relink_required`. Send the user a link from [Get a Bank Account Relink Link](/api-reference/bank-accounts/get-bank-account-relink-link).
+
+If the account was added from an existing connection, the user connects it again in your app instead.
+
+<Warning>
+  `payment_method.bank.added` contains the full account number. Keep it encrypted, and never write it to your logs.
+</Warning>
 
 ## Example
 
@@ -30,38 +42,69 @@ After `relink_required`, payments from the bank account fail with `bank_relink_r
     "event_type": "payment_method.bank.added",
     "created_at": "2026-10-13T09:15:22.402115+00:00",
     "platform_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
-    "tenant_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
     "user_id": "b3a9b622-cc63-4d3c-aad6-2d8e29e6f9d4",
     "payment_method_id": "9e8d7c6b-5a4f-4e3d-2c1b-0a9f8e7d6c5b",
     "payment_method_type": "bank",
     "bank": {
       "account_mask": "6789",
+      "account_number": "000123456789",
+      "routing_number": "021000021",
       "routing_last4": "0021",
-      "account_type": "checking",
+      "account_type": "personal_checking",
       "account_holder_name": "John Doe",
-      "bank_name": "JPMorgan Chase Bank"
+      "bank_name": "Example Bank"
     },
     "status": "active"
   }
 }
 ```
 
-## Data Fields
+## Data fields
 
-<ResponseField name="payment_method_id" type="string">
-  Bank account ID. `null` on `add_failed`.
+<ResponseField name="payment_method_id" type="string or null">
+  The bank account's ID. `null` on `add_failed`.
 </ResponseField>
 
 <ResponseField name="user_id" type="string">
-  ID of the user the bank account belongs to.
+  The user the bank account belongs to.
 </ResponseField>
 
 <ResponseField name="bank" type="object">
-  Masked details: `account_mask`, `routing_last4`, `account_type`, `account_holder_name`, `bank_name`. Full numbers are never sent.
+  The details of the account.
+
+  <Expandable title="properties">
+    <ResponseField name="account_mask" type="string">
+      The last digits of the account number.
+    </ResponseField>
+
+    <ResponseField name="account_number" type="string or null">
+      The full account number. `null` if we don't have it.
+    </ResponseField>
+
+    <ResponseField name="routing_number" type="string or null">
+      The full routing number. `null` if we don't have it.
+    </ResponseField>
+
+    <ResponseField name="routing_last4" type="string">
+      The last four digits of the routing number.
+    </ResponseField>
+
+    <ResponseField name="account_type" type="string">
+      The kind of account, such as `personal_checking`. Left out if we don't know it.
+    </ResponseField>
+
+    <ResponseField name="account_holder_name" type="string">
+      The name on the account.
+    </ResponseField>
+
+    <ResponseField name="bank_name" type="string">
+      The bank's name.
+    </ResponseField>
+  </Expandable>
 </ResponseField>
 
 <ResponseField name="failure_reason" type="string">
-  Failure reason on `add_failed`, e.g. `bank_already_added`.
+  On `add_failed`: why it failed, such as `bank_already_added`.
 </ResponseField>
 
 <ResponseField name="reason" type="string">
@@ -69,5 +112,5 @@ After `relink_required`, payments from the bank account fail with `bank_relink_r
 </ResponseField>
 
 <ResponseField name="platform_id" type="string">
-  Platform ID; `tenant_id` has the same value.
+  Your platform's ID.
 </ResponseField>
