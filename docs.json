@@ -372,6 +372,15 @@
                   "api-reference/card-processing/get-card-payment-link",
                   "api-reference/payments/get-charge-attempt"
                 ]
+              },
+              {
+                "group": "Merchant Collection",
+                "root": "api-reference/merchant-collection/overview",
+                "expanded": false,
+                "pages": [
+                  "api-reference/merchant-collection/create-card-checkout",
+                  "api-reference/merchant-collection/get-card-checkout"
+                ]
               }
             ]
           },

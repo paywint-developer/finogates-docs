@@ -1,0 +1,53 @@
+---
+title: 'Merchant Collection Overview'
+description: "Let your users pay you by card on a hosted checkout page."
+---
+
+You create a checkout for one of your users. They open the link, pick a saved card or add one, and pay. The money goes to your master user's card-processing account.
+
+Amounts are in USD only.
+
+## Before you start
+
+- **Merchant Collection is on.** Activate it on the Products page of your dashboard. Finogates approves it.
+- **Your master user takes cards.** Your master user needs an approved card-processing account. See [Create a Card Processing Application](/api-reference/card-processing/create-card-processing-application).
+
+## Flow
+
+<Steps>
+  <Step title="Create the checkout">
+    Call [Create a Card Checkout](/api-reference/merchant-collection/create-card-checkout) with the payer's `user_id` and the `amount`. Keep the `checkout_id`.
+  </Step>
+  <Step title="Show the page">
+    Open `checkout_url` for the payer, or load it in an iframe. It shows the amount, the memo and the invoice number.
+  </Step>
+  <Step title="The payer pays">
+    The payer picks a card, or adds one, and taps **Pay**. If the card needs a 3-D Secure check, it runs on the same page.
+  </Step>
+  <Step title="Get the result">
+    Call [Get a Card Checkout](/api-reference/merchant-collection/get-card-checkout), or wait for the payment webhooks.
+  </Step>
+</Steps>
+
+## Good to know
+
+- **No payment until Pay.** Creating a checkout takes no money and creates no payment.
+- **Link expiry.** A link works for 30 minutes, until `expires_at`. Finogates can set another time for your platform, from 5 minutes to 24 hours.
+- **Declined cards.** Nothing is taken, and the payer can try another card. After 5 declines, the checkout stops taking payments. Finogates can set another limit for your platform, from 1 to 10.
+- **One payment per checkout.** Once paid, the link shows the payment and can't be paid again.
+- **Saving a card.** When the payer adds a card, they choose whether to save it. A saved card shows in their next checkout. An unsaved card works for this checkout only and doesn't show in your card lists.
+
+## Events
+
+The payment sends the usual [payment events](/webhooks/events/payment), such as `payment_intent.created` and `payment_intent.settled`. They carry `checkout_id` and `invoice_number`, so you can match them to your checkout.
+
+## Next steps
+
+<Columns cols={2}>
+  <Card title="Create a checkout" icon="cart-shopping" href="/api-reference/merchant-collection/create-card-checkout">
+    Get a payment link for a user.
+  </Card>
+  <Card title="Get a checkout" icon="receipt" href="/api-reference/merchant-collection/get-card-checkout">
+    See whether the user paid.
+  </Card>
+</Columns>
