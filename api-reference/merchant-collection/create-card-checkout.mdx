@@ -5,7 +5,7 @@ openapi: 'POST /v2/platform/payments/checkout'
 keywords: ["checkout", "merchant collection", "card payment link", "collect payment", "invoice"]
 ---
 
-Show the payer the `checkout_url` you get back. They pick a saved card or add one, then pay. The money goes to your master user's card-processing account.
+Show the payer the `checkout_url` you get back. They pick a saved card or add one, then pay. The money goes to your master user's wallet.
 
 No payment is created until the payer pays. The link works until `expires_at`, which is 30 minutes unless Finogates set another time for your platform.
 
@@ -124,8 +124,7 @@ Open `checkout_url` in a new tab, or load it as an iframe `src`. Treat the link 
 | Status | Error | What to do |
 | --- | --- | --- |
 | 403 | Merchant Collection is not enabled | Activate Merchant Collection for your platform. |
-| 403 | The message starts with `card_processing_missing` | Apply for card processing for your master user first. |
-| 403 | The message starts with `card_processing_pending` | Wait until your master user's card-processing account is approved. |
+| 403 | The message starts with `card_processing_missing` or `card_processing_pending` | No card account is ready to take this payment. Contact Finogates. |
 | 404 | User not found | Check the `user_id`. |
 | 422 | `checkout_receiver_missing` | Contact Finogates. Your platform has no master user to receive the money. |
 | 422 | `checkout_payer_invalid` | Use one of your users, not your master user. |
