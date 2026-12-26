@@ -1,0 +1,4 @@
+# Never published. The live site reads the API reference from the sandbox server;
+# these saved copies are only for the local preview and the audit script.
+open-api-collection-test.json
+open-api-v2-collection-test.json

@@ -452,6 +452,44 @@ def _is_local(url: str) -> bool:
     return any(h in url for h in ("localhost", "127.0.0.1"))
 
 
+_MODEL_REF = "#/components/schemas/"
+
+
+def _model_refs(node: object) -> set[str]:
+    """Names of every model ``node`` points at, at any depth."""
+    found: set[str] = set()
+    stack = [node]
+    while stack:
+        current = stack.pop()
+        if isinstance(current, dict):
+            stack.extend(current.values())
+        elif isinstance(current, list):
+            stack.extend(current)
+        elif isinstance(current, str) and current.startswith(_MODEL_REF):
+            found.add(current.removeprefix(_MODEL_REF))
+    return found
+
+
+def drop_unused_models(spec: dict) -> dict:
+    """The spec with only the models its own paths use.
+
+    A backend may list the models of its whole API, the internal admin ones
+    included. Those must never reach the committed copies.
+    """
+    components = spec.get("components", {})
+    models = components.get("schemas", {})
+    used: set[str] = set()
+    pending = _model_refs(spec.get("paths", {}))
+    while pending:
+        name = pending.pop()
+        if name in used or name not in models:
+            continue
+        used.add(name)
+        pending |= _model_refs(models[name])
+    kept = {name: model for name, model in models.items() if name in used}
+    return {**spec, "components": {**components, "schemas": kept}}
+
+
 def snapshot(specs: list[dict]) -> None:
     for spec in specs:
         target = SNAPSHOTS.get(spec_version(spec))
@@ -459,7 +497,7 @@ def snapshot(specs: list[dict]) -> None:
             sys.exit(f"no snapshot file for API version {spec_version(spec)!r}")
         # A spec built on a laptop lists a localhost server; the committed copy must not.
         servers = [s for s in spec.get("servers", []) if not _is_local(s.get("url", ""))]
-        spec = {**spec, "servers": servers}
+        spec = drop_unused_models({**spec, "servers": servers})
         target.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {target.relative_to(ROOT)} ({len(spec_ops(spec))} ops)")
 

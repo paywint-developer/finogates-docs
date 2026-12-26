@@ -33,7 +33,8 @@ python scripts/preview.py     # opens http://localhost:3000
 
 The preview reads the API reference from the committed spec copies
 (`open-api-collection-test.json`, `open-api-v2-collection-test.json`), not from the
-sandbox server, so it needs no server. Edits to pages and to `docs.json` show within a
+sandbox server, so it needs no server. The copies are for this preview only:
+`.mintignore` keeps them off the published site. Edits to pages and to `docs.json` show within a
 few seconds. Refresh the spec copies after a backend release:
 
 ```
