@@ -41,7 +41,8 @@ from preview_cache import Cache, free_port
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / ".preview"
 SPECS = ["open-api-collection-test.json", "open-api-v2-collection-test.json"]
-SKIP = {".git", ".preview", ".claude", ".mintlify", "node_modules", "scripts", "docs.json"}
+# .mintignore keeps the spec copies off the published site; the preview needs them.
+SKIP = {".git", ".preview", ".claude", ".mintlify", ".mintignore", "node_modules", "scripts", "docs.json"}
 
 
 def sources() -> dict[str, float]:
