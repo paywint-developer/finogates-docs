@@ -74,6 +74,7 @@ data = response.json()["data"]
       "current": "1300.00",
       "held": "0.00",
       "inbound_pending": "50.00",
+      "in_escrow": "10.00",
       "as_of": "2025-06-12T09:30:00Z",
       "created_at": "2025-06-10T18:10:42Z"
     }
@@ -145,6 +146,10 @@ data = response.json()["data"]
 
 <ResponseField name="inbound_pending" type="string">
   Money on its way in that can't be spent yet.
+</ResponseField>
+
+<ResponseField name="in_escrow" type="string">
+  Money set aside for payments that aren't finished yet. It can't be spent. It leaves the wallet when the payment settles, or goes back to `available` if the payment fails. On your master wallet, it also includes fees held for payments. Don't add it to `current`: a payment that is still under review can be in both. Added up over all your wallets in one currency, it equals `in_escrow` in [Get Platform Totals](/api-reference/wallets/get-platform-totals).
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
